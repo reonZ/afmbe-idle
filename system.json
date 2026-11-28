@@ -10,7 +10,7 @@
     ],
     "esmodules": ["scripts/main.js"],
     "compatibility": {
-        "minimum": "14.370",
+        "minimum": "14.371",
         "verified": "14",
         "maximum": "14"
     },
