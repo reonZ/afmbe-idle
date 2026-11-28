@@ -1,5 +1,7 @@
 .application.sheet.afmbe.item.skill .window-content {
     .sidebar {
+        overflow: hidden;
+
         fieldset {
             grid-template-columns: 1fr auto;
             overflow: hidden auto;
