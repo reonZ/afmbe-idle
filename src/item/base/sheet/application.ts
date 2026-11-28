@@ -4,11 +4,13 @@ import {
     DatabaseCreateOperation,
     DatabaseUpdateOperation,
 } from "@7h3laughingman/foundry-types/common/abstract/_module.mjs";
+import { ActiveEffectSource } from "@7h3laughingman/foundry-types/common/documents/active-effect.mjs";
+import { ActiveEffectAFMBE } from "active-effect";
 import { ActorAFMBE } from "actor";
 import { documentSheetMixinAFMBE, DocumentSheetPartAFME } from "document-sheet";
 import { ItemAFMBE } from "item";
 import * as R from "remeda";
-import { configToSelectOptions, enrichHTML, localize } from "utils";
+import { enrichHTML, localize } from "utils";
 import {
     ItemSheetConfiguration,
     ItemSheetEffect,
@@ -16,15 +18,19 @@ import {
     ItemSheetRenderContext,
     ItemSheetRenderOptions,
 } from ".";
-import { ActiveEffectSource } from "@7h3laughingman/foundry-types/common/documents/active-effect.mjs";
 
 abstract class ItemSheetAFMBE<TParent extends ItemAFMBE = ItemAFMBE> extends documentSheetMixinAFMBE(
     foundry.applications.sheets.ItemSheetV2<ItemAFMBE>,
 ) {
+    #templates?: string[];
+
     static DEFAULT_OPTIONS: DeepPartial<ItemSheetConfiguration> = {
         canCreate: false,
         classes: ["item"],
         position: { height: 520, width: 700 },
+        actions: {
+            "delete-effect": this.#deleteEffect,
+        },
     };
 
     static PARTS: DocumentSheetPartAFME<ItemSheetPart, ItemSheetRenderContext> = {
@@ -55,26 +61,6 @@ abstract class ItemSheetAFMBE<TParent extends ItemAFMBE = ItemAFMBE> extends doc
         },
     };
 
-    static ACTIVE_EFFECTS: Record<string, { options?: () => Record<string, any>; template: string; title: string }> = {
-        "system.modifiers": {
-            options: () => {
-                return {
-                    affects: configToSelectOptions(CONFIG.AFMBE.ACTOR.CREATURE.MODIFIER.AFFECTS),
-                    attributes: configToSelectOptions(CONFIG.AFMBE.ACTOR.CREATURE.ATTRIBUTE),
-                };
-            },
-            template: "systems/afmbe-idle/templates/effect/add-modifier.hbs",
-            title: "EFFECT.CHANGES.TYPES.rollModifier",
-        },
-    };
-
-    static ACTIVE_EFFECTS_TEMPLATES = R.pipe(
-        this.ACTIVE_EFFECTS,
-        R.values(),
-        R.map((effect) => effect.template),
-        R.unique(),
-    );
-
     static async prepareDescriptionContext(this: ItemSheetAFMBE, context: ItemSheetRenderContext) {
         context.description = {
             enriched: await enrichHTML(this.item.system.description),
@@ -89,11 +75,11 @@ abstract class ItemSheetAFMBE<TParent extends ItemAFMBE = ItemAFMBE> extends doc
                 R.map((change, index): ItemSheetEffect | undefined => {
                     if (!R.isString(change.key)) return;
 
-                    const data = ItemSheetAFMBE.ACTIVE_EFFECTS[change.key];
-                    if (!data) return;
+                    const effectType = ActiveEffectAFMBE.BUILTIN_TYPES_BY_KEY[change.key];
+                    if (!effectType) return;
 
                     const id = effect.id;
-                    const options = data.options?.() ?? {};
+                    const options = effectType.options?.() ?? {};
                     const rootId = `${id}-${index}`;
                     const rootName = `ActiveEffect.${id}.${index}`;
 
@@ -103,14 +89,32 @@ abstract class ItemSheetAFMBE<TParent extends ItemAFMBE = ItemAFMBE> extends doc
                         options,
                         rootId,
                         rootName,
-                        template: data.template,
-                        title: data.title,
+                        template: effectType.template,
+                        title: effectType.title,
                         value: change.value,
                     };
                 }),
                 R.filter(R.isTruthy),
             );
         });
+    }
+
+    static #deleteEffect(this: ItemSheetAFMBE, event: PointerEvent, target: HTMLElement) {
+        const { effectId, changeIndex } = target.dataset;
+        const effect = this.item.effects.get(effectId ?? "");
+        if (!effect) return;
+
+        if (effect.changes.length <= 1) {
+            effect.delete();
+            return;
+        }
+
+        const changes = effect._source.system.changes?.slice() ?? [];
+        const [removed] = changes.splice(Number(changeIndex), 1);
+
+        if (removed) {
+            effect.update({ "system.changes": changes });
+        }
     }
 
     async _onDropDocument<TDocument extends foundry.abstract.Document>(
@@ -158,7 +162,14 @@ abstract class ItemSheetAFMBE<TParent extends ItemAFMBE = ItemAFMBE> extends doc
 
     async _preFirstRender(context: Record<string, unknown>, options: ItemSheetRenderOptions): Promise<void> {
         await super._preFirstRender(context, options);
-        await foundry.applications.handlebars.loadTemplates(ItemSheetAFMBE.ACTIVE_EFFECTS_TEMPLATES);
+
+        const templates = (this.#templates ??= R.pipe(
+            ActiveEffectAFMBE.BUILTIN_TYPES,
+            R.map(({ template }) => template),
+            R.unique(),
+        ));
+
+        await foundry.applications.handlebars.loadTemplates(templates);
     }
 
     _processFormData(

@@ -1,11 +1,16 @@
 import { ActiveEffectChangeData } from "@7h3laughingman/foundry-types/client/documents/_types.mjs";
-import { ActiveEffectSource } from "@7h3laughingman/foundry-types/common/documents/active-effect.mjs";
-import { ActorAFMBE, CreatureModifier } from "actor";
+import { ActorAFMBE } from "actor";
 import { ItemAFMBE } from "item";
 import { TokenDocumentAFMBE } from "misc";
+import * as R from "remeda";
+import { ActiveEffectTypeId, ActiveEffectTypeValue, ModifierActiveEffectType } from ".";
 
 class ActiveEffectAFMBE<TParent extends ActorAFMBE | ItemAFMBE | null = ActorAFMBE | ItemAFMBE | null> extends foundry
     .documents.ActiveEffect<TParent> {
+    static BUILTIN_TYPES = [new ModifierActiveEffectType()] as const;
+    static BUILTIN_TYPES_BY_ID = R.indexBy(this.BUILTIN_TYPES, R.prop("id"));
+    static BUILTIN_TYPES_BY_KEY = R.indexBy(this.BUILTIN_TYPES, R.prop("key"));
+
     static applyChange(
         targetDoc: ActorAFMBE | ItemAFMBE | TokenDocumentAFMBE,
         change: ActiveEffectChangeData,
@@ -22,31 +27,17 @@ class ActiveEffectAFMBE<TParent extends ActorAFMBE | ItemAFMBE | null = ActorAFM
         return super.applyChange(targetDoc, change, options);
     }
 
-    static async createRollModifier(parent: ItemAFMBE, data: DeepPartial<CreatureModifier>) {
-        data.label ||= parent.name;
-        data.affects ??= "all";
-        data.value ??= 1;
-
-        const source: PreCreate<ActiveEffectSource> = {
-            name: data.label,
-            system: {
-                changes: [
-                    {
-                        key: "system.modifiers",
-                        phase: "final",
-                        type: "add",
-                        value: data,
-                    },
-                ],
-            },
-        };
-
-        return parent.createEmbeddedDocuments("ActiveEffect", [source]);
+    static async createEffectOfType<K extends ActiveEffectTypeId>(
+        id: K,
+        parent: ItemAFMBE,
+        data: DeepPartial<ActiveEffectTypeValue<K>>,
+    ): Promise<ItemAFMBE[]> {
+        return this.BUILTIN_TYPES_BY_ID[id]?.createActiveEffect(parent, data as any) ?? [];
     }
 
-    updateChange(index: number, value: any): Promise<this | undefined> | undefined {
+    updateChange(index: number | string, value: any): Promise<this | undefined> | undefined {
         const changes = this._source.system.changes?.slice() ?? [];
-        const change = changes.at(index);
+        const change = changes.at(Number(index));
 
         if (change) {
             change.value = value;
