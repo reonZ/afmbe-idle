@@ -8,6 +8,7 @@
     .sidebar.skills {
         grid-column: 3;
         grid-row: 1 / -1;
+        grid-auto-rows: auto;
 
         fieldset {
             flex: 1;
@@ -20,11 +21,22 @@
         }
     }
 
-    .qualities {
-        display: grid;
-        grid-template-columns: repeat(2, var(--afmbe-sheet-sidebar-width));
+    .sidebar.qualities {
         grid-column: 2;
         grid-row: 2;
+        display: grid;
+        grid-template-columns: repeat(2, var(--afmbe-sheet-sidebar-width));
         gap: var(--afmbe-application-gap-column);
+        height: fit-content;
+
+        fieldset {
+            .row {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: var(--afmbe-application-gap-column);
+                min-height: var(--input-height);
+            }
+        }
     }
 }

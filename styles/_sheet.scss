@@ -18,7 +18,6 @@
         border: 1px solid rgb(from var(--color-border) r g b / 0.5);
         background: var(--afmbe-sheet-sidebar-fieldset-bg-color);
         width: 100%;
-        min-height: 5rem;
 
         legend {
             width: 100%;
@@ -51,11 +50,19 @@
         gap: var(--afmbe-application-gap-row);
         overflow: hidden;
 
+        fieldset {
+            --input-height: var(--afmbe-sheet-sidebar-fieldset-input-height);
+
+            display: grid;
+            align-items: center;
+            align-content: start;
+            gap: var(--afmbe-application-inner-gap) var(--afmbe-application-gap-column);
+            min-height: 3.2rem;
+        }
+
         input[type="number"],
         input[type="text"].modifier {
             padding: 2px 0;
-            line-height: 1;
-            height: fit-content;
             text-align: end;
             padding-inline: var(--afmbe-sheet-sidebar-padding-inline);
         }
@@ -66,13 +73,6 @@
 
         input[type="text"].modifier {
             width: 4.5ch;
-        }
-
-        fieldset {
-            display: grid;
-            align-items: center;
-            align-content: start;
-            gap: 0.3rem 0.5rem;
         }
 
         a:hover input[type="text"].modifier {
