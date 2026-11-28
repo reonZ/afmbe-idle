@@ -4,6 +4,7 @@ import { ItemAFMBE } from "item";
 import { TokenDocumentAFMBE } from "misc";
 import * as R from "remeda";
 import { ActiveEffectTypeId, ActiveEffectTypeValue, ModifierActiveEffectType } from ".";
+import { localize } from "utils";
 
 class ActiveEffectAFMBE<TParent extends ActorAFMBE | ItemAFMBE | null = ActorAFMBE | ItemAFMBE | null> extends foundry
     .documents.ActiveEffect<TParent> {
@@ -30,17 +31,44 @@ class ActiveEffectAFMBE<TParent extends ActorAFMBE | ItemAFMBE | null = ActorAFM
     static async createEffectOfType<K extends ActiveEffectTypeId>(
         id: K,
         parent: ItemAFMBE,
-        data: DeepPartial<ActiveEffectTypeValue<K>>,
+        data?: DeepPartial<ActiveEffectTypeValue<K>>,
     ): Promise<ItemAFMBE[]> {
         return this.BUILTIN_TYPES_BY_ID[id]?.createActiveEffect(parent, data as any) ?? [];
     }
 
-    updateChange(index: number | string, value: any): Promise<this | undefined> | undefined {
+    updateChange(index: number, value: any): Promise<this | undefined> | undefined {
         const changes = this._source.system.changes?.slice() ?? [];
-        const change = changes.at(Number(index));
+        const change = changes.at(index);
 
         if (change) {
             change.value = value;
+            return this.update({ "system.changes": changes });
+        }
+    }
+
+    async confirmDeleteChange(index: number): Promise<this | undefined> {
+        const change = this.changes.at(index);
+        const effectType = ActiveEffectAFMBE.BUILTIN_TYPES_BY_KEY[change?.key ?? ""];
+        if (!effectType) return;
+
+        const type = localize(effectType.title);
+        const result = await foundry.applications.api.DialogV2.confirm({
+            content: localize("afmbe.effect.confirmDelete.content"),
+            window: {
+                title: localize("afmbe.effect.confirmDelete.title", { type }),
+            },
+        });
+
+        if (!result) return;
+
+        if (this.changes.length <= 1) {
+            return this.delete();
+        }
+
+        const changes = this._source.system.changes?.slice() ?? [];
+        const [removed] = changes.splice(index, 1);
+
+        if (removed) {
             return this.update({ "system.changes": changes });
         }
     }

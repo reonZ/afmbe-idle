@@ -135,6 +135,14 @@
             }
         },
         "effect": {
+            "add": {
+                "button": "Add",
+                "label": "Add Effect of Type"
+            },
+            "confirmDelete": {
+                "content": "Are you sure you want to delete this effect?",
+                "title": "Delete Effect - {type}"
+            },
             "delete": "Delete Effect",
             "label": "Label",
             "value": "Value"

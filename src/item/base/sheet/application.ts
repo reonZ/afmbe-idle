@@ -5,12 +5,12 @@ import {
     DatabaseUpdateOperation,
 } from "@7h3laughingman/foundry-types/common/abstract/_module.mjs";
 import { ActiveEffectSource } from "@7h3laughingman/foundry-types/common/documents/active-effect.mjs";
-import { ActiveEffectAFMBE } from "active-effect";
+import { ActiveEffectAFMBE, ActiveEffectTypeId } from "active-effect";
 import { ActorAFMBE } from "actor";
 import { documentSheetMixinAFMBE, DocumentSheetPartAFME } from "document-sheet";
 import { ItemAFMBE } from "item";
 import * as R from "remeda";
-import { enrichHTML, localize } from "utils";
+import { configToSelectOptions, enrichHTML, localize } from "utils";
 import {
     ItemSheetConfiguration,
     ItemSheetEffect,
@@ -29,6 +29,7 @@ abstract class ItemSheetAFMBE<TParent extends ItemAFMBE = ItemAFMBE> extends doc
         classes: ["item"],
         position: { height: 520, width: 700 },
         actions: {
+            "add-effect": this.#addEffect,
             "delete-effect": this.#deleteEffect,
         },
     };
@@ -97,24 +98,22 @@ abstract class ItemSheetAFMBE<TParent extends ItemAFMBE = ItemAFMBE> extends doc
                 R.filter(R.isTruthy),
             );
         });
+
+        context.effectTypes = configToSelectOptions(CONFIG.AFMBE.EFFECT);
     }
 
-    static #deleteEffect(this: ItemSheetAFMBE, event: PointerEvent, target: HTMLElement) {
-        const { effectId, changeIndex } = target.dataset;
+    static #addEffect(this: ItemSheetAFMBE, _event: PointerEvent, target: HTMLElement) {
+        const select = target.previousElementSibling;
+        if (!(select instanceof HTMLSelectElement)) return;
+
+        const id = select.value as ActiveEffectTypeId;
+        ActiveEffectAFMBE.createEffectOfType(id, this.item);
+    }
+
+    static #deleteEffect(this: ItemSheetAFMBE, _event: PointerEvent, target: HTMLElement) {
+        const { effectId, changeIndex } = target.closest<HTMLElement>("[data-effect-id]")?.dataset ?? {};
         const effect = this.item.effects.get(effectId ?? "");
-        if (!effect) return;
-
-        if (effect.changes.length <= 1) {
-            effect.delete();
-            return;
-        }
-
-        const changes = effect._source.system.changes?.slice() ?? [];
-        const [removed] = changes.splice(Number(changeIndex), 1);
-
-        if (removed) {
-            effect.update({ "system.changes": changes });
-        }
+        effect?.confirmDeleteChange(Number(changeIndex));
     }
 
     async _onDropDocument<TDocument extends foundry.abstract.Document>(

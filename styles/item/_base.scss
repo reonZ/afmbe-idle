@@ -25,8 +25,36 @@
     }
 
     .sheet-effects {
+        --input-height: var(--afmbe-sheet-sidebar-fieldset-input-height);
+
         grid-column: 2 / -1;
         grid-row: 2 / -1;
+        flex-direction: column;
+        gap: var(--afmbe-application-gap-row);
+        overflow-y: auto;
+        margin-right: calc(-1 * var(--afmbe-application-gap-column));
+        padding-right: var(--afmbe-application-gap-column);
+
+        button {
+            --button-size: var(--afmbe-sheet-sidebar-fieldset-input-height);
+        }
+
+        .effect-select {
+            display: flex;
+            align-items: center;
+            justify-items: end;
+            justify-content: flex-end;
+            gap: var(--afmbe-application-gap-column);
+            margin-bottom: var(--afmbe-application-gap-row);
+
+            select {
+                width: fit-content;
+            }
+        }
+
+        &.active {
+            display: flex;
+        }
     }
 
     .sheet-description {

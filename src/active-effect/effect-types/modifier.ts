@@ -4,9 +4,7 @@ import { ActiveEffectTypeAFMBE } from ".";
 import { configToSelectOptions } from "utils";
 import { ActiveEffectSource } from "@7h3laughingman/foundry-types/common/documents/active-effect.mjs";
 
-class ModifierActiveEffectType implements ActiveEffectTypeAFMBE<CreatureModifier, ModifierActiveEffectOptions> {
-    #options?: ModifierActiveEffectOptions;
-
+class ModifierActiveEffectType extends ActiveEffectTypeAFMBE<CreatureModifier, ModifierActiveEffectOptions> {
     get id(): "rollModifier" {
         return "rollModifier";
     }
@@ -19,18 +17,14 @@ class ModifierActiveEffectType implements ActiveEffectTypeAFMBE<CreatureModifier
         return "systems/afmbe-idle/templates/effect/add-modifier.hbs";
     }
 
-    get title(): string {
-        return "EFFECT.CHANGES.TYPES.rollModifier";
-    }
-
     options(): ModifierActiveEffectOptions {
-        return (this.#options ??= {
+        return {
             affects: configToSelectOptions(CONFIG.AFMBE.ACTOR.CREATURE.MODIFIER.AFFECTS),
             attributes: configToSelectOptions(CONFIG.AFMBE.ACTOR.CREATURE.ATTRIBUTE),
-        });
+        };
     }
 
-    createActiveEffect(parent: ItemAFMBE, data: DeepPartial<CreatureModifier>): Promise<ItemAFMBE[]> {
+    createActiveEffect(parent: ItemAFMBE, data: DeepPartial<CreatureModifier> = {}): Promise<ItemAFMBE[]> {
         data.label ||= parent.name;
         data.affects ??= "all";
         data.value ??= 1;

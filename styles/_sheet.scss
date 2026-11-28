@@ -18,6 +18,10 @@
         border: 1px solid rgb(from var(--color-border) r g b / 0.5);
         background: var(--afmbe-sheet-sidebar-fieldset-bg-color);
         width: 100%;
+        display: grid;
+        align-items: center;
+        align-content: start;
+        gap: var(--afmbe-application-inner-gap) var(--afmbe-application-gap-column);
 
         legend {
             width: 100%;
@@ -49,13 +53,13 @@
         flex-direction: column;
         gap: var(--afmbe-application-gap-row);
 
+        button {
+            --button-size: var(--afmbe-sheet-sidebar-fieldset-input-height);
+        }
+
         fieldset {
             --input-height: var(--afmbe-sheet-sidebar-fieldset-input-height);
 
-            display: grid;
-            align-items: center;
-            align-content: start;
-            gap: var(--afmbe-application-inner-gap) var(--afmbe-application-gap-column);
             min-height: 3.2rem;
         }
 

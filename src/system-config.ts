@@ -36,6 +36,11 @@ const config = {
             },
         },
     },
+    EFFECT: {
+        rollModifier: {
+            label: "EFFECT.CHANGES.TYPES.rollModifier",
+        },
+    },
     ITEM: {
         QUALITY: {
             CATEGORY: {
