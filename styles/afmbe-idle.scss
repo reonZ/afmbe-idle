@@ -4,7 +4,7 @@
 @use "item/index" as item;
 @use "message/index" as message;
 
-:root {
+body {
     --afmbe-application-inner-gap: 0.3rem;
     --afmbe-application-gap-column: 0.5rem;
     --afmbe-application-gap-row: 0.5rem;
@@ -16,7 +16,7 @@
     --afmbe-sheet-item-description-border-one: 1px solid var(--afmbe-sheet-item-description-border-color-one);
     --afmbe-sheet-item-description-border-two: 1px solid var(--afmbe-sheet-item-description-border-color-two);
 
-    --afmbe-sheet-creature-sidebar-attributes-width: 160px;
+    --afmbe-sheet-creature-sidebar-attributes-width: var(--afmbe-sheet-sidebar-width);
 
     --afmbe-sheet-sidebar-fieldset-bg-color: #ffffff0a;
     --afmbe-sheet-sidebar-fieldset-bg-color-light: #00000014;

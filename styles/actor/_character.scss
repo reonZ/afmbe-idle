@@ -9,14 +9,13 @@
         grid-column: 3;
         grid-row: 1 / -1;
 
-        .list {
+        fieldset {
+            flex: 1;
             grid-template-columns: 1fr auto;
 
-            .name {
-                i {
-                    font-size: 0.85em;
-                    margin: 1px 3px 0 -3px;
-                }
+            .name i {
+                font-size: 0.85em;
+                margin: 1px 3px 0 -3px;
             }
         }
     }

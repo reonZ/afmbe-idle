@@ -1,21 +1,25 @@
 <div class="qualities">
     <div class="sidebar">
-        <div class="title">
-            {{localize 'afmbe.actor.creature.qualities.title'}}
-            <a data-action="add-item" data-item-type="quality">
-                <i class="fa-solid fa-plus"></i>
-            </a>
-        </div>
-        {{> 'list' qualities}}
+        <fieldset>
+            <legend>
+                {{localize 'afmbe.actor.creature.qualities.title'}}
+                <a data-action="add-item" data-item-type="quality">
+                    <i class="fa-solid fa-plus"></i>
+                </a>
+            </legend>
+            {{> 'list' qualities}}
+        </fieldset>
     </div>
     <div class="sidebar">
-        <div class="title">
-            {{localize 'afmbe.actor.creature.drawbacks.title'}}
-            <a data-action="add-item" data-item-type="quality" data-system-type="drawback">
-                <i class="fa-solid fa-plus"></i>
-            </a>
-        </div>
-        {{> 'list' drawbacks}}
+        <fieldset>
+            <legend>
+                {{localize 'afmbe.actor.creature.drawbacks.title'}}
+                <a data-action="add-item" data-item-type="quality" data-system-type="drawback">
+                    <i class="fa-solid fa-plus"></i>
+                </a>
+            </legend>
+            {{> 'list' drawbacks}}
+        </fieldset>
     </div>
 </div>
 

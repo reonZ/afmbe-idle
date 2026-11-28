@@ -2,21 +2,13 @@
     .sidebar {
         overflow-y: auto;
 
-        fieldset {
+        fieldset.level > div {
             display: flex;
-            flex-direction: column;
+            align-items: center;
             gap: var(--afmbe-application-inner-gap);
 
-            &.level {
-                > * {
-                    display: flex;
-                    align-items: center;
-                    gap: var(--afmbe-application-inner-gap);
-
-                    .label {
-                        flex: 1;
-                    }
-                }
+            .label {
+                flex: 1;
             }
         }
     }

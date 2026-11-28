@@ -1,27 +1,27 @@
 <div class="sidebar">
     {{#if parent}}
-    <div class="title">
-        {{localize 'afmbe.item.skill.parent'}}
-    </div>
-    <div class="list">
+    <fieldset>
+        <legend>
+            {{localize 'afmbe.item.skill.parent'}}
+        </legend>
         <a data-action="open-item-sheet" data-item-id="{{parent.id}}">
             {{parent.name}}
         </a>
         <input type="number" value="{{parent.level}}" disabled />
-    </div>
+    </fieldset>
     {{/if}}
-    <div class="title">
-        {{localize 'afmbe.item.skill.specialties.title'}}
-        <a data-action="add-specialty" data-tooltip="afmbe.item.skill.specialties.add">
-            <i class="fa-solid fa-plus"></i>
-        </a>
-    </div>
-    <div class="list specialties">
+    <fieldset class="specialties">
+        <legend>
+            {{localize 'afmbe.item.skill.specialties.title'}}
+            <a data-action="add-specialty" data-tooltip="afmbe.item.skill.specialties.add">
+                <i class="fa-solid fa-plus"></i>
+            </a>
+        </legend>
         {{#each specialties as |specialty|}}
         <a class="name" data-action="open-item-sheet" data-item-id="{{specialty.id}}">
             {{specialty.name}}
         </a>
         <input type="number" value="{{specialty.level}}" disabled />
         {{/each}}
-    </div>
+    </fieldset>
 </div>

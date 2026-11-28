@@ -2,10 +2,10 @@
     <div class="avatar">
         <img src="{{img}}" data-action="editImage" data-edit="img" />
     </div>
-    <div class="title">
-        {{localize 'afmbe.actor.creature.attribute.primary'}}
-    </div>
-    <div class="primary list">
+    <fieldset class="primary">
+        <legend>
+            {{localize 'afmbe.actor.creature.attribute.primary'}}
+        </legend>
         {{#each primary as |attribute|}}
         <label class="name">
             {{attribute.label}}
@@ -20,11 +20,11 @@
             <i class="fa-solid fa-dice-d10"></i>
         </a>
         {{/each}}
-    </div>
-    <div class="title">
-        {{localize 'afmbe.actor.creature.attribute.secondary'}}
-    </div>
-    <div class="secondary list">
+    </fieldset>
+    <fieldset class="secondary">
+        <legend>
+            {{localize 'afmbe.actor.creature.attribute.secondary'}}
+        </legend>
         {{#each secondary as |attribute|}}
         <label class="name" for="{{rootId}}-{{attribute.key}}">
             {{attribute.label}}
@@ -47,5 +47,5 @@
             <div>{{speed.label}}:</div>
             <div>{{speed.stringified}}</div>
         </div>
-    </div>
+    </fieldset>
 </div>

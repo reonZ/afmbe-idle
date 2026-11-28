@@ -1,11 +1,11 @@
 <div class="skills sidebar">
-    <div class="title">
-        {{localize 'afmbe.item.skill.title'}}
-        <a data-action="add-item" data-item-type="skill">
-            <i class="fa-solid fa-plus"></i>
-        </a>
-    </div>
-    <div class="list">
+    <fieldset>
+        <legend>
+            {{localize 'afmbe.item.skill.title'}}
+            <a data-action="add-item" data-item-type="skill">
+                <i class="fa-solid fa-plus"></i>
+            </a>
+        </legend>
         {{#each skills as |skill|}}
         <a class="name" data-action="open-item-sheet" data-item-id="{{skill.id}}">
             {{#if skill.specialty}}
@@ -22,5 +22,5 @@
             <input type="text" class="modifier disabled" value="{{skill.modifier}}" readonly />
         </a>
         {{/each}}
-    </div>
+    </fieldset>
 </div>

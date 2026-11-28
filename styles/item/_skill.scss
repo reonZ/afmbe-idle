@@ -1,8 +1,12 @@
 .application.sheet.afmbe.item.skill .window-content {
     .sidebar {
-        .list {
+        fieldset {
             grid-template-columns: 1fr auto;
             overflow: hidden auto;
+
+            &.specialties {
+                flex: 1;
+            }
         }
     }
 }
