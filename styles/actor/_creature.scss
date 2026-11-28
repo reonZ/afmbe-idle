@@ -65,12 +65,4 @@
             align-items: center;
         }
     }
-
-    .qualities {
-        display: grid;
-        grid-template-columns: repeat(2, var(--afmbe-sheet-sidebar-width));
-        grid-column: 2;
-        grid-row: 2;
-        gap: var(--afmbe-application-gap-column);
-    }
 }

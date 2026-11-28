@@ -5,13 +5,21 @@ import type {
     CreatureSheetRenderOptions,
 } from "actor";
 
-type CharacterSheetPart = CreatureSheetPart | "skills";
+type CharacterSheetPart = CreatureSheetPart | "qualities" | "skills";
+
+type CharacterSheetQuality = {
+    id: string;
+    level: ValueAndMax;
+    name: string;
+};
 
 type CharacterSheetRenderOptions = CreatureSheetRenderOptions;
 
 type CharacterSheetConfiguration = CreatureSheetConfiguration;
 
 type CharacterSheetRenderContext = CreatureSheetRenderContext & {
+    drawbacks?: CharacterSheetQuality[];
+    qualities?: CharacterSheetQuality[];
     skills?: CharacterSheetSkill[];
 };
 
@@ -25,6 +33,7 @@ type CharacterSheetSkill = {
 export type {
     CharacterSheetConfiguration,
     CharacterSheetPart,
+    CharacterSheetQuality,
     CharacterSheetRenderContext,
     CharacterSheetRenderOptions,
     CharacterSheetSkill,

@@ -2,15 +2,8 @@ import { ActorSheetAFMBE } from "actor";
 import { DocumentSheetPartAFME } from "document-sheet";
 import * as R from "remeda";
 import { splitString } from "utils";
-import {
-    CreatureSheetConfiguration,
-    CreatureSheetPart,
-    CreatureSheetQuality,
-    CreatureSheetRenderContext,
-    RollTaskTargetData,
-} from ".";
-import { CreatureAFMBE, CREATURE_ATTRIBUTES, CREATURE_SECONDARIES, CreatureAttributes } from "..";
-import { QualityType } from "item";
+import { CreatureSheetConfiguration, CreatureSheetPart, CreatureSheetRenderContext, RollTaskTargetData } from ".";
+import { CREATURE_ATTRIBUTES, CREATURE_SECONDARIES, CreatureAFMBE, CreatureAttributes } from "..";
 
 abstract class CreatureSheetAFMBE<TParent extends CreatureAFMBE = CreatureAFMBE> extends ActorSheetAFMBE<TParent> {
     static DEFAULT_OPTIONS: DeepPartial<CreatureSheetConfiguration> = {
@@ -27,10 +20,6 @@ abstract class CreatureSheetAFMBE<TParent extends CreatureAFMBE = CreatureAFMBE>
         attributes: {
             template: "systems/afmbe-idle/templates/actor/creature/attributes.hbs",
             prepareContext: this.prepareAttributesContext,
-        },
-        qualities: {
-            template: "systems/afmbe-idle/templates/actor/creature/qualities.hbs",
-            prepareContext: this.prepareQualitiesContext,
         },
     };
 
@@ -49,19 +38,6 @@ abstract class CreatureSheetAFMBE<TParent extends CreatureAFMBE = CreatureAFMBE>
         });
 
         context.speed = this.actor.system.speed;
-    }
-
-    static prepareQualitiesContext(this: CreatureSheetAFMBE, context: CreatureSheetRenderContext) {
-        const [drawbacks, qualities] = R.pipe(
-            this.actor.itemTypes.quality,
-            R.map((item): CreatureSheetQuality & { type: QualityType } => {
-                return { id: item.chainId, level: item.system.level, name: item.name, type: item.system.type };
-            }),
-            R.partition(({ type }) => type === "drawback"),
-        );
-
-        context.drawbacks = drawbacks;
-        context.qualities = qualities;
     }
 
     static #rollTask(this: CreatureSheetAFMBE, event: PointerEvent, target: HTMLElement) {
