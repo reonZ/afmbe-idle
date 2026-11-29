@@ -18,8 +18,11 @@ import fields = foundry.data.fields;
 
 class TaskMessageDataModel extends ChatMessageDataModel<TaskMessageDataSchema> {
     static defineSchema(): TaskMessageDataSchema {
+        const targetSchema = CreatureModifiersField.defineTargetSchema();
+
         return {
             ...super.defineSchema(),
+            attribute: targetSchema.attribute,
             category: new fields.StringField({
                 required: false,
                 nullable: true,
@@ -32,16 +35,7 @@ class TaskMessageDataModel extends ChatMessageDataModel<TaskMessageDataSchema> {
                 type: "Item",
             }),
             modifiers: new fields.ArrayField(new fields.SchemaField(CreatureModifiersField.defineBaseSchema())),
-            target: new fields.SchemaField({
-                ...CreatureModifiersField.defineTargetSchema(),
-                value: new fields.NumberField({
-                    required: false,
-                    nullable: true,
-                    initial: undefined,
-                    integer: true,
-                    positive: true,
-                }),
-            }),
+            traits: targetSchema.traits,
         };
     }
 

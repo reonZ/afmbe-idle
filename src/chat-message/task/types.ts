@@ -3,13 +3,12 @@ import type {
     DocumentUUIDField,
     ModelPropsFromSchema,
     SchemaField,
-    SourceFromSchema,
     StringField,
 } from "@7h3laughingman/foundry-types/client/data/fields.mjs";
-import type { CreatureModifierSchema } from "actor";
+import type { CreatureModifierSchema, CreatureModifierTargetsSchema } from "actor";
 import type { TestDifficulty } from "application";
 import type { ChatMessageAFMBE, ChatMessageDataShema, ChatMessageSourceAFMBE } from "chat-message";
-import type { EvaluatedTaskRolls, ResolvedTaskRolls, TaskTarget, TaskTargetSchema } from "roll";
+import type { EvaluatedTaskRolls, ResolvedTaskRolls } from "roll";
 import type { TaskMessageDataModel } from ".";
 
 type TaskMessageModifierSchema = Pick<CreatureModifierSchema, "label" | "origin" | "value">;
@@ -19,10 +18,11 @@ type TaskMessageModifier = ModelPropsFromSchema<TaskMessageModifierSchema>;
 type TaskMessageCategory = TestDifficulty | "task";
 
 type TaskMessageDataSchema = ChatMessageDataShema & {
+    attribute: CreatureModifierTargetsSchema["attribute"];
     category: StringField<TaskMessageCategory, TaskMessageCategory, false, true, true>;
     origin: DocumentUUIDField;
     modifiers: ArrayField<SchemaField<TaskMessageModifierSchema>>;
-    target: SchemaField<TaskTargetSchema, SourceFromSchema<TaskTargetSchema>, Partial<TaskTarget>, false, true, true>;
+    traits: CreatureModifierTargetsSchema["traits"];
 };
 
 type TaskMessageDataSource = ModelPropsFromSchema<TaskMessageDataSchema>;
