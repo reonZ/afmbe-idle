@@ -1,10 +1,13 @@
-import { CreatureAttributeType, CreatureModifier, CreatureModifierAffects } from "actor";
+import { ActiveEffectSource } from "@7h3laughingman/foundry-types/common/documents/active-effect.mjs";
+import { CreatureModifier, CreatureModifierSchema, CreatureModifiersField } from "actor";
 import { ItemAFMBE } from "item";
 import { ActiveEffectTypeAFMBE } from ".";
-import { configToSelectOptions } from "utils";
-import { ActiveEffectSource } from "@7h3laughingman/foundry-types/common/documents/active-effect.mjs";
 
-class ModifierActiveEffectType extends ActiveEffectTypeAFMBE<CreatureModifier, ModifierActiveEffectOptions> {
+class ModifierActiveEffectType extends ActiveEffectTypeAFMBE<
+    CreatureModifier,
+    ModifierActiveEffectOptions,
+    CreatureModifierSchema
+> {
     get id(): "rollModifier" {
         return "rollModifier";
     }
@@ -13,15 +16,12 @@ class ModifierActiveEffectType extends ActiveEffectTypeAFMBE<CreatureModifier, M
         return "system.modifiers";
     }
 
-    get template(): string {
-        return "systems/afmbe-idle/templates/effect/add-modifier.hbs";
+    get schema(): CreatureModifierSchema {
+        return CreatureModifiersField.defineSchema();
     }
 
-    options(): ModifierActiveEffectOptions {
-        return {
-            affects: configToSelectOptions(CONFIG.AFMBE.ACTOR.CREATURE.MODIFIER.AFFECTS),
-            attributes: configToSelectOptions(CONFIG.AFMBE.ACTOR.CREATURE.ATTRIBUTE),
-        };
+    get template(): string {
+        return "systems/afmbe-idle/templates/effect/add-modifier.hbs";
     }
 
     createActiveEffect(parent: ItemAFMBE, data: DeepPartial<CreatureModifier> = {}): Promise<ItemAFMBE[]> {
@@ -46,14 +46,23 @@ class ModifierActiveEffectType extends ActiveEffectTypeAFMBE<CreatureModifier, M
         return parent.createEmbeddedDocuments("ActiveEffect", [source]);
     }
 
+    options(item: ItemAFMBE, data: CreatureModifier): ModifierActiveEffectOptions {
+        return {
+            label: {
+                placeholder: data.label || item.name,
+            },
+        };
+    }
+
     validateSource(value: DeepPartial<CreatureModifier>): false | CreatureModifier {
         throw new Error("Method not implemented.");
     }
 }
 
 type ModifierActiveEffectOptions = {
-    affects: SelectOption<CreatureModifierAffects>[];
-    attributes: SelectOption<CreatureAttributeType>[];
+    label: {
+        placeholder: string;
+    };
 };
 
 export { ModifierActiveEffectType };

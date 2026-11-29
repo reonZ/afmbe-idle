@@ -82,16 +82,18 @@ abstract class ItemSheetAFMBE<TParent extends ItemAFMBE = ItemAFMBE> extends doc
                     if (!effectType) return;
 
                     const id = effect.id;
-                    const options = effectType.options?.() ?? {};
-                    const rootId = `${id}-${index}`;
-                    const rootName = `ActiveEffect.${id}.${index}`;
+                    const schema = new foundry.data.fields.SchemaField(
+                        effectType.schema,
+                        {},
+                        { name: `ActiveEffect.${id}.${index}` },
+                    );
 
                     return {
+                        fields: schema.fields,
                         id,
                         index,
-                        options,
-                        rootId,
-                        rootName,
+                        options: effectType.options?.(this.item, change.value as any) ?? {},
+                        rootId: `${id}-${index}`,
                         template: effectType.template,
                         title: effectType.title,
                         value: change.value,

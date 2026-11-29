@@ -33,6 +33,7 @@ function templateFormInputLabel(field: DataField, options: HelperOptions): Handl
         options.hash.id = `${options.hash.rootId}-${field.fieldPath}`;
     }
 
+    options.hash.localize ??= true;
     options.hash.placeholder ??= options.hash.value;
 
     const label = document.createElement("label");
@@ -41,7 +42,7 @@ function templateFormInputLabel(field: DataField, options: HelperOptions): Handl
         label.setAttribute("for", options.hash.id);
     }
 
-    label.innerText = _loc(field.label);
+    label.innerText = _loc(options.hash.label || field.label);
 
     try {
         const input = Handlebars.helpers.formInput(field, options) as Handlebars.SafeString;

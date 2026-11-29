@@ -19,7 +19,7 @@ class CreatureDataModel<
     TParent extends CreatureAFMBE = CreatureAFMBE,
     TSchema extends CreatureDataSchema = CreatureDataSchema,
 > extends ActorDataModel<TParent, TSchema> {
-    #modifiersField = new CreatureModifiersField();
+    static #modifiersField = new CreatureModifiersField();
     modifiers: CreatureModifier[] = [];
 
     static defineSchema(): CreatureDataSchema {
@@ -33,7 +33,7 @@ class CreatureDataModel<
 
     getFieldForProperty(key: string[] | string): DataField | undefined {
         if (key === "modifiers") {
-            return this.#modifiersField;
+            return CreatureDataModel.#modifiersField;
         }
         return super.getFieldForProperty(key);
     }
