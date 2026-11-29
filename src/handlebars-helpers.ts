@@ -1,6 +1,5 @@
 import { HelperDelegate, HelperOptions } from "handlebars";
 import * as R from "remeda";
-import { signedNumber } from "utils";
 
 function templateLocalize(...args: Parameters<HelperDelegate>): string {
     if (args.length < 2) return "";
@@ -23,13 +22,7 @@ function templateDot(...args: Parameters<HelperDelegate>): unknown {
     return foundry.utils.getProperty(parent, path);
 }
 
-function templateSignedNumber(context: unknown): string {
-    const num = Number(context) || 0;
-    return signedNumber(num);
-}
-
 export default {
     dot: templateDot,
     localize: templateLocalize,
-    signedNumber: templateSignedNumber,
 };

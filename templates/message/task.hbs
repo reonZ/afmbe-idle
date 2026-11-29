@@ -18,7 +18,7 @@
     {{/each}}
     <div class="value-container">
         <div class="value">
-            {{signedNumber dice.value}}
+            {{numberFormat dice.value sign=true}}
         </div>
     </div>
 </div>
@@ -29,7 +29,7 @@
     </div>
     <div class="value-container">
         <div class="value">
-            {{signedNumber modifier.value}}
+            {{numberFormat modifier.value sign=true}}
         </div>
     </div>
 </div>
