@@ -23,9 +23,16 @@ class QualityDataModel<TParent extends QualityAFMBE = QualityAFMBE> extends Item
                 choices: QUALITY_CATEGORIES,
             }),
             level: new fields.SchemaField({
-                cost: new PositiveIntegerField({ min: 1 }),
-                max: new PositiveIntegerField({ min: 1 }),
-                value: new PositiveIntegerField({ min: 1 }),
+                cost: new PositiveIntegerField({
+                    min: 1,
+                }),
+                max: new PositiveIntegerField({
+                    min: 1,
+                }),
+                value: new PositiveIntegerField({
+                    label: "afmbe.item.level",
+                    min: 1,
+                }),
             }),
             type: new fields.StringField({
                 required: true,

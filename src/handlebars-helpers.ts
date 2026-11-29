@@ -1,3 +1,4 @@
+import { DataField } from "@7h3laughingman/foundry-types/client/data/fields.mjs";
 import { HelperDelegate, HelperOptions } from "handlebars";
 import * as R from "remeda";
 
@@ -22,7 +23,36 @@ function templateDot(...args: Parameters<HelperDelegate>): unknown {
     return foundry.utils.getProperty(parent, path);
 }
 
+function templateFormInputLabel(field: DataField, options: HelperOptions): Handlebars.SafeString | undefined {
+    if (!field) {
+        console.error("Non-existent data field provided to {{formInputLabel}} handlebars helper.");
+        return;
+    }
+
+    if (!options.hash.id && options.hash.rootId) {
+        options.hash.id = `${options.hash.rootId}-${field.fieldPath}`;
+    }
+
+    options.hash.placeholder ??= options.hash.value;
+
+    const label = document.createElement("label");
+
+    if (options.hash.id) {
+        label.setAttribute("for", options.hash.id);
+    }
+
+    label.innerText = _loc(field.label);
+
+    try {
+        const input = Handlebars.helpers.formInput(field, options) as Handlebars.SafeString;
+        return new Handlebars.SafeString(label.outerHTML + input.toString());
+    } catch (error: any) {
+        console.error(error);
+    }
+}
+
 export default {
     dot: templateDot,
+    formInputLabel: templateFormInputLabel,
     localize: templateLocalize,
 };

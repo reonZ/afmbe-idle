@@ -6,6 +6,7 @@ import type {
 import type { ActorAFMBE } from "actor";
 import type { ItemAFMBE } from "..";
 import type { ActiveEffectTypeId } from "active-effect";
+import { PositiveIntegerField } from "fields";
 
 type ItemSheetPart = "description" | "effects" | "header" | "tabs";
 
@@ -29,6 +30,7 @@ type ItemSheetRenderContext = DocumentSheetRenderContext & {
     effectTypes?: SelectOption<ActiveEffectTypeId>[];
     isOwned?: boolean;
     item?: ItemAFMBE;
+    level?: { field: PositiveIntegerField; max?: number; value: number };
 };
 
 type ItemSheetLevel = {

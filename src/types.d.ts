@@ -114,6 +114,7 @@ declare global {
     type Prettify<T> = { [K in keyof T]: T[K] } & {};
 
     type ValueAndMax = { max: number; value: number };
+    type ValueAndMaybeMax = { max?: number; value: number };
     type ValueAndTotal = { total: number; value: number };
 
     type TupleOf<T> = [T, ...T[]];

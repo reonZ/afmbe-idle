@@ -8,7 +8,7 @@ class ValueField<T extends fields.DataField> extends fields.SchemaField<{ value:
 }
 
 class PositiveIntergerValueField extends ValueField<PositiveIntegerField> {
-    constructor(options: { min?: number } = {}) {
+    constructor(options: { label?: string; min?: number } = {}) {
         super(new PositiveIntegerField(options));
     }
 }

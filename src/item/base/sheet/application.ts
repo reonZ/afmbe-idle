@@ -8,6 +8,7 @@ import { ActiveEffectSource } from "@7h3laughingman/foundry-types/common/documen
 import { ActiveEffectAFMBE, ActiveEffectTypeId } from "active-effect";
 import { ActorAFMBE } from "actor";
 import { documentSheetMixinAFMBE, DocumentSheetPartAFME } from "document-sheet";
+import { PositiveIntergerValueField } from "fields";
 import { ItemAFMBE } from "item";
 import * as R from "remeda";
 import { configToSelectOptions, enrichHTML, localize } from "utils";
@@ -37,6 +38,7 @@ abstract class ItemSheetAFMBE<TParent extends ItemAFMBE = ItemAFMBE> extends doc
     static PARTS: DocumentSheetPartAFME<ItemSheetPart, ItemSheetRenderContext> = {
         header: {
             template: "systems/afmbe-idle/templates/item/sheet-header.hbs",
+            prepareContext: this.prepareHeaderContext,
         },
         description: {
             template: "systems/afmbe-idle/templates/item/sheet-description.hbs",
@@ -100,6 +102,15 @@ abstract class ItemSheetAFMBE<TParent extends ItemAFMBE = ItemAFMBE> extends doc
         });
 
         context.effectTypes = configToSelectOptions(CONFIG.AFMBE.EFFECT);
+    }
+
+    static prepareHeaderContext(this: ItemSheetAFMBE, context: ItemSheetRenderContext) {
+        const level = (this.item.system as { level?: ValueAndMaybeMax }).level;
+
+        if (level && (level.max ?? Infinity) > 1) {
+            const fields = this.item.system.schema.fields as unknown as { level: PositiveIntergerValueField };
+            context.level = { ...level, field: fields.level.fields.value };
+        }
     }
 
     static #addEffect(this: ItemSheetAFMBE, _event: PointerEvent, target: HTMLElement) {

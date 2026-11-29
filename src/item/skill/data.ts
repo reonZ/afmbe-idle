@@ -8,7 +8,10 @@ class SkillDataModel<TParent extends SkillAFMBE = SkillAFMBE> extends ItemDataMo
     static defineSchema(): SkillDataSchema {
         return {
             ...super.defineSchema(),
-            level: new PositiveIntergerValueField({ min: 1 }),
+            level: new PositiveIntergerValueField({
+                label: "afmbe.item.level",
+                min: 1,
+            }),
         };
     }
 
