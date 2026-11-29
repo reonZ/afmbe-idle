@@ -2,28 +2,6 @@ import { HelperDelegate, HelperOptions } from "handlebars";
 import * as R from "remeda";
 import { signedNumber } from "utils";
 
-function templateArray(...args: Parameters<HelperDelegate>): string {
-    if (args.length < 2) return "";
-
-    const options = args.pop() as HelperOptions;
-    const lastIndex = args.length - 1;
-
-    return R.pipe(
-        args,
-        R.map((entry, index) => {
-            return options.fn(entry, {
-                blockParams: [entry, index],
-                data: {
-                    first: index === 0,
-                    index,
-                    last: index === lastIndex,
-                },
-            });
-        }),
-        R.join(""),
-    );
-}
-
 function templateLocalize(...args: Parameters<HelperDelegate>): string {
     if (args.length < 2) return "";
 
@@ -51,7 +29,6 @@ function templateSignedNumber(context: unknown): string {
 }
 
 export default {
-    array: templateArray,
     dot: templateDot,
     localize: templateLocalize,
     signedNumber: templateSignedNumber,
