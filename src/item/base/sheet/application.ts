@@ -23,8 +23,6 @@ import {
 abstract class ItemSheetAFMBE<TParent extends ItemAFMBE = ItemAFMBE> extends documentSheetMixinAFMBE(
     foundry.applications.sheets.ItemSheetV2<ItemAFMBE>,
 ) {
-    #templates?: string[];
-
     static DEFAULT_OPTIONS: DeepPartial<ItemSheetConfiguration> = {
         canCreate: false,
         classes: ["item"],
@@ -47,6 +45,7 @@ abstract class ItemSheetAFMBE<TParent extends ItemAFMBE = ItemAFMBE> extends doc
         effects: {
             template: "systems/afmbe-idle/templates/item/sheet-effects.hbs",
             prepareContext: this.prepareEffectsContext,
+            scrollable: [""],
         },
         tabs: {
             template: "templates/generic/tab-navigation.hbs",
@@ -87,6 +86,7 @@ abstract class ItemSheetAFMBE<TParent extends ItemAFMBE = ItemAFMBE> extends doc
                         index,
                         rootName: `ActiveEffect.${effect.id}.${index}`,
                         title: effectType.title,
+                        type: effectType.id,
                     };
                 }),
                 R.filter(R.isTruthy),
@@ -160,18 +160,6 @@ abstract class ItemSheetAFMBE<TParent extends ItemAFMBE = ItemAFMBE> extends doc
         context.isOwned = !!this.item.actor;
         context.item = this.item;
         return context;
-    }
-
-    async _preFirstRender(context: Record<string, unknown>, options: ItemSheetRenderOptions): Promise<void> {
-        await super._preFirstRender(context, options);
-
-        const templates = (this.#templates ??= R.pipe(
-            ActiveEffectAFMBE.BUILTIN_TYPES,
-            R.map(({ template }) => template),
-            R.unique(),
-        ));
-
-        await foundry.applications.handlebars.loadTemplates(templates);
     }
 
     _processFormData(

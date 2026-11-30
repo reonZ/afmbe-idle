@@ -1,9 +1,9 @@
+import { DataField } from "@7h3laughingman/foundry-types/common/data/fields.mjs";
 import { ActiveEffectSource } from "@7h3laughingman/foundry-types/common/documents/active-effect.mjs";
 import { CreatureModifier, CreatureModifierSchema, CreatureModifiersField } from "actor";
 import { ItemAFMBE } from "item";
 import * as R from "remeda";
 import { ActiveEffectTypeAFMBE, ActiveEffectTypeField, ActiveEffectTypeFieldConfigs } from ".";
-import { DataField } from "@7h3laughingman/foundry-types/common/data/fields.mjs";
 
 class ModifierActiveEffectType extends ActiveEffectTypeAFMBE<CreatureModifier> {
     #fields?: ModifierField[];
@@ -37,10 +37,6 @@ class ModifierActiveEffectType extends ActiveEffectTypeAFMBE<CreatureModifier> {
 
     get key(): string {
         return "system.modifiers";
-    }
-
-    get template(): string {
-        return "systems/afmbe-idle/templates/effect/add-modifier.hbs";
     }
 
     createActiveEffect(parent: ItemAFMBE, data: DeepPartial<CreatureModifier> = {}): Promise<ItemAFMBE[]> {
