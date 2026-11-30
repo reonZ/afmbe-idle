@@ -71,7 +71,7 @@ abstract class ItemSheetAFMBE<TParent extends ItemAFMBE = ItemAFMBE> extends doc
     }
 
     static async prepareEffectsContext(this: ItemSheetAFMBE, context: ItemSheetRenderContext) {
-        context.effects = R.flatMap(this.item.effects.contents, (effect) => {
+        const effects = R.flatMap(this.item.effects.contents, (effect) => {
             return R.pipe(
                 effect.changes,
                 R.map((change, index): ItemSheetEffect | undefined => {
@@ -92,6 +92,8 @@ abstract class ItemSheetAFMBE<TParent extends ItemAFMBE = ItemAFMBE> extends doc
                 R.filter(R.isTruthy),
             );
         });
+
+        context.effects = R.reverse(effects);
 
         context.effectTypes = configToSelectOptions(CONFIG.AFMBE.EFFECT);
     }
