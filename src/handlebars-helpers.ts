@@ -1,4 +1,5 @@
 import { DataField } from "@7h3laughingman/foundry-types/client/data/fields.mjs";
+import { FormInputConfig } from "@7h3laughingman/foundry-types/common/data/_module.mjs";
 import { HelperDelegate, HelperOptions } from "handlebars";
 import * as R from "remeda";
 
@@ -13,47 +14,54 @@ function templateLocalize(...args: Parameters<HelperDelegate>): string {
     return _loc(R.join(path, "."), options.hash);
 }
 
-function templateDot(...args: Parameters<HelperDelegate>): unknown {
-    if (args.length < 3) return;
-
-    const parent = args[0];
-    if (!R.isObjectType(parent)) return;
-
-    const path = R.join(args.slice(1, -1), ".");
-    return foundry.utils.getProperty(parent, path);
-}
-
-function templateFormInputLabel(field: DataField, options: HelperOptions): Handlebars.SafeString | undefined {
+function formInput(field: DataField, options: HelperOptions): Handlebars.SafeString | undefined {
     if (!field) {
-        console.error("Non-existent data field provided to {{formInputLabel}} handlebars helper.");
+        console.error("Non-existent data field provided to {{formInput}} handlebars helper.");
         return;
     }
 
-    if (!options.hash.id && options.hash.rootId) {
-        options.hash.id = `${options.hash.rootId}-${field.fieldPath}`;
+    const configs = R.isObjectType(options.hash.inputConfig)
+        ? {
+              ...options.hash.inputConfig,
+              ...R.omit(options.hash, ["inputConfig"]),
+          }
+        : options.hash;
+
+    configs.localize ??= true;
+    configs.placeholder ??= configs.value;
+
+    if (configs.label && !configs.id) {
+        configs.id = foundry.utils.randomID();
     }
 
-    options.hash.localize ??= true;
-    options.hash.placeholder ??= options.hash.value;
-
-    const label = document.createElement("label");
-
-    if (options.hash.id) {
-        label.setAttribute("for", options.hash.id);
+    if (configs.id && configs.rootId) {
+        configs.id = `${configs.rootId}-${configs.id}`;
     }
-
-    label.innerText = _loc(options.hash.label || field.label);
 
     try {
-        const input = Handlebars.helpers.formInput(field, options) as Handlebars.SafeString;
-        return new Handlebars.SafeString(label.outerHTML + input.toString());
-    } catch (error: any) {
+        const input = field.toInput(configs as FormInputConfig) as HTMLInputElement;
+
+        if (input.name && configs.rootName) {
+            input.name = `${configs.rootName}.${input.name}`;
+        }
+
+        if (configs.label) {
+            const label = document.createElement("label");
+            const text = R.isString(configs.label) ? configs.label : field.label;
+
+            label.innerText = _loc(text);
+            label.setAttribute("for", configs.id);
+
+            return new Handlebars.SafeString(label.outerHTML + input.outerHTML);
+        }
+
+        return new Handlebars.SafeString(input.outerHTML);
+    } catch (error) {
         console.error(error);
     }
 }
 
 export default {
-    dot: templateDot,
-    formInputLabel: templateFormInputLabel,
+    formInput,
     localize: templateLocalize,
 };

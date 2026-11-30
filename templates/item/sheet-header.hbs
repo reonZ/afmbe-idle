@@ -2,6 +2,6 @@
     <img src="{{item.img}}" data-action="editImage" data-edit="img" />
     {{formInput fields.name value=item.name placeholder=item.name}}
     {{#if level}}
-    {{formInputLabel level.field type="number" rootId=rootId classes="item-level" value=level.value max=level.max}}
+    {{formInput level.field type="number" label=true classes="item-level" value=level.value max=level.max}}
     {{/if}}
 </div>
