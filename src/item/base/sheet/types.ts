@@ -18,6 +18,7 @@ type ItemSheetEffect = {
     index: number;
     rootName: string;
     title: string;
+    type: ActiveEffectTypeId;
 };
 
 type ItemSheetRenderContext = DocumentSheetRenderContext & {

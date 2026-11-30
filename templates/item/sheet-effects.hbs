@@ -11,7 +11,7 @@
         </button>
     </div>
     {{#each effects as |effect|}}
-    <fieldset data-effect-id="{{effect.id}}" data-change-index="{{effect.index}}">
+    <fieldset class="effect {{effect.type}}" data-effect-id="{{effect.id}}" data-change-index="{{effect.index}}">
         <legend>
             {{localize effect.title}}
             <a data-action="delete-effect" data-tooltip="afmbe.effect.delete">

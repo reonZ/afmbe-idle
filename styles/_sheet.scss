@@ -31,6 +31,34 @@
             align-items: center;
             justify-content: space-between;
         }
+
+        input[type="checkbox"] {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        input[type="number"],
+        input[type="text"].modifier {
+            padding: 2px 0;
+            text-align: end;
+            padding-inline: var(--afmbe-sheet-sidebar-padding-inline);
+        }
+
+        input[type="number"] {
+            width: 4ch;
+        }
+
+        input[type="text"].modifier {
+            width: 4.5ch;
+        }
+
+        a:hover input[type="text"].modifier {
+            text-shadow: 0 0 8px var(--color-shadow-primary);
+            box-shadow: 0 0 3px var(--color-shadow-primary);
+        }
     }
 
     .sheet-header {
@@ -61,26 +89,6 @@
             --input-height: var(--afmbe-sheet-sidebar-fieldset-input-height);
 
             min-height: 3.2rem;
-        }
-
-        input[type="number"],
-        input[type="text"].modifier {
-            padding: 2px 0;
-            text-align: end;
-            padding-inline: var(--afmbe-sheet-sidebar-padding-inline);
-        }
-
-        input[type="number"] {
-            width: 4ch;
-        }
-
-        input[type="text"].modifier {
-            width: 4.5ch;
-        }
-
-        a:hover input[type="text"].modifier {
-            text-shadow: 0 0 8px var(--color-shadow-primary);
-            box-shadow: 0 0 3px var(--color-shadow-primary);
         }
     }
 
