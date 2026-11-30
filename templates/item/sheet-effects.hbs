@@ -18,7 +18,9 @@
                 <i class="fa-solid fa-trash"></i>
             </a>
         </legend>
-        {{> (lookup effect 'template') effect}}
+        {{#each effect.entries as |entry|}}
+        {{formInput entry.field inputConfig=entry.configs rootName=effect.rootName value=entry.value}}
+        {{/each}}
     </fieldset>
     {{/each}}
 </div>
