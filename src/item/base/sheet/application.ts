@@ -5,10 +5,10 @@ import {
     DatabaseUpdateOperation,
 } from "@7h3laughingman/foundry-types/common/abstract/_module.mjs";
 import { ActiveEffectSource } from "@7h3laughingman/foundry-types/common/documents/active-effect.mjs";
-import { ActiveEffectAFMBE, ActiveEffectTypeId } from "active-effect";
+import { ActiveEffectAFMBE, ActiveEffectTypeField, ActiveEffectTypeId } from "active-effect";
 import { ActorAFMBE } from "actor";
 import { documentSheetMixinAFMBE, DocumentSheetPartAFME } from "document-sheet";
-import { PositiveIntergerValueField } from "fields";
+import { PositiveIntegerField, PositiveIntergerValueField } from "fields";
 import { ItemAFMBE } from "item";
 import * as R from "remeda";
 import { configToSelectOptions, enrichHTML, localize } from "utils";
@@ -80,8 +80,16 @@ abstract class ItemSheetAFMBE<TParent extends ItemAFMBE = ItemAFMBE> extends doc
                     const effectType = ActiveEffectAFMBE.BUILTIN_TYPES_BY_KEY[change.key];
                     if (!effectType) return;
 
+                    const entries = R.map(effectType.fields, ([key, field]): ActiveEffectTypeField => {
+                        return {
+                            configs: effectType.getConfigs(this.item, key as any, change.value as any),
+                            field,
+                            value: effectType.getValue(this.item, key as any, change.value as any),
+                        };
+                    });
+
                     return {
-                        entries: effectType.getEntries(this.item, change.value as any),
+                        entries,
                         id: effect.id,
                         index,
                         rootName: `ActiveEffect.${effect.id}.${index}`,
@@ -98,7 +106,10 @@ abstract class ItemSheetAFMBE<TParent extends ItemAFMBE = ItemAFMBE> extends doc
         context.effectTypes = configToSelectOptions(CONFIG.AFMBE.EFFECT);
     }
 
-    static prepareHeaderContext(this: ItemSheetAFMBE, context: ItemSheetRenderContext) {
+    static prepareHeaderContext(
+        this: ItemSheetAFMBE,
+        context: ItemSheetRenderContext & { level?: { field: PositiveIntegerField; max?: number; value: number } },
+    ) {
         const level = (this.item.system as { level?: ValueAndMaybeMax }).level;
 
         if (level && (level.max ?? Infinity) > 1) {
@@ -188,7 +199,7 @@ abstract class ItemSheetAFMBE<TParent extends ItemAFMBE = ItemAFMBE> extends doc
                     const change = changes.at(Number(index));
                     if (!change) continue;
 
-                    change.value = value;
+                    ActiveEffectAFMBE.updateEffectChangeSource(this.item, change, value);
                     updatedEffects = true;
                 }
             }

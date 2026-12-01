@@ -19,7 +19,7 @@ class QualityDataModel<TParent extends QualityAFMBE = QualityAFMBE> extends Item
             category: new fields.StringField({
                 required: true,
                 nullable: false,
-                initial: "mental",
+                initial: QUALITY_CATEGORIES[0],
                 choices: QUALITY_CATEGORIES,
             }),
             level: new fields.SchemaField({
@@ -37,7 +37,7 @@ class QualityDataModel<TParent extends QualityAFMBE = QualityAFMBE> extends Item
             type: new fields.StringField({
                 required: true,
                 nullable: false,
-                initial: "quality",
+                initial: QUALITY_TYPES[0],
                 choices: QUALITY_TYPES,
             }),
         };

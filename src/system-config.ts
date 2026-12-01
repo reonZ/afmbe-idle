@@ -37,6 +37,9 @@ const config = {
         },
     },
     EFFECT: {
+        attributeBoost: {
+            label: "EFFECT.CHANGES.TYPES.attributeBoost",
+        },
         rollModifier: {
             label: "EFFECT.CHANGES.TYPES.rollModifier",
         },

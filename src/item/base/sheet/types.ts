@@ -5,7 +5,6 @@ import type {
 } from "@7h3laughingman/foundry-types/client/applications/api/document-sheet.mjs";
 import type { ActiveEffectTypeField, ActiveEffectTypeId } from "active-effect";
 import type { ActorAFMBE } from "actor";
-import type { PositiveIntegerField } from "fields";
 import type { ItemAFMBE } from "..";
 
 type ItemSheetPart = "description" | "effects" | "header" | "tabs";
@@ -28,7 +27,6 @@ type ItemSheetRenderContext = DocumentSheetRenderContext & {
     effectTypes?: SelectOption<ActiveEffectTypeId>[];
     isOwned?: boolean;
     item?: ItemAFMBE;
-    level?: { field: PositiveIntegerField; max?: number; value: number };
 };
 
 type ItemSheetLevel = {

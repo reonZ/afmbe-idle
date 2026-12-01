@@ -1,11 +1,10 @@
-import type { ActiveEffectAFMBE, ActiveEffectTypeAFMBE } from ".";
+import type { ActiveEffectTypeAFMBE, AttributeActiveEffectType, ModifierActiveEffectType } from ".";
 
-type _ActiveEffectTypes = (typeof ActiveEffectAFMBE)["BUILTIN_TYPES_BY_ID"];
-
-type ActiveEffectTypeId = keyof _ActiveEffectTypes;
+type ActiveEffectTypeId = keyof ActiveEffectTypes;
 
 type ActiveEffectTypes = {
-    [k in ActiveEffectTypeId]: Exclude<_ActiveEffectTypes[k], undefined>;
+    attributeBoost: AttributeActiveEffectType;
+    rollModifier: ModifierActiveEffectType;
 };
 
 type ActiveEffectTypeValue<K extends ActiveEffectTypeId> =

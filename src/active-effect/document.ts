@@ -3,14 +3,20 @@ import { ActorAFMBE } from "actor";
 import { ItemAFMBE } from "item";
 import { TokenDocumentAFMBE } from "misc";
 import * as R from "remeda";
-import { ActiveEffectTypeId, ActiveEffectTypeValue, ModifierActiveEffectType } from ".";
 import { localize } from "utils";
+import { ActiveEffectTypeId, AttributeActiveEffectType, ModifierActiveEffectType } from ".";
 
 class ActiveEffectAFMBE<TParent extends ActorAFMBE | ItemAFMBE | null = ActorAFMBE | ItemAFMBE | null> extends foundry
     .documents.ActiveEffect<TParent> {
-    static BUILTIN_TYPES = [new ModifierActiveEffectType()] as const;
+    static BUILTIN_TYPES = [new AttributeActiveEffectType(), new ModifierActiveEffectType()] as const;
     static BUILTIN_TYPES_BY_ID = R.indexBy(this.BUILTIN_TYPES, R.prop("id"));
-    static BUILTIN_TYPES_BY_KEY = R.indexBy(this.BUILTIN_TYPES, R.prop("key"));
+    static BUILTIN_TYPES_BY_KEY = R.pipe(
+        this.BUILTIN_TYPES,
+        R.flatMap((effect) => {
+            return R.map(effect.keys, (key) => [key, effect] as const);
+        }),
+        R.fromEntries(),
+    );
 
     static applyChange(
         targetDoc: ActorAFMBE | ItemAFMBE | TokenDocumentAFMBE,
@@ -28,12 +34,13 @@ class ActiveEffectAFMBE<TParent extends ActorAFMBE | ItemAFMBE | null = ActorAFM
         return super.applyChange(targetDoc, change, options);
     }
 
-    static async createEffectOfType<K extends ActiveEffectTypeId>(
-        id: K,
-        parent: ItemAFMBE,
-        data?: DeepPartial<ActiveEffectTypeValue<K>>,
-    ): Promise<ItemAFMBE[]> {
-        return this.BUILTIN_TYPES_BY_ID[id]?.createActiveEffect(parent, data as any) ?? [];
+    static async createEffectOfType<K extends ActiveEffectTypeId>(id: K, parent: ItemAFMBE): Promise<ItemAFMBE[]> {
+        return this.BUILTIN_TYPES_BY_ID[id]?.createActiveEffect(parent) ?? [];
+    }
+
+    static updateEffectChangeSource(parent: ItemAFMBE, change: ActiveEffectChangeData, value: any) {
+        const effect = ActiveEffectAFMBE.BUILTIN_TYPES_BY_KEY[change.key ?? ""];
+        effect?.updateSource(parent, change, value);
     }
 
     updateChange(index: number, value: any): Promise<this | undefined> | undefined {

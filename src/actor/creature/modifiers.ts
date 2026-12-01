@@ -1,5 +1,10 @@
 import * as R from "remeda";
-import { CreatureAttributeType, CreatureModifierSchema, CreatureModifierTargetsSchema } from ".";
+import {
+    CREATURE_MODIFIER_AFFECTS,
+    CreatureAttributeField,
+    CreatureModifierSchema,
+    CreatureModifierTargetsSchema,
+} from ".";
 import fields = foundry.data.fields;
 
 class CreatureModifiersField extends fields.ArrayField<fields.SchemaField<CreatureModifierSchema>> {
@@ -27,14 +32,7 @@ class CreatureModifiersField extends fields.ArrayField<fields.SchemaField<Creatu
 
     static defineTargetSchema(): CreatureModifierTargetsSchema {
         return {
-            attribute: new fields.StringField<CreatureAttributeType, CreatureAttributeType, false, true, true>({
-                required: false,
-                nullable: true,
-                blank: false,
-                initial: undefined,
-                choices: () => R.mapValues(CONFIG.AFMBE.ACTOR.CREATURE.ATTRIBUTE, R.prop("label")),
-                label: "afmbe.actor.creature.modifier.targets.attribute",
-            }),
+            attribute: new CreatureAttributeField({ nullable: true, required: false }),
             traits: new fields.ArrayField(
                 new fields.StringField({
                     required: true,
@@ -54,7 +52,7 @@ class CreatureModifiersField extends fields.ArrayField<fields.SchemaField<Creatu
             affects: new fields.StringField({
                 required: true,
                 nullable: false,
-                initial: "all",
+                initial: CREATURE_MODIFIER_AFFECTS[0],
                 choices: () => R.mapValues(CONFIG.AFMBE.ACTOR.CREATURE.MODIFIER.AFFECTS, R.prop("label")),
                 label: "afmbe.actor.creature.modifier.affects.label",
             }),

@@ -5,11 +5,11 @@ import {
     StringField,
 } from "@7h3laughingman/foundry-types/client/data/fields.mjs";
 import type { Rolled } from "@7h3laughingman/foundry-types/client/dice/roll.mjs";
-import type { CreatureAttributeType, CreatureModifierAffects } from "actor";
-import type { TaskRoll } from "./roll";
+import type { CreatureAttributeField, CreatureModifierAffects } from "actor";
+import type { TaskRoll } from ".";
 
 type TaskTargetSchema = {
-    attribute: StringField<CreatureAttributeType, CreatureAttributeType, false, true, true>;
+    attribute: CreatureAttributeField<false, true>;
     traits: ArrayField<StringField<string, string, true, false, false>, string[], string[], false, true, false>;
     value: NumberField<number, number, false, true, false>;
 };

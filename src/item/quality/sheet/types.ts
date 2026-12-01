@@ -14,7 +14,7 @@ type QualitySheetRenderOptions = ItemSheetRenderOptions;
 
 type QualitySheetConfiguration = ItemSheetConfiguration;
 
-type QualitySheetRenderContext = ItemSheetRenderContext & {
+type QualitySheetRenderContext = Omit<ItemSheetRenderContext, "level"> & {
     category?: QualitySheetSelect<QualityCategory>;
     level?: QualityLevel;
     type?: QualitySheetSelect<QualityType>;

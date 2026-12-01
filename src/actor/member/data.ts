@@ -36,7 +36,7 @@ class MemberDataModel<TParent extends MemberAFMBE = MemberAFMBE> extends Charact
             category: new fields.StringField({
                 required: true,
                 nullable: false,
-                initial: "norm",
+                initial: MEMBER_CATEGORY[0],
                 choices: MEMBER_CATEGORY,
             }),
         };

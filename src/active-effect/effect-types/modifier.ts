@@ -3,12 +3,12 @@ import { ActiveEffectSource } from "@7h3laughingman/foundry-types/common/documen
 import { CreatureModifier, CreatureModifierSchema, CreatureModifiersField } from "actor";
 import { ItemAFMBE } from "item";
 import * as R from "remeda";
-import { ActiveEffectTypeAFMBE, ActiveEffectTypeField, ActiveEffectTypeFieldConfigs } from ".";
+import { ActiveEffectTypeAFMBE, ActiveEffectTypeFieldConfigs } from ".";
 
-class ModifierActiveEffectType extends ActiveEffectTypeAFMBE<CreatureModifier> {
-    #fields?: ModifierField[];
+class ModifierActiveEffectType extends ActiveEffectTypeAFMBE<CreatureModifier, ModifierEffectFieldKey> {
+    #fields?: ModifierEffectField[];
 
-    get fields(): ModifierField[] {
+    get fields(): ModifierEffectField[] {
         if (this.#fields) {
             return this.#fields;
         }
@@ -22,7 +22,7 @@ class ModifierActiveEffectType extends ActiveEffectTypeAFMBE<CreatureModifier> {
                 attribute: schema.fields.targets.fields.attribute,
             },
             R.entries(),
-            R.map(([key, field]): ModifierField => {
+            R.map(([key, field]): ModifierEffectField => {
                 return [key, field] as const;
             }),
             R.sortBy(([key]) => fieldsIndex.indexOf(key)),
@@ -35,17 +35,16 @@ class ModifierActiveEffectType extends ActiveEffectTypeAFMBE<CreatureModifier> {
         return "rollModifier";
     }
 
-    get key(): string {
-        return "system.modifiers";
+    get keys(): string[] {
+        return ["system.modifiers"];
     }
 
-    createActiveEffect(parent: ItemAFMBE, data: DeepPartial<CreatureModifier> = {}): Promise<ItemAFMBE[]> {
-        data.label ||= parent.name;
-        data.affects ??= "all";
-        data.value ??= 1;
+    createActiveEffect(parent: ItemAFMBE): Promise<ItemAFMBE[]> {
+        const data = {};
+        this.validateSource(parent, data);
 
         const source: PreCreate<ActiveEffectSource> = {
-            name: data.label,
+            name: parent.name,
             system: {
                 changes: [
                     {
@@ -61,30 +60,20 @@ class ModifierActiveEffectType extends ActiveEffectTypeAFMBE<CreatureModifier> {
         return parent.createEmbeddedDocuments("ActiveEffect", [source]);
     }
 
-    getEntries(item: ItemAFMBE, data: CreatureModifier): ActiveEffectTypeField[] {
-        return R.map(this.fields, ([key, field]): ActiveEffectTypeField => {
-            return {
-                configs: this.#getConfigs(key, item, data),
-                field,
-                value: this.#getValue(key, data),
-            };
-        });
-    }
-
-    validateSource(value: DeepPartial<CreatureModifier>): false | CreatureModifier {
-        throw new Error("Method not implemented.");
-    }
-
-    #getConfigs(key: FieldKey, item: ItemAFMBE, data: CreatureModifier): ActiveEffectTypeFieldConfigs | undefined {
+    getConfigs(
+        parent: ItemAFMBE,
+        key: ModifierEffectFieldKey,
+        data: CreatureModifier,
+    ): ActiveEffectTypeFieldConfigs | undefined {
         switch (key) {
             case "label":
-                return { placeholder: data.label || item.name, label: true };
+                return { placeholder: data.label || parent.name, label: true };
             default:
                 return { label: true };
         }
     }
 
-    #getValue(key: FieldKey, data: CreatureModifier): JSONValue {
+    getValue(_parent: ItemAFMBE, key: ModifierEffectFieldKey, data: CreatureModifier): JSONValue {
         switch (key) {
             case "attribute":
                 return data.targets?.attribute;
@@ -92,10 +81,16 @@ class ModifierActiveEffectType extends ActiveEffectTypeAFMBE<CreatureModifier> {
                 return data[key];
         }
     }
+
+    validateSource(parent: ItemAFMBE, data: DeepPartial<CreatureModifier>) {
+        data.label ||= parent.name;
+        data.affects ??= "all";
+        data.value ||= 1;
+    }
 }
 
-type FieldKey = keyof Omit<CreatureModifierSchema, "origin" | "targets"> | "attribute";
+type ModifierEffectFieldKey = keyof Omit<CreatureModifierSchema, "origin" | "targets"> | "attribute";
 
-type ModifierField = [FieldKey, DataField];
+type ModifierEffectField = [ModifierEffectFieldKey, DataField];
 
 export { ModifierActiveEffectType };

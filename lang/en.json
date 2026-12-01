@@ -2,6 +2,7 @@
     "EFFECT": {
         "CHANGES": {
             "TYPES": {
+                "attributeBoost": "Attribute Boost",
                 "rollModifier": "Roll Modifier"
             }
         }

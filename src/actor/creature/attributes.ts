@@ -1,7 +1,21 @@
 import { ActorModule } from "actor";
-import { localize } from "utils";
-import { CreatureAFMBE, CREATURE_ATTRIBUTES, CreatureAttributeType } from ".";
 import * as R from "remeda";
+import { localize } from "utils";
+import { CREATURE_ATTRIBUTES, CreatureAFMBE, CreatureAttributeType } from ".";
+
+class CreatureAttributeField<TRequired extends boolean, TNullable extends boolean> extends foundry.data.fields
+    .StringField<CreatureAttributeType, CreatureAttributeType, TRequired, TNullable, true> {
+    constructor({ required, nullable }: { required: TRequired; nullable: TNullable }) {
+        super({
+            required,
+            nullable,
+            blank: false,
+            initial: nullable || !required ? undefined : "strength",
+            choices: () => R.mapValues(CONFIG.AFMBE.ACTOR.CREATURE.ATTRIBUTE, R.prop("label")),
+            label: "afmbe.actor.creature.modifier.targets.attribute",
+        });
+    }
+}
 
 class CreatureAttributes<TParent extends CreatureAFMBE = CreatureAFMBE> extends ActorModule<TParent> {
     static getLabel(key: CreatureAttributeType): string {
@@ -25,4 +39,4 @@ class CreatureAttributes<TParent extends CreatureAFMBE = CreatureAFMBE> extends 
 
 interface CreatureAttributes extends Record<CreatureAttributeType, number> {}
 
-export { CreatureAttributes };
+export { CreatureAttributeField, CreatureAttributes };
