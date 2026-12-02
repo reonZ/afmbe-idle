@@ -1,6 +1,6 @@
 import type { ActiveEffectTypeAFMBE, AttributeActiveEffectType, ModifierActiveEffectType } from ".";
 
-type ActiveEffectTypeId = keyof ActiveEffectTypes;
+type ActiveEffectTypeId = keyof typeof CONFIG.AFMBE.EFFECT;
 
 type ActiveEffectTypes = {
     attributeBoost: AttributeActiveEffectType;
