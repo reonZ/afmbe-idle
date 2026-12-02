@@ -1,13 +1,13 @@
 <div class="sheet-effects tab {{tabs.effects.cssClass}}" data-group="sheet" data-tab="effects">
     <div class="effect-select">
         <label for="{{rootId}}-effect-add">
-            {{localize 'afmbe.effect.add.label'}}
+            {{localize 'afmbe.effect.form.add.label'}}
         </label>
         <select id="{{rootId}}-effect-add">
             {{selectOptions effectTypes localize=true}}
         </select>
         <button type="button" data-action="add-effect">
-            {{localize 'afmbe.effect.add.button'}}
+            {{localize 'afmbe.effect.form.add.button'}}
         </button>
     </div>
     {{#each effects as |effect|}}
