@@ -77,19 +77,11 @@ abstract class ItemSheetAFMBE<TParent extends ItemAFMBE = ItemAFMBE> extends doc
                 R.map((change, index): ItemSheetEffect | undefined => {
                     if (!R.isString(change.key)) return;
 
-                    const effectType = ActiveEffectAFMBE.BUILTIN_TYPES_BY_KEY[change.key];
+                    const effectType = ActiveEffectAFMBE.getEffectTypeByKey(change.key);
                     if (!effectType) return;
 
-                    const entries = R.map(effectType.fields, ([key, field]): ActiveEffectTypeField => {
-                        return {
-                            configs: effectType.getConfigs(this.item, key as any, change.value as any),
-                            field,
-                            value: effectType.getValue(this.item, key as any, change.value as any),
-                        };
-                    });
-
                     return {
-                        entries,
+                        entries: effectType.toTemplateData(this.item, change.value),
                         id: effect.id,
                         index,
                         rootName: `ActiveEffect.${effect.id}.${index}`,
@@ -199,7 +191,7 @@ abstract class ItemSheetAFMBE<TParent extends ItemAFMBE = ItemAFMBE> extends doc
                     const change = changes.at(Number(index));
                     if (!change) continue;
 
-                    ActiveEffectAFMBE.updateEffectChangeSource(this.item, change, value);
+                    ActiveEffectAFMBE.updateEffectChangeSource(change, value);
                     updatedEffects = true;
                 }
             }

@@ -11,4 +11,11 @@ type ActiveEffectTypeFieldConfigs = {
     placeholder?: string;
 };
 
-export type { ActiveEffectTypeField, ActiveEffectTypeFieldConfigs };
+type ActiveEffectChangeDataAFMBE<TValue extends JSONValue = JSONValue> = {
+    key: `system.${string}`;
+    phase: "initial" | "final";
+    type: "add";
+    value: TValue;
+};
+
+export type { ActiveEffectChangeDataAFMBE, ActiveEffectTypeField, ActiveEffectTypeFieldConfigs };

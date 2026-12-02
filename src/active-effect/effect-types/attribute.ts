@@ -1,36 +1,11 @@
 import { ActiveEffectChangeData } from "@7h3laughingman/foundry-types/client/documents/_types.mjs";
-import { DataField, ModelPropsFromSchema } from "@7h3laughingman/foundry-types/common/data/fields.mjs";
-import { ActiveEffectSource } from "@7h3laughingman/foundry-types/common/documents/active-effect.mjs";
+import { SourceFromSchema } from "@7h3laughingman/foundry-types/common/data/fields.mjs";
 import { CREATURE_ATTRIBUTES, CreatureAttributeField } from "actor";
-import { ItemAFMBE } from "item";
 import * as R from "remeda";
-import { ActiveEffectTypeAFMBE } from ".";
+import { ActiveEffectChangeDataAFMBE, ActiveEffectTypeAFMBE } from ".";
 import fields = foundry.data.fields;
 
-class AttributeActiveEffectType extends ActiveEffectTypeAFMBE<AttributeEffectData> {
-    #fields?: [FieldKey, DataField][];
-
-    get fields(): [FieldKey, DataField][] {
-        if (this.#fields) {
-            return this.#fields;
-        }
-
-        const schema = new fields.SchemaField<AttributeEffectSchema>({
-            attribute: new CreatureAttributeField({ nullable: false, required: true }),
-            value: new fields.NumberField({
-                required: true,
-                nullable: false,
-                initial: 1,
-                integer: true,
-                label: "afmbe.effect.value",
-            }),
-        });
-
-        this.#fields = R.map(["attribute", "value"] as const, (key) => [key, schema.fields[key]]);
-
-        return this.#fields;
-    }
-
+class AttributeActiveEffectType extends ActiveEffectTypeAFMBE<AttributeEffectSchema, AttributeEffectFieldKey> {
     get id(): "attributeBoost" {
         return "attributeBoost";
     }
@@ -39,47 +14,52 @@ class AttributeActiveEffectType extends ActiveEffectTypeAFMBE<AttributeEffectDat
         return R.map(CREATURE_ATTRIBUTES, (key) => `system.attributes.${key}`);
     }
 
-    createActiveEffect(parent: ItemAFMBE): Promise<ItemAFMBE[]> {
-        const data = {};
-        this.validateSource(parent, data);
+    get fieldsOrder(): AttributeEffectFieldKey[] {
+        return ["attribute", "value"];
+    }
 
-        const source: PreCreate<ActiveEffectSource> = {
-            name: parent.name,
-            system: {
-                changes: [
-                    {
-                        key: `system.attributes.${CREATURE_ATTRIBUTES[0]}`,
-                        phase: "initial",
-                        type: "add",
-                        value: data,
-                    },
-                ],
-            },
+    cleanValue(value: DeepPartial<AttributeEffectData>): AttributeEffectData {
+        const cleaned = super.cleanValue(value);
+        cleaned.value ||= 1;
+        return cleaned;
+    }
+
+    createChangeSource(): ActiveEffectChangeDataAFMBE<AttributeEffectData> {
+        const value = this.cleanValue({});
+        return {
+            key: `system.attributes.${value.attribute}`,
+            phase: "initial",
+            type: "add",
+            value,
         };
-
-        return parent.createEmbeddedDocuments("ActiveEffect", [source]);
     }
 
-    updateSource(parent: ItemAFMBE, change: ActiveEffectChangeData, value: DeepPartial<AttributeEffectData>) {
-        super.updateSource(parent, change, value);
-
-        const attribute = value.attribute ?? CREATURE_ATTRIBUTES[0];
-        change.key = `system.attributes.${attribute}`;
+    defineSchema(): AttributeEffectSchema {
+        return {
+            attribute: new CreatureAttributeField({ nullable: false, required: true }),
+            value: new fields.NumberField({
+                required: true,
+                nullable: false,
+                initial: 1,
+                integer: true,
+                label: "afmbe.effect.value",
+            }),
+        };
     }
 
-    validateSource(_parent: ItemAFMBE, data: DeepPartial<AttributeEffectData>) {
-        data.attribute ??= CREATURE_ATTRIBUTES[0];
-        data.value ||= 1;
+    updateChangeData(change: ActiveEffectChangeData, value: AttributeEffectData) {
+        super.updateChangeData(change, value);
+        change.key = `system.attributes.${value.attribute}`;
     }
 }
 
-type FieldKey = keyof AttributeEffectSchema;
+type AttributeEffectFieldKey = keyof AttributeEffectSchema;
 
 type AttributeEffectSchema = {
     attribute: CreatureAttributeField<true, false>;
     value: fields.NumberField<number, number, true, false, true>;
 };
 
-type AttributeEffectData = ModelPropsFromSchema<AttributeEffectSchema>;
+type AttributeEffectData = SourceFromSchema<AttributeEffectSchema>;
 
 export { AttributeActiveEffectType };

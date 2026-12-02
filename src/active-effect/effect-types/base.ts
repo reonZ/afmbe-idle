@@ -1,59 +1,22 @@
 import { ActiveEffectChangeData } from "@7h3laughingman/foundry-types/client/documents/_types.mjs";
-import { DataSchema } from "@7h3laughingman/foundry-types/common/abstract/_module.mjs";
-import {
-    DataField,
-    ModelPropsFromSchema,
-    SourceFromSchema,
-} from "@7h3laughingman/foundry-types/common/data/fields.mjs";
+import { DataField, SchemaField, SourceFromSchema } from "@7h3laughingman/foundry-types/common/data/fields.mjs";
 import { ActiveEffectTypeId } from "active-effect/types";
 import { ItemAFMBE } from "item";
 import * as R from "remeda";
-import { ActiveEffectTypeField, ActiveEffectTypeFieldConfigs } from ".";
+import { ActiveEffectChangeDataAFMBE, ActiveEffectTypeField, ActiveEffectTypeFieldConfigs } from ".";
+import fields = foundry.data.fields;
 
 abstract class ActiveEffectTypeAFMBE<
-    TValue extends Record<string, any> = Record<string, any>,
-    TFieldKey extends string = keyof TValue & string,
-    TField extends [TFieldKey, DataField] = [TFieldKey, DataField],
-> {
-    abstract get fields(): TField[];
-    abstract get id(): string;
-    abstract get keys(): string[];
-
-    get title(): string {
-        return CONFIG.AFMBE.EFFECT[this.id as ActiveEffectTypeId].label ?? this.id;
-    }
-
-    abstract createActiveEffect(parent: ItemAFMBE): Promise<ItemAFMBE[]>;
-    abstract validateSource(parent: ItemAFMBE, data: DeepPartial<TValue>): void;
-
-    getConfigs(parent: ItemAFMBE, key: TField[0], data: TValue): ActiveEffectTypeFieldConfigs | undefined {
-        return { label: true };
-    }
-
-    getValue(parent: ItemAFMBE, key: TField[0], data: TValue): JSONValue {
-        return data[key];
-    }
-
-    updateSource(parent: ItemAFMBE, change: ActiveEffectChangeData, value: DeepPartial<TValue>) {
-        this.validateSource(parent, value);
-        change.value = value;
-    }
-}
-
-import SchemaField = foundry.data.fields.SchemaField;
-
-abstract class _ActiveEffectTypeAFMBE<
     TSchema extends Record<string, DataField> = Record<string, DataField>,
-    TValue extends ModelPropsFromSchema<TSchema> = ModelPropsFromSchema<TSchema>,
-    TKey extends SchemaToKeys<TSchema> = SchemaToKeys<TSchema>,
+    TKey extends string = keyof TSchema & string,
+    TValue extends SourceFromSchema<TSchema> = SourceFromSchema<TSchema>,
 > {
+    declare schema: SchemaField<TSchema>;
     #fields?: (DataField & { fieldPath: TKey })[];
 
-    declare schema: SchemaField<TSchema>;
-
     constructor() {
-        const _schema = (this.constructor as typeof _ActiveEffectTypeAFMBE).defineSchema();
-        const schema = new SchemaField(_schema);
+        const _schema = this.defineSchema();
+        const schema = new fields.SchemaField(_schema);
 
         Object.defineProperty(this, "schema", {
             value: schema,
@@ -62,14 +25,7 @@ abstract class _ActiveEffectTypeAFMBE<
         });
     }
 
-    static defineSchema(): Record<string, DataField> {
-        throw new Error("Method not implemented.");
-    }
-
-    static get id(): ActiveEffectTypeId {
-        throw new Error("Method not implemented.");
-    }
-
+    abstract get id(): ActiveEffectTypeId;
     abstract get keys(): string[];
     abstract get fieldsOrder(): TKey[];
 
@@ -89,31 +45,36 @@ abstract class _ActiveEffectTypeAFMBE<
         return this.#fields;
     }
 
-    get id(): ActiveEffectTypeId {
-        return (this.constructor as typeof _ActiveEffectTypeAFMBE).id;
-    }
-
     get title(): string {
         return CONFIG.AFMBE.EFFECT[this.id].label;
     }
+
+    abstract createChangeSource(parent: ItemAFMBE): ActiveEffectChangeDataAFMBE<TValue>;
+    abstract defineSchema(): TSchema;
 
     getConfig(key: TKey, data: TValue, parent: ItemAFMBE): ActiveEffectTypeFieldConfigs | undefined {
         return { label: true };
     }
 
-    getFields(data: TValue, parent: ItemAFMBE) {
+    toTemplateData(parent: ItemAFMBE, value: JSONValue): ActiveEffectTypeField[] {
+        const cleaned = this.cleanValue(value);
+
         return R.map(this.fields, (field): ActiveEffectTypeField => {
             const key = field.fieldPath;
             return {
-                configs: this.getConfig(key, data, parent),
+                configs: this.getConfig(key, cleaned, parent),
                 field,
-                value: foundry.utils.getProperty(data, key),
+                value: foundry.utils.getProperty(cleaned, key),
             };
         });
     }
 
-    cleanValue(value: DeepPartial<TValue>): SourceFromSchema<TSchema> {
-        return this.schema.clean(value);
+    cleanValue(value: JSONValue): TValue {
+        return this.schema.clean(value) as TValue;
+    }
+
+    updateChangeData(change: ActiveEffectChangeData, value: TValue) {
+        change.value = value;
     }
 }
 
@@ -122,15 +83,9 @@ function recursiveSchemaFields(schema: SchemaField<Record<string, DataField>>): 
         schema.fields,
         R.values(),
         R.flatMap((field) => {
-            return field instanceof SchemaField ? recursiveSchemaFields(field) : field;
+            return field instanceof fields.SchemaField ? recursiveSchemaFields(field) : field;
         }),
     );
 }
-
-type SchemaToKeys<T extends DataSchema> = T extends DataSchema
-    ? {
-          [k in keyof T & string]: T[k] extends SchemaField ? `${k}.${SchemaToKeys<T[k]["fields"]>}` : k;
-      }[keyof T & string]
-    : never;
 
 export { ActiveEffectTypeAFMBE };
