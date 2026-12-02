@@ -9,11 +9,11 @@ class ModifierActiveEffectType extends ActiveEffectTypeAFMBE<ModifierEffectSchem
         return "rollModifier";
     }
 
-    get keys(): string[] {
+    get systemKeys(): `system.${string}`[] {
         return ["system.modifiers"];
     }
 
-    get fieldsOrder(): ModifierEffectFieldKey[] {
+    get fieldKeys(): ModifierEffectFieldKey[] {
         return ["active", "label", "value", "affects", "targets.attribute"];
     }
 

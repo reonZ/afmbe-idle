@@ -14,7 +14,7 @@ class ActiveEffectAFMBE<TParent extends ActorAFMBE | ItemAFMBE | null = ActorAFM
     static #BUILTIN_TYPES_BY_KEY = R.pipe(
         this.#BUILTIN_TYPES,
         R.flatMap((effect) => {
-            return R.map(effect.keys, (key) => [key, effect] as const);
+            return R.map(effect.systemKeys, (key) => [key, effect] as const);
         }),
         R.fromEntries(),
     );
@@ -53,7 +53,7 @@ class ActiveEffectAFMBE<TParent extends ActorAFMBE | ItemAFMBE | null = ActorAFM
     }
 
     static getEffectTypeByKey(key: Maybe<string>): ActiveEffectTypeAFMBE | undefined {
-        return this.#BUILTIN_TYPES_BY_KEY[key ?? ""];
+        return this.#BUILTIN_TYPES_BY_KEY[(key ?? "") as `system.${string}`];
     }
 
     static updateEffectChangeSource(change: ActiveEffectChangeData, value: any) {

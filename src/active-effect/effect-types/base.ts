@@ -8,11 +8,11 @@ import fields = foundry.data.fields;
 
 abstract class ActiveEffectTypeAFMBE<
     TSchema extends Record<string, DataField> = Record<string, DataField>,
-    TKey extends string = keyof TSchema & string,
+    TFieldKey extends string = keyof TSchema & string,
     TValue extends SourceFromSchema<TSchema> = SourceFromSchema<TSchema>,
 > {
     declare schema: SchemaField<TSchema>;
-    #fields?: (DataField & { fieldPath: TKey })[];
+    #fields?: (DataField & { fieldPath: TFieldKey })[];
 
     constructor() {
         const _schema = this.defineSchema();
@@ -26,20 +26,22 @@ abstract class ActiveEffectTypeAFMBE<
     }
 
     abstract get id(): ActiveEffectTypeId;
-    abstract get keys(): string[];
-    abstract get fieldsOrder(): TKey[];
+    abstract get systemKeys(): `system.${string}`[];
+    abstract get fieldKeys(): TFieldKey[];
 
-    get fields(): (DataField & { fieldPath: TKey })[] {
+    get fields(): (DataField & { fieldPath: TFieldKey })[] {
         if (this.#fields) {
             return this.#fields;
         }
 
-        const fieldsOrder = this.fieldsOrder;
+        const fieldKeys = this.fieldKeys;
 
         this.#fields = R.pipe(
             recursiveSchemaFields(this.schema),
-            R.filter((field): field is DataField & { fieldPath: TKey } => R.isIncludedIn(field.fieldPath, fieldsOrder)),
-            R.sortBy((field) => fieldsOrder.indexOf(field.fieldPath)),
+            R.filter((field): field is DataField & { fieldPath: TFieldKey } =>
+                R.isIncludedIn(field.fieldPath, fieldKeys),
+            ),
+            R.sortBy((field) => fieldKeys.indexOf(field.fieldPath)),
         );
 
         return this.#fields;
@@ -52,7 +54,7 @@ abstract class ActiveEffectTypeAFMBE<
     abstract createChangeSource(parent: ItemAFMBE): ActiveEffectChangeDataAFMBE<TValue>;
     abstract defineSchema(): TSchema;
 
-    getConfig(key: TKey, data: TValue, parent: ItemAFMBE): ActiveEffectTypeFieldConfigs | undefined {
+    getConfig(key: TFieldKey, data: TValue, parent: ItemAFMBE): ActiveEffectTypeFieldConfigs | undefined {
         return { label: true };
     }
 

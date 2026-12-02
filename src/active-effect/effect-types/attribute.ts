@@ -10,11 +10,11 @@ class AttributeActiveEffectType extends ActiveEffectTypeAFMBE<AttributeEffectSch
         return "attributeBoost";
     }
 
-    get keys(): string[] {
-        return R.map(CREATURE_ATTRIBUTES, (key) => `system.attributes.${key}`);
+    get systemKeys(): `system.${string}`[] {
+        return R.map(CREATURE_ATTRIBUTES, (key) => `system.attributes.${key}` as const);
     }
 
-    get fieldsOrder(): AttributeEffectFieldKey[] {
+    get fieldKeys(): AttributeEffectFieldKey[] {
         return ["attribute", "value"];
     }
 
