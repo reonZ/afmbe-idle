@@ -45,6 +45,24 @@ const config = {
                     label: "afmbe.actor.creature.essence.label",
                 },
             },
+            SPEED: {
+                TARGET: {
+                    base: {
+                        label: "afmbe.actor.creature.speed.target.base",
+                    },
+                    total: {
+                        label: "afmbe.actor.creature.speed.target.total",
+                    },
+                },
+                UPDATE: {
+                    add: {
+                        label: "EFFECT.CHANGES.TYPES.add",
+                    },
+                    multiply: {
+                        label: "EFFECT.CHANGES.TYPES.multiply",
+                    },
+                },
+            },
         },
     },
     EFFECT: {
@@ -56,6 +74,9 @@ const config = {
         },
         secondaryBoost: {
             label: "EFFECT.CHANGES.TYPES.secondaryBoost",
+        },
+        speedBoost: {
+            label: "EFFECT.CHANGES.TYPES.speedBoost",
         },
     },
     ITEM: {

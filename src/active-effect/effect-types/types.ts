@@ -18,7 +18,7 @@ type ActiveEffectChangeDataAFMBE<
     key: TSystemKey;
     phase: "initial" | "final";
     priority?: number;
-    type: "add";
+    type: keyof typeof CONST.ACTIVE_EFFECT_CHANGE_TYPES;
     value: TValue;
 };
 

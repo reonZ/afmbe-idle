@@ -28,8 +28,7 @@ class CreatureSpeed<TParent extends CreatureAFMBE = CreatureAFMBE> extends Actor
     }
 
     get value(): number {
-        const value = this.base;
-        return this.useMetric ? value * 1.5 : value;
+        return this.base * (this.useMetric ? 1.5 : 1);
     }
 
     _initialize() {

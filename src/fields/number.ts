@@ -1,7 +1,7 @@
 import fields = foundry.data.fields;
 
 class PositiveIntegerField<T extends number = number> extends fields.NumberField<T, T, true, false, true> {
-    constructor({ label, max, min = 0 as T }: { label?: string; max?: T; min?: T } = {}) {
+    constructor({ initial, label, max, min = 0 as T }: { initial?: T; label?: string; max?: T; min?: T } = {}) {
         super({
             required: true,
             nullable: false,
@@ -9,7 +9,7 @@ class PositiveIntegerField<T extends number = number> extends fields.NumberField
             label,
             max,
             min,
-            initial: min,
+            initial: initial ?? min,
         });
     }
 }

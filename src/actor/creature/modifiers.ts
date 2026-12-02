@@ -30,7 +30,7 @@ class CreatureModifiersField extends fields.ArrayField<fields.SchemaField<Creatu
             nullable: false,
             integer: true,
             initial: 1,
-            label: "afmbe.effect.value",
+            label: "EFFECT.FIELDS.changes.element.value.label",
         });
     }
 

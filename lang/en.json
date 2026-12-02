@@ -4,7 +4,8 @@
             "TYPES": {
                 "attributeBoost": "Primary Attribute Boost",
                 "rollModifier": "Task Roll Modifier",
-                "secondaryBoost": "Secondary Attribute Boost"
+                "secondaryBoost": "Secondary Attribute Boost",
+                "speedBoost": "Speed Boost"
             }
         }
     },
@@ -92,7 +93,15 @@
                     "kph": "km/h",
                     "mps": "m/s",
                     "mph": "mph",
-                    "yps": "yd/s"
+                    "yps": "yd/s",
+                    "target": {
+                        "base": "Base Speed",
+                        "label": "Modified Value",
+                        "total": "Total Speed"
+                    },
+                    "update": {
+                        "label": "Update Type"
+                    }
                 },
                 "task": {
                     "attribute": "Attribute",
@@ -138,17 +147,18 @@
             }
         },
         "effect": {
-            "add": {
-                "button": "Add",
-                "label": "Add Effect of Type"
+            "form": {
+                "add": {
+                    "button": "Add",
+                    "label": "Add Effect of Type"
+                }
             },
             "confirmDelete": {
                 "content": "Are you sure you want to delete this effect?",
                 "title": "Delete Effect - {type}"
             },
             "delete": "Delete Effect",
-            "label": "Label",
-            "value": "Value"
+            "label": "Label"
         },
         "item": {
             "allowedSubItems": {

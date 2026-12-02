@@ -1,4 +1,5 @@
 import { ActiveEffectChangeData } from "@7h3laughingman/foundry-types/client/documents/_types.mjs";
+import { ActiveEffectSource } from "@7h3laughingman/foundry-types/common/documents/active-effect.mjs";
 import { ActorAFMBE } from "actor";
 import { ItemAFMBE } from "item";
 import { TokenDocumentAFMBE } from "misc";
@@ -10,8 +11,8 @@ import {
     AttributeActiveEffectType,
     ModifierActiveEffectType,
     SecondaryActiveEffectType,
+    SpeedActiveEffectType,
 } from ".";
-import { ActiveEffectSource } from "@7h3laughingman/foundry-types/common/documents/active-effect.mjs";
 
 class ActiveEffectAFMBE<TParent extends ActorAFMBE | ItemAFMBE | null = ActorAFMBE | ItemAFMBE | null> extends foundry
     .documents.ActiveEffect<TParent> {
@@ -19,6 +20,7 @@ class ActiveEffectAFMBE<TParent extends ActorAFMBE | ItemAFMBE | null = ActorAFM
         new AttributeActiveEffectType(),
         new ModifierActiveEffectType(),
         new SecondaryActiveEffectType(),
+        new SpeedActiveEffectType(),
     ] as const;
 
     static #BUILTIN_TYPES_BY_ID: Partial<Record<ActiveEffectTypeId, ActiveEffectTypeAFMBE>> = R.indexBy(
@@ -60,7 +62,8 @@ class ActiveEffectAFMBE<TParent extends ActorAFMBE | ItemAFMBE | null = ActorAFM
     }
 
     static async createEffectOfType<K extends ActiveEffectTypeId>(id: K, parent: ItemAFMBE): Promise<ItemAFMBE[]> {
-        const changeSource = this.getEffectTypeById(id)?.createChangeSource(parent);
+        const effectType = this.getEffectTypeById(id);
+        const changeSource = effectType?.createChangeSource(parent);
         const source: PreCreate<ActiveEffectSource> = {
             name: parent.name,
             system: {

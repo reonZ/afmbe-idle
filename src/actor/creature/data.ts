@@ -18,11 +18,13 @@ import {
 import * as R from "remeda";
 import fields = foundry.data.fields;
 
+const NUMBER_FIELDS = [...CREATURE_SECONDARIES, "attributes", "speed"] as const;
+
 class CreatureDataModel<
     TParent extends CreatureAFMBE = CreatureAFMBE,
     TSchema extends CreatureDataSchema = CreatureDataSchema,
 > extends ActorDataModel<TParent, TSchema> {
-    static #attributeField = new fields.NumberField({ required: true, nullable: false, integer: true });
+    static #numberField = new fields.NumberField({ required: true, nullable: false, integer: true });
     static #modifiersField = new CreatureModifiersField();
     modifiers: CreatureModifier[] = [];
 
@@ -40,8 +42,8 @@ class CreatureDataModel<
 
         if (key === "modifiers") {
             return CreatureDataModel.#modifiersField;
-        } else if (key === "attributes" || R.isIncludedIn(key, CREATURE_SECONDARIES)) {
-            return CreatureDataModel.#attributeField;
+        } else if (R.isIncludedIn(key, NUMBER_FIELDS)) {
+            return CreatureDataModel.#numberField;
         }
 
         return super.getFieldForProperty(pathOrKey);
