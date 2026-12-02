@@ -9,6 +9,7 @@ import fields = foundry.data.fields;
 abstract class ActiveEffectTypeAFMBE<
     TSchema extends Record<string, DataField> = Record<string, DataField>,
     TFieldKey extends string = keyof TSchema & string,
+    TSystemKey extends `system.${string}` = `system.${string}`,
     TValue extends SourceFromSchema<TSchema> = SourceFromSchema<TSchema>,
 > {
     declare schema: SchemaField<TSchema>;
@@ -26,7 +27,7 @@ abstract class ActiveEffectTypeAFMBE<
     }
 
     abstract get id(): ActiveEffectTypeId;
-    abstract get systemKeys(): `system.${string}`[];
+    abstract get systemKeys(): TSystemKey[];
     abstract get fieldKeys(): TFieldKey[];
 
     get fields(): (DataField & { fieldPath: TFieldKey })[] {
@@ -51,11 +52,21 @@ abstract class ActiveEffectTypeAFMBE<
         return CONFIG.AFMBE.EFFECT[this.id].label;
     }
 
-    abstract createChangeSource(parent: ItemAFMBE): ActiveEffectChangeDataAFMBE<TValue>;
+    abstract createChangeSource(parent: ItemAFMBE): ActiveEffectChangeDataAFMBE<TValue, TSystemKey>;
     abstract defineSchema(): TSchema;
+
+    cleanValue(value: JSONValue): TValue {
+        return this.schema.clean(value) as TValue;
+    }
 
     getConfig(key: TFieldKey, data: TValue, parent: ItemAFMBE): ActiveEffectTypeFieldConfigs | undefined {
         return { label: true };
+    }
+
+    processApplyChange(
+        change: WithRequired<ActiveEffectChangeDataAFMBE<TValue, TSystemKey>, "priority">,
+    ): ActiveEffectChangeData {
+        return change;
     }
 
     toTemplateData(parent: ItemAFMBE, value: JSONValue): ActiveEffectTypeField[] {
@@ -69,10 +80,6 @@ abstract class ActiveEffectTypeAFMBE<
                 value: foundry.utils.getProperty(cleaned, key),
             };
         });
-    }
-
-    cleanValue(value: JSONValue): TValue {
-        return this.schema.clean(value) as TValue;
     }
 
     updateChangeData(change: ActiveEffectChangeData, value: TValue) {

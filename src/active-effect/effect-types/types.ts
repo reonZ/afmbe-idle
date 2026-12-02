@@ -11,9 +11,13 @@ type ActiveEffectTypeFieldConfigs = {
     placeholder?: string;
 };
 
-type ActiveEffectChangeDataAFMBE<TValue extends JSONValue = JSONValue> = {
-    key: `system.${string}`;
+type ActiveEffectChangeDataAFMBE<
+    TValue extends JSONValue = JSONValue,
+    TSystemKey extends `system.${string}` = `system.${string}`,
+> = {
+    key: TSystemKey;
     phase: "initial" | "final";
+    priority?: number;
     type: "add";
     value: TValue;
 };

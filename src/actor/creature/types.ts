@@ -26,6 +26,8 @@ type CreatureModifierTargetsSchema = Omit<TaskTargetSchema, "value">;
 
 type CreatureModifierTargets = ModelPropsFromSchema<CreatureModifierTargetsSchema>;
 
+type ModifierValueSchema = NumberField<number, number, true, false, true>;
+
 type CreatureModifierSchema = {
     active: BooleanField;
     affects: StringField<CreatureModifierAffects, CreatureModifierAffects, true, false, true>;
@@ -39,7 +41,7 @@ type CreatureModifierSchema = {
         true,
         true
     >;
-    value: NumberField<number, number, true, false, true>;
+    value: ModifierValueSchema;
 };
 
 type CreatureModifier = SourceFromSchema<CreatureModifierSchema>;
@@ -71,12 +73,13 @@ export type {
     CreatureDataSchema,
     CreatureDataSource,
     CreatureModifier,
+    CreatureModifierAffects,
     CreatureModifierSchema,
     CreatureModifierTargets,
     CreatureModifierTargetsSchema,
-    CreatureModifierAffects,
     CreatureSecondaryAttributes,
     CreatureSecondaryType,
     CreatureSource,
     CreatureTaskCategory,
+    ModifierValueSchema,
 };

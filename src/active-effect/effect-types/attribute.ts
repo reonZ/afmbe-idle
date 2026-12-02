@@ -1,16 +1,25 @@
 import { ActiveEffectChangeData } from "@7h3laughingman/foundry-types/client/documents/_types.mjs";
 import { SourceFromSchema } from "@7h3laughingman/foundry-types/common/data/fields.mjs";
-import { CREATURE_ATTRIBUTES, CreatureAttributeField } from "actor";
+import {
+    CREATURE_ATTRIBUTES,
+    CreatureAttributeField,
+    CreatureAttributeType,
+    CreatureModifiersField,
+    ModifierValueSchema,
+} from "actor";
 import * as R from "remeda";
 import { ActiveEffectChangeDataAFMBE, ActiveEffectTypeAFMBE } from ".";
-import fields = foundry.data.fields;
 
-class AttributeActiveEffectType extends ActiveEffectTypeAFMBE<AttributeEffectSchema, AttributeEffectFieldKey> {
+class AttributeActiveEffectType extends ActiveEffectTypeAFMBE<
+    AttributeEffectSchema,
+    AttributeEffectFieldKey,
+    AttributeEffectSystemKey
+> {
     get id(): "attributeBoost" {
         return "attributeBoost";
     }
 
-    get systemKeys(): `system.${string}`[] {
+    get systemKeys(): AttributeEffectSystemKey[] {
         return R.map(CREATURE_ATTRIBUTES, (key) => `system.attributes.${key}` as const);
     }
 
@@ -24,7 +33,7 @@ class AttributeActiveEffectType extends ActiveEffectTypeAFMBE<AttributeEffectSch
         return cleaned;
     }
 
-    createChangeSource(): ActiveEffectChangeDataAFMBE<AttributeEffectData> {
+    createChangeSource(): ActiveEffectChangeDataAFMBE<AttributeEffectData, AttributeEffectSystemKey> {
         const value = this.cleanValue({});
         return {
             key: `system.attributes.${value.attribute}`,
@@ -37,27 +46,32 @@ class AttributeActiveEffectType extends ActiveEffectTypeAFMBE<AttributeEffectSch
     defineSchema(): AttributeEffectSchema {
         return {
             attribute: new CreatureAttributeField({ nullable: false, required: true }),
-            value: new fields.NumberField({
-                required: true,
-                nullable: false,
-                initial: 1,
-                integer: true,
-                label: "afmbe.effect.value",
-            }),
+            value: CreatureModifiersField.defineValueSchema(),
+        };
+    }
+
+    processApplyChange(
+        change: WithRequired<ActiveEffectChangeDataAFMBE<AttributeEffectData, AttributeEffectSystemKey>, "priority">,
+    ): ActiveEffectChangeData {
+        return {
+            ...change,
+            value: R.isNumber(change.value) ? change.value : change.value.value,
         };
     }
 
     updateChangeData(change: ActiveEffectChangeData, value: AttributeEffectData) {
         super.updateChangeData(change, value);
-        change.key = `system.attributes.${value.attribute}`;
+        change.key = `system.attributes.${value.attribute}` satisfies AttributeEffectSystemKey;
     }
 }
 
 type AttributeEffectFieldKey = keyof AttributeEffectSchema;
 
+type AttributeEffectSystemKey = `system.attributes.${CreatureAttributeType}`;
+
 type AttributeEffectSchema = {
     attribute: CreatureAttributeField<true, false>;
-    value: fields.NumberField<number, number, true, false, true>;
+    value: ModifierValueSchema;
 };
 
 type AttributeEffectData = SourceFromSchema<AttributeEffectSchema>;

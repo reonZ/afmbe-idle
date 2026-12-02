@@ -77,7 +77,7 @@ abstract class ItemSheetAFMBE<TParent extends ItemAFMBE = ItemAFMBE> extends doc
                 R.map((change, index): ItemSheetEffect | undefined => {
                     if (!R.isString(change.key)) return;
 
-                    const effectType = ActiveEffectAFMBE.getEffectTypeByKey(change.key);
+                    const effectType = ActiveEffectAFMBE.getEffectTypeFromChange(change);
                     if (!effectType) return;
 
                     return {

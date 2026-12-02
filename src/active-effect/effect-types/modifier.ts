@@ -4,12 +4,16 @@ import { ItemAFMBE } from "item";
 import * as R from "remeda";
 import { ActiveEffectChangeDataAFMBE, ActiveEffectTypeAFMBE, ActiveEffectTypeFieldConfigs } from ".";
 
-class ModifierActiveEffectType extends ActiveEffectTypeAFMBE<ModifierEffectSchema, ModifierEffectFieldKey> {
+class ModifierActiveEffectType extends ActiveEffectTypeAFMBE<
+    ModifierEffectSchema,
+    ModifierEffectFieldKey,
+    ModifierEffectSystemKey
+> {
     get id(): "rollModifier" {
         return "rollModifier";
     }
 
-    get systemKeys(): `system.${string}`[] {
+    get systemKeys(): ModifierEffectSystemKey[] {
         return ["system.modifiers"];
     }
 
@@ -23,7 +27,7 @@ class ModifierActiveEffectType extends ActiveEffectTypeAFMBE<ModifierEffectSchem
         return cleaned;
     }
 
-    createChangeSource(parent: ItemAFMBE): ActiveEffectChangeDataAFMBE<ModifierEffectData> {
+    createChangeSource(parent: ItemAFMBE): ActiveEffectChangeDataAFMBE<ModifierEffectData, ModifierEffectSystemKey> {
         return {
             key: "system.modifiers",
             phase: "final",
@@ -45,6 +49,8 @@ class ModifierActiveEffectType extends ActiveEffectTypeAFMBE<ModifierEffectSchem
         }
     }
 }
+
+type ModifierEffectSystemKey = "system.modifiers";
 
 type ModifierEffectFieldKey = Exclude<keyof ModifierEffectSchema, "targets"> | "targets.attribute";
 

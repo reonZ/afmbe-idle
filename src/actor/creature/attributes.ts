@@ -10,7 +10,7 @@ class CreatureAttributeField<TRequired extends boolean, TNullable extends boolea
             required,
             nullable,
             blank: false,
-            initial: nullable && !required ? null : "strength",
+            initial: nullable && !required ? null : CREATURE_ATTRIBUTES[0],
             choices: () => R.mapValues(CONFIG.AFMBE.ACTOR.CREATURE.ATTRIBUTE, R.prop("label")),
             label: "afmbe.actor.creature.modifier.targets.attribute",
         });

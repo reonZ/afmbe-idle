@@ -4,14 +4,29 @@ import { ItemAFMBE } from "item";
 import { TokenDocumentAFMBE } from "misc";
 import * as R from "remeda";
 import { localize } from "utils";
-import { ActiveEffectTypeAFMBE, ActiveEffectTypeId, AttributeActiveEffectType, ModifierActiveEffectType } from ".";
+import {
+    ActiveEffectTypeAFMBE,
+    ActiveEffectTypeId,
+    AttributeActiveEffectType,
+    ModifierActiveEffectType,
+    SecondaryActiveEffectType,
+} from ".";
 import { ActiveEffectSource } from "@7h3laughingman/foundry-types/common/documents/active-effect.mjs";
 
 class ActiveEffectAFMBE<TParent extends ActorAFMBE | ItemAFMBE | null = ActorAFMBE | ItemAFMBE | null> extends foundry
     .documents.ActiveEffect<TParent> {
-    static #BUILTIN_TYPES = [new AttributeActiveEffectType(), new ModifierActiveEffectType()] as const;
-    static #BUILTIN_TYPES_BY_ID = R.indexBy(this.#BUILTIN_TYPES, R.prop("id"));
-    static #BUILTIN_TYPES_BY_KEY = R.pipe(
+    static #BUILTIN_TYPES = [
+        new AttributeActiveEffectType(),
+        new ModifierActiveEffectType(),
+        new SecondaryActiveEffectType(),
+    ] as const;
+
+    static #BUILTIN_TYPES_BY_ID: Partial<Record<ActiveEffectTypeId, ActiveEffectTypeAFMBE>> = R.indexBy(
+        this.#BUILTIN_TYPES,
+        R.prop("id"),
+    );
+
+    static #BUILTIN_TYPES_BY_KEY: Record<string, ActiveEffectTypeAFMBE> = R.pipe(
         this.#BUILTIN_TYPES,
         R.flatMap((effect) => {
             return R.map(effect.systemKeys, (key) => [key, effect] as const);
@@ -32,12 +47,20 @@ class ActiveEffectAFMBE<TParent extends ActorAFMBE | ItemAFMBE | null = ActorAFM
         // we use @actor, @item, @origin and @token replacement data instead of just the target's
         options.replacementData = { actor, item, origin, token };
 
+        const effectType = this.getEffectTypeFromChange(change);
+
+        if (effectType) {
+            if (!(targetDoc instanceof ActorAFMBE)) return {};
+
+            const processed = effectType.processApplyChange(change as any);
+            return super.applyChange(targetDoc, processed, options);
+        }
+
         return super.applyChange(targetDoc, change, options);
     }
 
     static async createEffectOfType<K extends ActiveEffectTypeId>(id: K, parent: ItemAFMBE): Promise<ItemAFMBE[]> {
-        const changeSource = this.getEffectTypeByIdy(id)?.createChangeSource(parent);
-        console.log(changeSource);
+        const changeSource = this.getEffectTypeById(id)?.createChangeSource(parent);
         const source: PreCreate<ActiveEffectSource> = {
             name: parent.name,
             system: {
@@ -48,16 +71,20 @@ class ActiveEffectAFMBE<TParent extends ActorAFMBE | ItemAFMBE | null = ActorAFM
         return parent.createEmbeddedDocuments("ActiveEffect", [source]);
     }
 
-    static getEffectTypeByIdy(id: ActiveEffectTypeId): ActiveEffectTypeAFMBE | undefined {
+    static getEffectTypeById(id: ActiveEffectTypeId): ActiveEffectTypeAFMBE | undefined {
         return this.#BUILTIN_TYPES_BY_ID[id];
     }
 
     static getEffectTypeByKey(key: Maybe<string>): ActiveEffectTypeAFMBE | undefined {
-        return this.#BUILTIN_TYPES_BY_KEY[(key ?? "") as `system.${string}`];
+        return this.#BUILTIN_TYPES_BY_KEY[key ?? ""];
+    }
+
+    static getEffectTypeFromChange(change: Maybe<ActiveEffectChangeData>): ActiveEffectTypeAFMBE | undefined {
+        return this.#BUILTIN_TYPES_BY_KEY[change?.key ?? ""];
     }
 
     static updateEffectChangeSource(change: ActiveEffectChangeData, value: any) {
-        const effect = ActiveEffectAFMBE.getEffectTypeByKey(change.key);
+        const effect = ActiveEffectAFMBE.getEffectTypeFromChange(change);
 
         if (effect) {
             const cleaned = effect.cleanValue(value);
@@ -67,7 +94,7 @@ class ActiveEffectAFMBE<TParent extends ActorAFMBE | ItemAFMBE | null = ActorAFM
 
     async confirmDeleteChange(index: number): Promise<this | undefined> {
         const change = this.changes.at(index);
-        const effectType = ActiveEffectAFMBE.getEffectTypeByKey(change?.key);
+        const effectType = ActiveEffectAFMBE.getEffectTypeFromChange(change);
         if (!effectType) return;
 
         const type = localize(effectType.title);
@@ -88,16 +115,6 @@ class ActiveEffectAFMBE<TParent extends ActorAFMBE | ItemAFMBE | null = ActorAFM
         const [removed] = changes.splice(index, 1);
 
         if (removed) {
-            return this.update({ "system.changes": changes });
-        }
-    }
-
-    updateChange(index: number, value: any): Promise<this | undefined> | undefined {
-        const changes = this._source.system.changes?.slice() ?? [];
-        const change = changes.at(index);
-
-        if (change) {
-            change.value = value;
             return this.update({ "system.changes": changes });
         }
     }

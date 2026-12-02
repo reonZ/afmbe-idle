@@ -14,11 +14,14 @@ import {
     CreatureModifiersField,
     CreatureSpeed,
 } from ".";
+import * as R from "remeda";
+import fields = foundry.data.fields;
 
 class CreatureDataModel<
     TParent extends CreatureAFMBE = CreatureAFMBE,
     TSchema extends CreatureDataSchema = CreatureDataSchema,
 > extends ActorDataModel<TParent, TSchema> {
+    static #attributeField = new fields.NumberField({ required: true, nullable: false, integer: true });
     static #modifiersField = new CreatureModifiersField();
     modifiers: CreatureModifier[] = [];
 
@@ -31,11 +34,16 @@ class CreatureDataModel<
         };
     }
 
-    getFieldForProperty(key: string[] | string): DataField | undefined {
+    getFieldForProperty(pathOrKey: string[] | string): DataField | undefined {
+        const key = R.isArray(pathOrKey) ? R.join(pathOrKey, ".") : pathOrKey;
+
         if (key === "modifiers") {
             return CreatureDataModel.#modifiersField;
+        } else if (key.startsWith("attributes.")) {
+            return CreatureDataModel.#attributeField;
         }
-        return super.getFieldForProperty(key);
+
+        return super.getFieldForProperty(pathOrKey);
     }
 
     // we prepare secondary attributes after primary attributes have been prepared AND modified by active effects

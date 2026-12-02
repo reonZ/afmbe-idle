@@ -20,14 +20,18 @@ class CreatureModifiersField extends fields.ArrayField<fields.SchemaField<Creatu
                 embedded: true,
                 type: "Item",
             }),
-            value: new fields.NumberField({
-                required: true,
-                nullable: false,
-                integer: true,
-                initial: 1,
-                label: "afmbe.effect.value",
-            }),
+            value: this.defineValueSchema(),
         };
+    }
+
+    static defineValueSchema() {
+        return new fields.NumberField<number, number, true, false, true>({
+            required: true,
+            nullable: false,
+            integer: true,
+            initial: 1,
+            label: "afmbe.effect.value",
+        });
     }
 
     static defineTargetSchema(): CreatureModifierTargetsSchema {
