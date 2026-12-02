@@ -55,6 +55,10 @@
             width: 4.5ch;
         }
 
+        select {
+            padding-left: var(--afmbe-sheet-select-padding);
+        }
+
         a:hover input[type="text"].modifier {
             text-shadow: 0 0 8px var(--color-shadow-primary);
             box-shadow: 0 0 3px var(--color-shadow-primary);
