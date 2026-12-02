@@ -34,6 +34,17 @@ const config = {
                     },
                 },
             },
+            SECONDARY: {
+                life: {
+                    label: "afmbe.actor.creature.life.label",
+                },
+                endurance: {
+                    label: "afmbe.actor.creature.endurance.label",
+                },
+                essence: {
+                    label: "afmbe.actor.creature.essence.label",
+                },
+            },
         },
     },
     EFFECT: {
@@ -42,6 +53,9 @@ const config = {
         },
         rollModifier: {
             label: "EFFECT.CHANGES.TYPES.rollModifier",
+        },
+        secondaryBoost: {
+            label: "EFFECT.CHANGES.TYPES.secondaryBoost",
         },
     },
     ITEM: {

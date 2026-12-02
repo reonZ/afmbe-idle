@@ -3,6 +3,7 @@ import { ActorDataModel, ActorDataSource } from "actor";
 import { TaskApplicationAFMBE, TaskApplicationData } from "application";
 import { PositiveIntergerValueField } from "fields";
 import {
+    CREATURE_SECONDARIES,
     CreatureAFMBE,
     CreatureAttributes,
     CreatureDataSchema,
@@ -35,11 +36,11 @@ class CreatureDataModel<
     }
 
     getFieldForProperty(pathOrKey: string[] | string): DataField | undefined {
-        const key = R.isArray(pathOrKey) ? R.join(pathOrKey, ".") : pathOrKey;
+        const key = R.isArray(pathOrKey) ? pathOrKey[0] : R.split(pathOrKey, ".")[0];
 
         if (key === "modifiers") {
             return CreatureDataModel.#modifiersField;
-        } else if (key.startsWith("attributes.")) {
+        } else if (key === "attributes" || R.isIncludedIn(key, CREATURE_SECONDARIES)) {
             return CreatureDataModel.#attributeField;
         }
 

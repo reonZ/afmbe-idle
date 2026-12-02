@@ -2,8 +2,9 @@
     "EFFECT": {
         "CHANGES": {
             "TYPES": {
-                "attributeBoost": "Attribute Boost",
-                "rollModifier": "Roll Modifier"
+                "attributeBoost": "Primary Attribute Boost",
+                "rollModifier": "Task Roll Modifier",
+                "secondaryBoost": "Secondary Attribute Boost"
             }
         }
     },
