@@ -3,6 +3,7 @@ import { CreatureModifierSchema, CreatureModifiersField } from "actor";
 import { ItemAFMBE } from "item";
 import * as R from "remeda";
 import { ActiveEffectChangeDataAFMBE, ActiveEffectTypeAFMBE, ActiveEffectTypeFieldConfigs } from ".";
+import { ActiveEffectChangeData } from "@7h3laughingman/foundry-types/client/documents/_types.mjs";
 
 class ModifierActiveEffectType extends ActiveEffectTypeAFMBE<
     ModifierEffectSchema,
@@ -47,6 +48,15 @@ class ModifierActiveEffectType extends ActiveEffectTypeAFMBE<
             default:
                 return { label: true };
         }
+    }
+
+    processApplyChange(
+        change: WithRequired<ActiveEffectChangeDataAFMBE<ModifierEffectData, ModifierEffectSystemKey>, "priority">,
+    ): ActiveEffectChangeData {
+        return {
+            ...change,
+            value: change.value,
+        };
     }
 }
 

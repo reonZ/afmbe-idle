@@ -36,7 +36,7 @@ class AttributeActiveEffectType extends ActiveEffectTypeAFMBE<
     createChangeSource(): ActiveEffectChangeDataAFMBE<AttributeEffectData, AttributeEffectSystemKey> {
         const value = this.cleanValue({});
         return {
-            key: `system.attributes.${value.attribute}`,
+            key: this.getKeyFromValue(value),
             phase: "initial",
             type: "add",
             value,
@@ -50,18 +50,13 @@ class AttributeActiveEffectType extends ActiveEffectTypeAFMBE<
         };
     }
 
-    processApplyChange(
-        change: WithRequired<ActiveEffectChangeDataAFMBE<AttributeEffectData, AttributeEffectSystemKey>, "priority">,
-    ): ActiveEffectChangeData {
-        return {
-            ...change,
-            value: R.isNumber(change.value) ? change.value : change.value.value,
-        };
+    getKeyFromValue(value: AttributeEffectData): AttributeEffectSystemKey {
+        return `system.attributes.${value.attribute}`;
     }
 
     updateChangeData(change: ActiveEffectChangeData, value: AttributeEffectData) {
         super.updateChangeData(change, value);
-        change.key = `system.attributes.${value.attribute}` satisfies AttributeEffectSystemKey;
+        change.key = this.getKeyFromValue(value);
     }
 }
 

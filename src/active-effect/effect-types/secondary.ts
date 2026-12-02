@@ -31,7 +31,7 @@ class SecondaryActiveEffectType extends ActiveEffectTypeAFMBE<
     createChangeSource(): ActiveEffectChangeDataAFMBE<SecondaryEffectData, SecondaryEffectSystemKey> {
         const value = this.cleanValue({});
         return {
-            key: `system.${value.attribute}.max`,
+            key: this.getKeyFromValue(value),
             phase: "final",
             type: "add",
             value,
@@ -52,18 +52,13 @@ class SecondaryActiveEffectType extends ActiveEffectTypeAFMBE<
         };
     }
 
-    processApplyChange(
-        change: WithRequired<ActiveEffectChangeDataAFMBE<SecondaryEffectData, SecondaryEffectSystemKey>, "priority">,
-    ): ActiveEffectChangeData {
-        return {
-            ...change,
-            value: R.isNumber(change.value) ? change.value : change.value.value,
-        };
+    getKeyFromValue(value: SecondaryEffectData): SecondaryEffectSystemKey {
+        return `system.${value.attribute}.max`;
     }
 
     updateChangeData(change: ActiveEffectChangeData, value: SecondaryEffectData) {
         super.updateChangeData(change, value);
-        change.key = `system.${value.attribute}.max` satisfies SecondaryEffectSystemKey;
+        change.key = this.getKeyFromValue(value);
     }
 }
 

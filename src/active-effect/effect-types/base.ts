@@ -66,7 +66,14 @@ abstract class ActiveEffectTypeAFMBE<
     processApplyChange(
         change: WithRequired<ActiveEffectChangeDataAFMBE<TValue, TSystemKey>, "priority">,
     ): ActiveEffectChangeData {
-        return change;
+        return {
+            ...change,
+            value: R.isNumber(change.value)
+                ? change.value
+                : R.isObjectType(change.value) && R.isNumber(change.value.value)
+                  ? change.value.value
+                  : change.value,
+        };
     }
 
     toTemplateData(parent: ItemAFMBE, value: JSONValue): ActiveEffectTypeField[] {
