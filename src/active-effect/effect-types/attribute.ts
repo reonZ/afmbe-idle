@@ -1,12 +1,7 @@
 import { ActiveEffectChangeData } from "@7h3laughingman/foundry-types/client/documents/_types.mjs";
 import { SourceFromSchema } from "@7h3laughingman/foundry-types/common/data/fields.mjs";
-import {
-    CREATURE_ATTRIBUTES,
-    CreatureAttributeField,
-    CreatureAttributeType,
-    CreatureModifiersField,
-    ModifierValueSchema,
-} from "actor";
+import { CREATURE_ATTRIBUTES, CreatureAttributeField, CreatureAttributeType } from "actor";
+import { ResolvableStringField } from "fields";
 import * as R from "remeda";
 import { ActiveEffectChangeDataAFMBE, ActiveEffectTypeAFMBE } from ".";
 
@@ -29,7 +24,7 @@ class AttributeActiveEffectType extends ActiveEffectTypeAFMBE<
 
     cleanValue(value: DeepPartial<AttributeEffectData>): AttributeEffectData {
         const cleaned = super.cleanValue(value);
-        cleaned.value ||= 1;
+        cleaned.value ||= "1";
         return cleaned;
     }
 
@@ -46,7 +41,7 @@ class AttributeActiveEffectType extends ActiveEffectTypeAFMBE<
     defineSchema(): AttributeEffectSchema {
         return {
             attribute: new CreatureAttributeField({ nullable: false, required: true }),
-            value: CreatureModifiersField.defineValueSchema(),
+            value: new ResolvableStringField(),
         };
     }
 
@@ -66,7 +61,7 @@ type AttributeEffectSystemKey = `system.attributes.${CreatureAttributeType}`;
 
 type AttributeEffectSchema = {
     attribute: CreatureAttributeField<true, false>;
-    value: ModifierValueSchema;
+    value: ResolvableStringField;
 };
 
 type AttributeEffectData = SourceFromSchema<AttributeEffectSchema>;

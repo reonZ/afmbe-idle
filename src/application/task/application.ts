@@ -2,13 +2,7 @@ import {
     ApplicationClosingOptions,
     ApplicationRenderOptions,
 } from "@7h3laughingman/foundry-types/client/applications/_types.mjs";
-import {
-    CreatureAFMBE,
-    CREATURE_ATTRIBUTES,
-    CreatureAttributes,
-    CreatureModifier,
-    CreatureModifierTargets,
-} from "actor";
+import { CreatureAFMBE, CREATURE_ATTRIBUTES, CreatureAttributes, CreatureModifierTargets } from "actor";
 import { PreCreateTaskMessageSource } from "chat-message";
 import * as R from "remeda";
 import { TaskRollType, TaskTarget } from "roll";
@@ -23,6 +17,7 @@ import {
     TaskApplicationSelected,
     TaskApplicationSelectKey,
     TaskApplicationSelects,
+    TaskModifier,
     TEST_DIFFICULTIES,
     TestDifficulty,
     UNTRAINED_RANGE,
@@ -32,7 +27,7 @@ import { ApplicationAFMBE, ApplicationConfigurationAFMBE } from "..";
 class TaskApplicationAFMBE extends ApplicationAFMBE<TaskApplicationConfiguration> {
     #actor: CreatureAFMBE;
     #disable: TaskApplicationSelectKey[];
-    #modifiers: CreatureModifier[];
+    #modifiers: TaskModifier[];
     #private: boolean;
     #selected: TaskApplicationSelected;
     #target: Partial<TaskTarget> | undefined;
@@ -61,7 +56,12 @@ class TaskApplicationAFMBE extends ApplicationAFMBE<TaskApplicationConfiguration
 
         this.#actor = actor;
         this.#disable = R.isArray(disable) ? disable.slice() : [];
-        this.#modifiers = actor.system.modifiers;
+        this.#modifiers = R.map(actor.system.modifiers, (modifier) => {
+            return {
+                ...modifier,
+                value: actor.system.resolveModifier(modifier),
+            };
+        });
         this.#private = mode === "private";
         this.#selected = foundry.utils.mergeObject(
             { attribute: CREATURE_ATTRIBUTES[0], difficulty: TEST_DIFFICULTIES[0], skill: "" } as const,
@@ -100,10 +100,11 @@ class TaskApplicationAFMBE extends ApplicationAFMBE<TaskApplicationConfiguration
         const data: PreCreateTaskMessageSource = {
             speaker: ChatMessage.implementation.getSpeaker({ actor: this.actor }),
             system: {
+                attribute: this.#target?.attribute ?? null,
                 category: this.rollType === "task" ? "task" : (this.#selected.difficulty as TestDifficulty),
                 modifiers: this.modifierInstances,
                 origin: null,
-                target: this.#target ?? null,
+                traits: this.#target?.traits,
             },
             type: "task",
         };
@@ -206,9 +207,9 @@ class TaskApplicationAFMBE extends ApplicationAFMBE<TaskApplicationConfiguration
         };
     }
 
-    get modifierInstances(): CreatureModifier[] {
+    get modifierInstances(): TaskModifier[] {
         const { attribute, difficulty, skill } = this.#selected;
-        const modifiers: CreatureModifier[] = [
+        const modifiers: TaskModifier[] = [
             {
                 active: true,
                 label: CreatureAttributes.getLabel(attribute),

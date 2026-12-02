@@ -2,6 +2,7 @@ import type {
     ArrayField,
     DocumentUUIDField,
     ModelPropsFromSchema,
+    NumberField,
     SchemaField,
     StringField,
 } from "@7h3laughingman/foundry-types/client/data/fields.mjs";
@@ -11,7 +12,9 @@ import type { ChatMessageAFMBE, ChatMessageDataShema, ChatMessageSourceAFMBE } f
 import type { EvaluatedTaskRolls, ResolvedTaskRolls } from "roll";
 import type { TaskMessageDataModel } from ".";
 
-type TaskMessageModifierSchema = Pick<CreatureModifierSchema, "label" | "origin" | "value">;
+type TaskMessageModifierSchema = Pick<CreatureModifierSchema, "label" | "origin"> & {
+    value: NumberField<number, number, true, false, true>;
+};
 
 type TaskMessageModifier = ModelPropsFromSchema<TaskMessageModifierSchema>;
 

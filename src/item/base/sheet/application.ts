@@ -5,7 +5,7 @@ import {
     DatabaseUpdateOperation,
 } from "@7h3laughingman/foundry-types/common/abstract/_module.mjs";
 import { ActiveEffectSource } from "@7h3laughingman/foundry-types/common/documents/active-effect.mjs";
-import { ActiveEffectAFMBE, ActiveEffectTypeField, ActiveEffectTypeId } from "active-effect";
+import { ActiveEffectAFMBE, ActiveEffectTypeId } from "active-effect";
 import { ActorAFMBE } from "actor";
 import { documentSheetMixinAFMBE, DocumentSheetPartAFME } from "document-sheet";
 import { PositiveIntegerField, PositiveIntergerValueField } from "fields";

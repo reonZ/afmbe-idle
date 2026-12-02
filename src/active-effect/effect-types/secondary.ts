@@ -1,6 +1,7 @@
 import { ActiveEffectChangeData } from "@7h3laughingman/foundry-types/client/documents/_types.mjs";
 import { SourceFromSchema, StringField } from "@7h3laughingman/foundry-types/common/data/fields.mjs";
-import { CREATURE_SECONDARIES, CreatureModifiersField, CreatureSecondaryType, ModifierValueSchema } from "actor";
+import { CREATURE_SECONDARIES, CreatureSecondaryType } from "actor";
+import { ResolvableStringField } from "fields";
 import * as R from "remeda";
 import { ActiveEffectChangeDataAFMBE, ActiveEffectTypeAFMBE } from ".";
 import fields = foundry.data.fields;
@@ -24,7 +25,7 @@ class SecondaryActiveEffectType extends ActiveEffectTypeAFMBE<
 
     cleanValue(value: DeepPartial<SecondaryEffectData>): SecondaryEffectData {
         const cleaned = super.cleanValue(value);
-        cleaned.value ||= 1;
+        cleaned.value ||= "1";
         return cleaned;
     }
 
@@ -48,7 +49,7 @@ class SecondaryActiveEffectType extends ActiveEffectTypeAFMBE<
                 choices: () => R.mapValues(CONFIG.AFMBE.ACTOR.CREATURE.SECONDARY, R.prop("label")),
                 label: "afmbe.actor.creature.attribute.label",
             }),
-            value: CreatureModifiersField.defineValueSchema(),
+            value: new ResolvableStringField(),
         };
     }
 
@@ -68,7 +69,7 @@ type SecondaryEffectFieldKey = keyof SecondaryEffectSchema;
 
 type SecondaryEffectSchema = {
     attribute: StringField<CreatureSecondaryType, CreatureSecondaryType, true, false, true>;
-    value: ModifierValueSchema;
+    value: ResolvableStringField;
 };
 
 type SecondaryEffectData = SourceFromSchema<SecondaryEffectSchema>;

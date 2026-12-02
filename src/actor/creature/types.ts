@@ -1,16 +1,15 @@
 import type {
     DocumentUUIDField,
     ModelPropsFromSchema,
-    NumberField,
     SchemaField,
     SourceFromSchema,
     StringField,
 } from "@7h3laughingman/foundry-types/common/data/fields.mjs";
-import { ItemUUID } from "@7h3laughingman/foundry-types/common/documents/_module.mjs";
+import type { ItemUUID } from "@7h3laughingman/foundry-types/common/documents/_module.mjs";
 import type { ActorAFMBE, ActorDataSchema, CharacterSource, ZombieSource } from "actor";
-import type { BooleanField, PositiveIntergerValueField } from "fields";
+import type { BooleanField, PositiveIntergerValueField, ResolvableStringField } from "fields";
 import type { TokenDocumentAFMBE } from "misc";
-import { TaskTargetSchema } from "roll";
+import type { TaskTargetSchema } from "roll";
 import type {
     CREATURE_ATTRIBUTES,
     CREATURE_MODIFIER_AFFECTS,
@@ -26,8 +25,6 @@ type CreatureModifierTargetsSchema = Omit<TaskTargetSchema, "value">;
 
 type CreatureModifierTargets = ModelPropsFromSchema<CreatureModifierTargetsSchema>;
 
-type ModifierValueSchema = NumberField<number, number, true, false, true>;
-
 type CreatureModifierSchema = {
     active: BooleanField;
     affects: StringField<CreatureModifierAffects, CreatureModifierAffects, true, false, true>;
@@ -41,7 +38,7 @@ type CreatureModifierSchema = {
         true,
         true
     >;
-    value: ModifierValueSchema;
+    value: ResolvableStringField;
 };
 
 type CreatureModifier = SourceFromSchema<CreatureModifierSchema>;
@@ -81,5 +78,4 @@ export type {
     CreatureSecondaryType,
     CreatureSource,
     CreatureTaskCategory,
-    ModifierValueSchema,
 };

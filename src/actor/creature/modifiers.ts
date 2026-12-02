@@ -1,3 +1,4 @@
+import { ResolvableStringField } from "fields";
 import * as R from "remeda";
 import {
     CREATURE_MODIFIER_AFFECTS,
@@ -8,32 +9,6 @@ import {
 import fields = foundry.data.fields;
 
 class CreatureModifiersField extends fields.ArrayField<fields.SchemaField<CreatureModifierSchema>> {
-    static defineBaseSchema(): Pick<CreatureModifierSchema, "label" | "origin" | "value"> {
-        return {
-            label: new fields.StringField({
-                required: true,
-                nullable: false,
-                blank: false,
-                label: "afmbe.effect.label",
-            }),
-            origin: new fields.DocumentUUIDField({
-                embedded: true,
-                type: "Item",
-            }),
-            value: this.defineValueSchema(),
-        };
-    }
-
-    static defineValueSchema() {
-        return new fields.NumberField<number, number, true, false, true>({
-            required: true,
-            nullable: false,
-            integer: true,
-            initial: 1,
-            label: "EFFECT.FIELDS.changes.element.value.label",
-        });
-    }
-
     static defineTargetSchema(): CreatureModifierTargetsSchema {
         return {
             attribute: new CreatureAttributeField({
@@ -53,7 +28,16 @@ class CreatureModifiersField extends fields.ArrayField<fields.SchemaField<Creatu
 
     static defineSchema(): CreatureModifierSchema {
         return {
-            ...CreatureModifiersField.defineBaseSchema(),
+            label: new fields.StringField({
+                required: true,
+                nullable: false,
+                blank: false,
+                label: "afmbe.effect.label",
+            }),
+            origin: new fields.DocumentUUIDField({
+                embedded: true,
+                type: "Item",
+            }),
             active: new fields.BooleanField({
                 label: "afmbe.actor.creature.modifier.active",
             }),
@@ -65,6 +49,7 @@ class CreatureModifiersField extends fields.ArrayField<fields.SchemaField<Creatu
                 label: "afmbe.actor.creature.modifier.affects.label",
             }),
             targets: new fields.SchemaField(CreatureModifiersField.defineTargetSchema()),
+            value: new ResolvableStringField(),
         };
     }
 

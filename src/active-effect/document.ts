@@ -42,7 +42,7 @@ class ActiveEffectAFMBE<TParent extends ActorAFMBE | ItemAFMBE | null = ActorAFM
         options: { replacementData?: Record<string, any>; modifyTarget?: boolean } = {},
     ): Record<string, unknown> {
         const actor = targetDoc instanceof ActorAFMBE ? targetDoc : targetDoc.actor;
-        const item = targetDoc instanceof ItemAFMBE ? targetDoc : null;
+        const item = targetDoc instanceof ItemAFMBE ? targetDoc : change.effect?.item;
         const token = targetDoc instanceof TokenDocumentAFMBE ? targetDoc : (actor?.token ?? null);
         const origin = item?.isOfType("effect") ? item.system.origin : null;
 

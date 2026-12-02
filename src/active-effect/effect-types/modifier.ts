@@ -4,6 +4,7 @@ import { ItemAFMBE } from "item";
 import * as R from "remeda";
 import { ActiveEffectChangeDataAFMBE, ActiveEffectTypeAFMBE, ActiveEffectTypeFieldConfigs } from ".";
 import { ActiveEffectChangeData } from "@7h3laughingman/foundry-types/client/documents/_types.mjs";
+import { ResolvableStringField } from "fields";
 
 class ModifierActiveEffectType extends ActiveEffectTypeAFMBE<
     ModifierEffectSchema,
@@ -24,7 +25,7 @@ class ModifierActiveEffectType extends ActiveEffectTypeAFMBE<
 
     cleanValue(value: DeepPartial<ModifierEffectData>): ModifierEffectData {
         const cleaned = super.cleanValue(value);
-        cleaned.value ||= 1;
+        cleaned.value ||= "1";
         return cleaned;
     }
 
@@ -38,7 +39,12 @@ class ModifierActiveEffectType extends ActiveEffectTypeAFMBE<
     }
 
     defineSchema(): ModifierEffectSchema {
-        return R.omit(CreatureModifiersField.defineSchema(), ["origin"]);
+        const schema = R.omit(CreatureModifiersField.defineSchema(), ["value"]);
+
+        return {
+            ...schema,
+            value: new ResolvableStringField(),
+        };
     }
 
     getConfig(key: ModifierEffectFieldKey, data: ModifierEffectData, parent: ItemAFMBE): ActiveEffectTypeFieldConfigs {
@@ -53,10 +59,8 @@ class ModifierActiveEffectType extends ActiveEffectTypeAFMBE<
     processApplyChange(
         change: WithRequired<ActiveEffectChangeDataAFMBE<ModifierEffectData, ModifierEffectSystemKey>, "priority">,
     ): ActiveEffectChangeData {
-        return {
-            ...change,
-            value: change.value,
-        };
+        change.value.origin = change.effect?.item?.uuid ?? null;
+        return change;
     }
 }
 
@@ -64,7 +68,9 @@ type ModifierEffectSystemKey = "system.modifiers";
 
 type ModifierEffectFieldKey = Exclude<keyof ModifierEffectSchema, "targets"> | "targets.attribute";
 
-type ModifierEffectSchema = Omit<CreatureModifierSchema, "origin">;
+type ModifierEffectSchema = Omit<CreatureModifierSchema, "value"> & {
+    value: ResolvableStringField;
+};
 
 type ModifierEffectData = SourceFromSchema<ModifierEffectSchema>;
 

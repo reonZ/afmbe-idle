@@ -3,8 +3,12 @@ import type { CreatureAFMBE, CreatureAttributeType, CreatureModifier } from "act
 import type { TaskRollType, TaskTarget } from "roll";
 import type { ApplicationConfigurationAFMBE, TEST_DIFFICULTIES } from "..";
 
+type TaskModifier = Omit<CreatureModifier, "value"> & {
+    value: number;
+};
+
 type TaskApplicationRenderContext = ApplicationRenderContext & {
-    modifiers: CreatureModifier[];
+    modifiers: TaskModifier[];
     selects: TaskApplicationSelects;
     private: boolean;
     rollType: TaskRollType;
@@ -63,5 +67,6 @@ export type {
     TaskApplicationSelected,
     TaskApplicationSelectKey,
     TaskApplicationSelects,
+    TaskModifier,
     TestDifficulty,
 };

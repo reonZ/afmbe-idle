@@ -1,12 +1,12 @@
 import { ActiveEffectChangeData } from "@7h3laughingman/foundry-types/client/documents/_types.mjs";
+import { ActiveEffectChangeType } from "@7h3laughingman/foundry-types/common/constants.mjs";
 import { SourceFromSchema, StringField } from "@7h3laughingman/foundry-types/common/data/fields.mjs";
-import { CreatureModifiersField, ModifierValueSchema } from "actor";
-import { PositiveIntegerField } from "fields";
+import { PositiveIntegerField, ResolvableStringField } from "fields";
 import * as R from "remeda";
 import { ActiveEffectChangeDataAFMBE, ActiveEffectTypeAFMBE } from ".";
 import fields = foundry.data.fields;
 
-const SPEED_UPDATES = ["add", "multiply"] as const;
+const SPEED_UPDATES = ["add", "multiply"] as const satisfies ActiveEffectChangeType[];
 
 class SpeedActiveEffectType extends ActiveEffectTypeAFMBE<
     SpeedEffectSchema,
@@ -27,7 +27,7 @@ class SpeedActiveEffectType extends ActiveEffectTypeAFMBE<
 
     cleanValue(value: DeepPartial<SpeedEffectData>): SpeedEffectData {
         const cleaned = super.cleanValue(value);
-        cleaned.value ||= 1;
+        cleaned.value ||= "1";
         return cleaned;
     }
 
@@ -57,7 +57,7 @@ class SpeedActiveEffectType extends ActiveEffectTypeAFMBE<
                 choices: () => R.mapValues(CONFIG.AFMBE.ACTOR.CREATURE.SPEED.UPDATE, R.prop("label")),
                 label: "afmbe.actor.creature.speed.update.label",
             }),
-            value: CreatureModifiersField.defineValueSchema(),
+            value: new ResolvableStringField(),
         };
     }
 
@@ -77,7 +77,7 @@ type SpeedEffectSystemKey = "system.speed.base";
 type SpeedEffectSchema = {
     priority: PositiveIntegerField;
     update: StringField<SpeedEffectUpdate, SpeedEffectUpdate, true, false, true>;
-    value: ModifierValueSchema;
+    value: ResolvableStringField;
 };
 
 type SpeedEffectData = SourceFromSchema<SpeedEffectSchema>;

@@ -34,7 +34,27 @@ class TaskMessageDataModel extends ChatMessageDataModel<TaskMessageDataSchema> {
                 embedded: true,
                 type: "Item",
             }),
-            modifiers: new fields.ArrayField(new fields.SchemaField(CreatureModifiersField.defineBaseSchema())),
+            modifiers: new fields.ArrayField(
+                new fields.SchemaField({
+                    label: new fields.StringField({
+                        required: true,
+                        nullable: false,
+                        blank: false,
+                        label: "afmbe.effect.label",
+                    }),
+                    origin: new fields.DocumentUUIDField({
+                        embedded: true,
+                        type: "Item",
+                    }),
+                    value: new fields.NumberField<number, number, true, false, true>({
+                        required: true,
+                        nullable: false,
+                        integer: true,
+                        initial: 1,
+                        label: "EFFECT.FIELDS.changes.element.value.label",
+                    }),
+                }),
+            ),
             traits: targetSchema.traits,
         };
     }

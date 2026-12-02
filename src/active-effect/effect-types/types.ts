@@ -1,4 +1,6 @@
+import type { ActiveEffectChangeType } from "@7h3laughingman/foundry-types/common/constants.mjs";
 import type { DataField } from "@7h3laughingman/foundry-types/common/data/fields.mjs";
+import type { ActiveEffectAFMBE } from "active-effect/document";
 
 type ActiveEffectTypeField = {
     configs?: ActiveEffectTypeFieldConfigs;
@@ -15,10 +17,11 @@ type ActiveEffectChangeDataAFMBE<
     TValue extends JSONValue = JSONValue,
     TSystemKey extends `system.${string}` = `system.${string}`,
 > = {
+    effect?: ActiveEffectAFMBE;
     key: TSystemKey;
     phase: "initial" | "final";
     priority?: number;
-    type: keyof typeof CONST.ACTIVE_EFFECT_CHANGE_TYPES;
+    type: ActiveEffectChangeType;
     value: TValue;
 };
 
