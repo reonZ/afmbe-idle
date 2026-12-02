@@ -36,7 +36,11 @@ class CreatureModifiersField extends fields.ArrayField<fields.SchemaField<Creatu
 
     static defineTargetSchema(): CreatureModifierTargetsSchema {
         return {
-            attribute: new CreatureAttributeField({ nullable: true, required: false }),
+            attribute: new CreatureAttributeField({
+                label: "afmbe.actor.creature.modifier.targets.attribute",
+                nullable: true,
+                required: false,
+            }),
             traits: new fields.ArrayField(
                 new fields.StringField({
                     required: true,

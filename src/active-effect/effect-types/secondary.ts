@@ -46,7 +46,7 @@ class SecondaryActiveEffectType extends ActiveEffectTypeAFMBE<
                 blank: false,
                 initial: CREATURE_SECONDARIES[0],
                 choices: () => R.mapValues(CONFIG.AFMBE.ACTOR.CREATURE.SECONDARY, R.prop("label")),
-                label: "afmbe.actor.creature.attribute.secondary",
+                label: "afmbe.actor.creature.attribute.label",
             }),
             value: CreatureModifiersField.defineValueSchema(),
         };

@@ -5,14 +5,14 @@ import { CREATURE_ATTRIBUTES, CreatureAFMBE, CreatureAttributeType } from ".";
 
 class CreatureAttributeField<TRequired extends boolean, TNullable extends boolean> extends foundry.data.fields
     .StringField<CreatureAttributeType, CreatureAttributeType, TRequired, TNullable, true> {
-    constructor({ required, nullable }: { required: TRequired; nullable: TNullable }) {
+    constructor({ label, required, nullable }: { label?: string; required: TRequired; nullable: TNullable }) {
         super({
             required,
             nullable,
             blank: false,
             initial: nullable && !required ? null : CREATURE_ATTRIBUTES[0],
             choices: () => R.mapValues(CONFIG.AFMBE.ACTOR.CREATURE.ATTRIBUTE, R.prop("label")),
-            label: "afmbe.actor.creature.modifier.targets.attribute",
+            label: label || "afmbe.actor.creature.attribute.label",
         });
     }
 }
