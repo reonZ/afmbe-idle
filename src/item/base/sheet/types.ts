@@ -3,28 +3,28 @@ import type {
     DocumentSheetRenderContext,
     DocumentSheetRenderOptions,
 } from "@7h3laughingman/foundry-types/client/applications/api/document-sheet.mjs";
-import type { ActiveEffectTypeField, ActiveEffectTypeId } from "active-effect";
 import type { ActorAFMBE } from "actor";
 import type { ItemAFMBE } from "..";
+import type { EffectType } from "active-effect";
 
 type ItemSheetPart = "description" | "effects" | "header" | "tabs";
 
 type ItemSheetRenderOptions = DocumentSheetRenderOptions;
 
 type ItemSheetEffect = {
-    entries: ActiveEffectTypeField[];
+    // entries: ActiveEffectTypeField[];
     id: string;
     index: number;
-    rootName: string;
+    // rootName: string;
     title: string;
-    type: ActiveEffectTypeId;
+    type: EffectType;
 };
 
 type ItemSheetRenderContext = DocumentSheetRenderContext & {
     actor?: ActorAFMBE | null;
     description?: { enriched: string; value: string };
     effects?: ItemSheetEffect[];
-    effectTypes?: SelectOption<ActiveEffectTypeId>[];
+    effectTypes?: SelectOption<EffectType>[];
     isOwned?: boolean;
     item?: ItemAFMBE;
 };

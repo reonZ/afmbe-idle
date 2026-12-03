@@ -1,10 +1,9 @@
-import { ActiveEffectAFMBE, ActiveEffectChangeDataAFMBE, ActiveEffectTypeDataModelAFMBE } from "..";
-import { ModifierChangeKey, ModifierChangeSchemaExtension } from ".";
-import fields = foundry.data.fields;
-import * as R from "remeda";
 import { CREATURE_MODIFIER_AFFECTS, CreatureAttributeField, CreatureModifier } from "actor";
-import { ActiveEffectChangeType } from "@7h3laughingman/foundry-types/common/constants.mjs";
+import * as R from "remeda";
 import { localize } from "utils";
+import { ModifierChangeKey, ModifierChangeSchemaExtension } from ".";
+import { ActiveEffectAFMBE, ActiveEffectChangeDataAFMBE, ActiveEffectTypeDataModelAFMBE } from "..";
+import fields = foundry.data.fields;
 
 class ModifierEffectTypeDataModel<
     TParent extends ActiveEffectAFMBE = ActiveEffectAFMBE,
@@ -51,10 +50,6 @@ class ModifierEffectTypeDataModel<
 
     static defineKeys(): ModifierChangeKey[] {
         return ["system.modifiers"];
-    }
-
-    get types(): ActiveEffectChangeType[] {
-        return ["add"];
     }
 
     applyAdd(

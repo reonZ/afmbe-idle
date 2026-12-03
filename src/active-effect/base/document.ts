@@ -48,18 +48,6 @@ class ActiveEffectAFMBE<TParent extends ActorAFMBE | ItemAFMBE | null = ActorAFM
         );
     }
 
-    //     static async createEffectOfType<K extends ActiveEffectTypeId>(id: K, parent: ItemAFMBE): Promise<ItemAFMBE[]> {
-    //         const effectType = this.getEffectTypeById(id);
-    //         const changeSource = effectType?.createChangeSource(parent);
-    //         const source: PreCreate<ActiveEffectSource> = {
-    //             name: parent.name,
-    //             system: {
-    //                 changes: changeSource ? [changeSource] : [],
-    //             },
-    //         };
-    //
-    //         return parent.createEmbeddedDocuments("ActiveEffect", [source]);
-    //     }
     //     async confirmDeleteChange(index: number): Promise<this | undefined> {
     //         const change = this.changes.at(index);
     //         const effectType = ActiveEffectAFMBE.getEffectTypeFromChange(change);
@@ -86,14 +74,15 @@ class ActiveEffectAFMBE<TParent extends ActorAFMBE | ItemAFMBE | null = ActorAFM
     //             return this.update({ "system.changes": changes });
     //         }
     //     }
-    //     static updateEffectChangeSource(change: ActiveEffectChangeData, value: any) {
-    //     const effect = ActiveEffectAFMBE.getEffectTypeFromChange(change);
     //
-    //     if (effect) {
-    //         const cleaned = effect.cleanValue(value);
-    //         effect.updateChangeData(change, cleaned);
+    //     static updateEffectChangeSource(change: ActiveEffectChangeData, value: any) {
+    //         const effect = ActiveEffectAFMBE.getEffectTypeFromChange(change);
+    //
+    //         if (effect) {
+    //             const cleaned = effect.cleanValue(value);
+    //             effect.updateChangeData(change, cleaned);
+    //         }
     //     }
-    // }
 }
 
 interface ActiveEffectAFMBE {

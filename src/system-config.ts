@@ -72,6 +72,12 @@ const systemConfig = {
         modifier: {
             label: "TYPES.ActiveEffect.modifier",
         },
+        secondary: {
+            label: "TYPES.ActiveEffect.secondary",
+        },
+        speed: {
+            label: "TYPES.ActiveEffect.speed",
+        },
     },
     ITEM: {
         QUALITY: {

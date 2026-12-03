@@ -38,7 +38,9 @@
     "documentTypes": {
         "ActiveEffect": {
             "attribute": {},
-            "modifier": {}
+            "modifier": {},
+            "secondary": {},
+            "speed": {}
         },
         "Actor": {
             "adversary": {

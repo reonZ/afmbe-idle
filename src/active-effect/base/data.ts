@@ -55,14 +55,16 @@ abstract class ActiveEffectTypeDataModelAFMBE<
         return [];
     }
 
-    abstract get types(): ActiveEffectChangeType[];
-
     get actor(): ActorAFMBE | null {
         return this.parent.actor as ActorAFMBE | null;
     }
 
     get item(): ItemAFMBE | null {
         return this.parent.item;
+    }
+
+    get types(): ActiveEffectChangeType[] {
+        return ["add"];
     }
 
     abstract computeKeyFromChange(change: ActiveEffectChangeDataAFMBE<TExtensionSchema>): TSystemKey;
@@ -91,8 +93,10 @@ abstract class ActiveEffectTypeDataModelAFMBE<
         current: unknown,
         change: ActiveEffectChangeDataAFMBE<TExtensionSchema>,
         changes: Record<string, any>,
-    ): void {
-        throw new Error("Method not implemented.");
+    ) {
+        if (R.isNumber(current)) {
+            changes[key] = (current ?? 0) + this.resolveValueFromChange(change);
+        }
     }
 
     canApplyChange(change: ActiveEffectChangeDataAFMBE<TExtensionSchema>): boolean {

@@ -1,14 +1,4 @@
 {
-    "EFFECT": {
-        "CHANGES": {
-            "TYPES": {
-                "attributeBoost": "Primary Attribute Boost",
-                "rollModifier": "Task/Test Modifier",
-                "secondaryBoost": "Secondary Attribute Boost",
-                "speedBoost": "Speed Boost"
-            }
-        }
-    },
     "SHEETS": {
         "Actor": {
             "base": "Base Actor Sheet",
@@ -25,8 +15,10 @@
     },
     "TYPES": {
         "ActiveEffect": {
-            "attribute": "Primary Attribute Boost",
-            "modifier": "Task/Test Modifier"
+            "attribute": "Primary Attribute",
+            "modifier": "Task/Test Modifier",
+            "secondary": "Secondary Attribute",
+            "speed": "Speed"
         },
         "Actor": {
             "adversary": "Adversary",
