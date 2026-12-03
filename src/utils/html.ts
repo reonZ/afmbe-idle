@@ -9,7 +9,7 @@ function render(path: string, data?: object): Promise<string> {
     return foundry.applications.handlebars.renderTemplate(path, data);
 }
 
-function configToSelectOptions<T extends string>(config: Record<T, { label: string }>) {
+function configToSelectOptions<T extends string>(config: Record<T, { label: string }>): SelectOption<T>[] {
     return R.pipe(
         config,
         R.entries(),

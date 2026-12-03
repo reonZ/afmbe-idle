@@ -3,7 +3,7 @@
         "CHANGES": {
             "TYPES": {
                 "attributeBoost": "Primary Attribute Boost",
-                "rollModifier": "Task Roll Modifier",
+                "rollModifier": "Task/Test Modifier",
                 "secondaryBoost": "Secondary Attribute Boost",
                 "speedBoost": "Speed Boost"
             }
