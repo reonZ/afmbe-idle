@@ -5,19 +5,31 @@ import { ActiveEffectAFMBE, ActiveEffectChangeDataAFMBE, ActiveEffectTypeDataMod
 
 class AttributeEffectTypeDataModel<
     TParent extends ActiveEffectAFMBE = ActiveEffectAFMBE,
-> extends ActiveEffectTypeDataModelAFMBE<TParent, AttributeChangeSchemaExtension, AttributeChangeKey> {
+> extends ActiveEffectTypeDataModelAFMBE<TParent, AttributeChangeSchemaExtension, AttributeChangeKey, "initial"> {
     static defineChangeSchemaExtension(): AttributeChangeSchemaExtension {
         return {
             attribute: new CreatureAttributeField({ nullable: false, required: true }),
         };
     }
 
-    static defineKeys(): AttributeChangeKey[] {
+    static get systemKeys(): AttributeChangeKey[] {
         return R.map(CREATURE_ATTRIBUTES, (key) => `system.attributes.${key}` as const);
     }
 
-    computeKeyFromChange(change: ActiveEffectChangeDataAFMBE<AttributeChangeSchemaExtension>): AttributeChangeKey {
+    static get allowedPhases(): ["initial"] {
+        return ["initial"];
+    }
+
+    get fieldKeys(): string[] {
+        return ["attribute", "value"];
+    }
+
+    computeKey(change: ActiveEffectChangeDataAFMBE<AttributeChangeSchemaExtension>): AttributeChangeKey {
         return `system.attributes.${change.attribute}`;
+    }
+
+    computePhase(change: ActiveEffectChangeDataAFMBE<AttributeChangeSchemaExtension>): "initial" {
+        return "initial";
     }
 }
 

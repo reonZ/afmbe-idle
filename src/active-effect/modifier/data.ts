@@ -7,7 +7,7 @@ import fields = foundry.data.fields;
 
 class ModifierEffectTypeDataModel<
     TParent extends ActiveEffectAFMBE = ActiveEffectAFMBE,
-> extends ActiveEffectTypeDataModelAFMBE<TParent, ModifierChangeSchemaExtension, ModifierChangeKey> {
+> extends ActiveEffectTypeDataModelAFMBE<TParent, ModifierChangeSchemaExtension, ModifierChangeKey, "final"> {
     static defineChangeSchemaExtension(): ModifierChangeSchemaExtension {
         return {
             active: new fields.BooleanField({
@@ -48,8 +48,16 @@ class ModifierEffectTypeDataModel<
         };
     }
 
-    static defineKeys(): ModifierChangeKey[] {
+    static get systemKeys(): ModifierChangeKey[] {
         return ["system.modifiers"];
+    }
+
+    static get allowedPhases(): ["final"] {
+        return ["final"];
+    }
+
+    get fieldKeys(): string[] {
+        return ["active", "label", "value", "affects", "targets.attribute"];
     }
 
     applyAdd(
@@ -70,8 +78,12 @@ class ModifierEffectTypeDataModel<
         }
     }
 
-    computeKeyFromChange(change: ActiveEffectChangeDataAFMBE<ModifierChangeSchemaExtension>): ModifierChangeKey {
+    computeKey(change: ActiveEffectChangeDataAFMBE<ModifierChangeSchemaExtension>): ModifierChangeKey {
         return "system.modifiers";
+    }
+
+    computePhase(change: ActiveEffectChangeDataAFMBE<ModifierChangeSchemaExtension>): "final" {
+        return "final";
     }
 }
 

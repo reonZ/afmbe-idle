@@ -4,6 +4,7 @@ import {
     DatabaseCreateOperation,
     DatabaseUpdateOperation,
 } from "@7h3laughingman/foundry-types/common/abstract/_module.mjs";
+import { ActiveEffectAFMBE, ActiveEffectChangeDataAFMBE, BuiltinActiveEffectAFMBE } from "active-effect";
 import { ActorAFMBE } from "actor";
 import { documentSheetMixinAFMBE, DocumentSheetPartAFME } from "document-sheet";
 import { PositiveIntegerField, PositiveIntergerValueField } from "fields";
@@ -17,7 +18,6 @@ import {
     ItemSheetRenderContext,
     ItemSheetRenderOptions,
 } from ".";
-import { ActiveEffectAFMBE } from "active-effect";
 
 class ItemSheetAFMBE<TParent extends ItemAFMBE = ItemAFMBE> extends documentSheetMixinAFMBE(
     foundry.applications.sheets.ItemSheetV2<ItemAFMBE>,
@@ -70,30 +70,29 @@ class ItemSheetAFMBE<TParent extends ItemAFMBE = ItemAFMBE> extends documentShee
     }
 
     static async prepareEffectsContext(this: ItemSheetAFMBE, context: ItemSheetRenderContext) {
-        const effects = R.flatMap(this.item.effects.contents, (effect) => {
-            return R.pipe(
-                effect.changes,
-                R.map((change, index): ItemSheetEffect | undefined => {
-                    if (!R.isString(change.key)) return;
-                    //
-                    //                     const effectType = ActiveEffectAFMBE.getEffectTypeFromChange(change);
-                    //                     if (!effectType) return;
-                    //
-                    //                     return {
-                    //                         entries: effectType.toTemplateData(this.item, change.value),
-                    //                         id: effect.id,
-                    //                         index,
-                    //                         rootName: `ActiveEffect.${effect.id}.${index}`,
-                    //                         title: effectType.title,
-                    //                         type: effectType.id,
-                    //                     };
-                }),
-                R.filter(R.isTruthy),
-            );
-        });
-        //
-        //         context.effects = R.reverse(effects);
+        for (const effect of this.item.effects) {
+            if (!effect.hasBuiltinSystem()) continue;
+        }
 
+        const effects = R.pipe(
+            this.item.effects.contents,
+            R.filter((effect): effect is BuiltinActiveEffectAFMBE<ItemAFMBE> => effect.hasBuiltinSystem()),
+            R.flatMap((effect) => {
+                const title = CONFIG.ActiveEffect.typeLabels[effect.type];
+
+                return R.map(effect.changes as ActiveEffectChangeDataAFMBE[], (change, index): ItemSheetEffect => {
+                    return {
+                        entries: effect.system.toTemplateData(change),
+                        id: effect.id,
+                        index,
+                        rootName: `ActiveEffect.${effect.id}.${index}`,
+                        title,
+                    };
+                });
+            }),
+        );
+
+        context.effects = R.reverse(effects);
         context.effectTypes = configToSelectOptions(CONFIG.AFMBE.EFFECT);
     }
 
@@ -117,9 +116,9 @@ class ItemSheetAFMBE<TParent extends ItemAFMBE = ItemAFMBE> extends documentShee
     }
 
     static #deleteEffect(this: ItemSheetAFMBE, _event: PointerEvent, target: HTMLElement) {
-        // const { effectId, changeIndex } = target.closest<HTMLElement>("[data-effect-id]")?.dataset ?? {};
-        // const effect = this.item.effects.get(effectId ?? "");
-        // effect?.confirmDeleteChange(Number(changeIndex));
+        const { effectId, changeIndex } = target.closest<HTMLElement>("[data-effect-id]")?.dataset ?? {};
+        const effect = this.item.effects.get(effectId ?? "");
+        effect?.confirmDeleteChange(Number(changeIndex));
     }
 
     async _onDropDocument<TDocument extends foundry.abstract.Document>(

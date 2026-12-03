@@ -5,7 +5,16 @@ import { ActiveEffectSource } from "@7h3laughingman/foundry-types/common/documen
 import { ActorAFMBE } from "actor";
 import { ItemAFMBE } from "item";
 import { TokenDocumentAFMBE } from "misc";
-import { type ActiveEffectChangeDataAFMBE, ActiveEffectTypeDataModelAFMBE, EffectInstances, EffectType } from ".";
+import { localize } from "utils";
+import {
+    type ActiveEffectChangeDataAFMBE,
+    ActiveEffectSourceAFMBE,
+    ActiveEffectTypeDataModelAFMBE,
+    BuiltinActiveEffectAFMBE,
+    EffectInstances,
+    EffectType,
+} from ".";
+import { ActiveEffectChangeData } from "@7h3laughingman/foundry-types/client/documents/_types.mjs";
 
 class ActiveEffectAFMBE<TParent extends ActorAFMBE | ItemAFMBE | null = ActorAFMBE | ItemAFMBE | null> extends foundry
     .documents.ActiveEffect<TParent> {
@@ -14,7 +23,7 @@ class ActiveEffectAFMBE<TParent extends ActorAFMBE | ItemAFMBE | null = ActorAFM
         change: ActiveEffectChangeDataAFMBE,
         options?: { replacementData?: Record<string, any>; modifyTarget?: boolean },
     ): Record<string, unknown> {
-        if (change.effect?.system instanceof ActiveEffectTypeDataModelAFMBE) {
+        if (change.effect?.hasBuiltinSystem()) {
             if (!change.key || !(targetDoc instanceof ActorAFMBE)) return {};
             return change.effect.system.applyChange(change);
         }
@@ -29,9 +38,14 @@ class ActiveEffectAFMBE<TParent extends ActorAFMBE | ItemAFMBE | null = ActorAFM
         const source: PreCreate<ActiveEffectSource> = {
             name: parent.name,
             system: { changes: [{}] },
+            type,
         };
 
         return parent.createEmbeddedDocuments("ActiveEffect", [source]);
+    }
+
+    hasBuiltinSystem(): this is BuiltinActiveEffectAFMBE<TParent> {
+        return this.system instanceof ActiveEffectTypeDataModelAFMBE;
     }
 
     isOfType<T extends EffectType>(type: T): this is EffectInstances<this["parent"]>[T] {
@@ -41,40 +55,42 @@ class ActiveEffectAFMBE<TParent extends ActorAFMBE | ItemAFMBE | null = ActorAFM
     shouldApplyChange(
         change: ActiveEffectChangeDataAFMBE,
         options?: { phase: string; replacementData: Record<string, any> },
-    ) {
-        return (
-            change.phase === options?.phase &&
-            (!(this.system instanceof ActiveEffectTypeDataModelAFMBE) || this.system.canApplyChange(change))
-        );
+    ): boolean {
+        return change.phase === options?.phase && (!this.hasBuiltinSystem() || this.system.canApplyChange(change));
     }
 
-    //     async confirmDeleteChange(index: number): Promise<this | undefined> {
-    //         const change = this.changes.at(index);
-    //         const effectType = ActiveEffectAFMBE.getEffectTypeFromChange(change);
-    //         if (!effectType) return;
-    //
-    //         const type = localize(effectType.title);
-    //         const result = await foundry.applications.api.DialogV2.confirm({
-    //             content: localize("afmbe.effect.confirmDelete.content"),
-    //             window: {
-    //                 title: localize("afmbe.effect.confirmDelete.title", { type }),
-    //             },
-    //         });
-    //
-    //         if (!result) return;
-    //
-    //         if (this.changes.length <= 1) {
-    //             return this.delete();
-    //         }
-    //
-    //         const changes = this._source.system.changes?.slice() ?? [];
-    //         const [removed] = changes.splice(index, 1);
-    //
-    //         if (removed) {
-    //             return this.update({ "system.changes": changes });
-    //         }
-    //     }
-    //
+    /**
+     * @see {@link ActiveEffectAFMBE#deleteChange}
+     */
+    async confirmDeleteChange(index: number, deleteEffect?: boolean): Promise<this | undefined> {
+        const type = localize(CONFIG.ActiveEffect.typeLabels[this.type]);
+        const result = await foundry.applications.api.DialogV2.confirm({
+            content: localize("afmbe.effect.confirmDelete.content"),
+            window: {
+                title: localize("afmbe.effect.confirmDelete.title", { type }),
+            },
+        });
+
+        if (result) {
+            return this.deleteChange(index, deleteEffect);
+        }
+    }
+
+    /**
+     * @param index of the change
+     * @param deleteEffect should the effect be deleted if no more change exist in it
+     */
+    async deleteChange(index: number, deleteEffect: boolean = true): Promise<this | undefined> {
+        if (deleteEffect && this.changes.length <= 1) {
+            return this.delete();
+        }
+
+        const changes = this._source.system.changes?.slice() ?? [];
+        if (changes.splice(index, 1).length) {
+            return this.update({ "system.changes": changes });
+        }
+    }
+
     //     static updateEffectChangeSource(change: ActiveEffectChangeData, value: any) {
     //         const effect = ActiveEffectAFMBE.getEffectTypeFromChange(change);
     //
@@ -86,7 +102,10 @@ class ActiveEffectAFMBE<TParent extends ActorAFMBE | ItemAFMBE | null = ActorAFM
 }
 
 interface ActiveEffectAFMBE {
-    system: ActiveEffectTypeDataModel<this> | ActiveEffectTypeDataModelAFMBE;
+    _source: ActiveEffectSource | ActiveEffectSourceAFMBE;
+    get changes(): ActiveEffectChangeData[] | ActiveEffectChangeDataAFMBE[];
+    system: ActiveEffectTypeDataModel<this> | ActiveEffectTypeDataModelAFMBE<this>;
+    type: EffectType | (string & {});
 }
 
 function modelIsBuiltinSystem(

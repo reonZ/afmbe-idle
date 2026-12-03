@@ -6,7 +6,7 @@ import fields = foundry.data.fields;
 
 class SecondaryEffectTypeDataModel<
     TParent extends ActiveEffectAFMBE = ActiveEffectAFMBE,
-> extends ActiveEffectTypeDataModelAFMBE<TParent, SecondaryChangeSchemaExtension, SecondaryChangeKey> {
+> extends ActiveEffectTypeDataModelAFMBE<TParent, SecondaryChangeSchemaExtension, SecondaryChangeKey, "final"> {
     static defineChangeSchemaExtension(): SecondaryChangeSchemaExtension {
         return {
             attribute: new fields.StringField({
@@ -20,12 +20,24 @@ class SecondaryEffectTypeDataModel<
         };
     }
 
-    static defineKeys(): SecondaryChangeKey[] {
+    static get systemKeys(): SecondaryChangeKey[] {
         return R.map(CREATURE_SECONDARIES, (key) => `system.${key}.max` as const);
     }
 
-    computeKeyFromChange(change: ActiveEffectChangeDataAFMBE<SecondaryChangeSchemaExtension>): SecondaryChangeKey {
+    static get allowedPhases(): ["final"] {
+        return ["final"];
+    }
+
+    get fieldKeys(): string[] {
+        return ["attribute", "value"];
+    }
+
+    computeKey(change: ActiveEffectChangeDataAFMBE<SecondaryChangeSchemaExtension>): SecondaryChangeKey {
         return `system.${change.attribute}.max`;
+    }
+
+    computePhase(change: ActiveEffectChangeDataAFMBE<SecondaryChangeSchemaExtension>): "final" {
+        return "final";
     }
 }
 
