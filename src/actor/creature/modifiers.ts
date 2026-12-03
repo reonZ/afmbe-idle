@@ -1,4 +1,3 @@
-import { ResolvableStringField } from "fields";
 import * as R from "remeda";
 import {
     CREATURE_MODIFIER_AFFECTS,
@@ -7,6 +6,7 @@ import {
     CreatureModifierTargetsSchema,
 } from ".";
 import fields = foundry.data.fields;
+import { ResolvableStringField } from "fields";
 
 class CreatureModifiersField extends fields.ArrayField<fields.SchemaField<CreatureModifierSchema>> {
     static defineTargetSchema(): CreatureModifierTargetsSchema {

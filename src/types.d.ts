@@ -7,6 +7,7 @@ import type { ItemAFMBE } from "item";
 import type { SceneAFMBE, TokenAFMBE, TokenDocumentAFMBE, UserAFMBE } from "misc";
 import type { TaskRoll } from "roll";
 import type config from "./system-config";
+import systemGame from "system-game";
 
 type Canvas = foundry.canvas.Canvas<
     SceneAFMBE,
@@ -93,12 +94,7 @@ type Game = foundry.Game<
 >;
 
 type GameAFMBE = {
-    afmbe: {
-        settings: {
-            metric: boolean;
-        };
-        TaskRoll: typeof TaskRoll;
-    };
+    afmbe: typeof systemGame;
 };
 
 declare global {

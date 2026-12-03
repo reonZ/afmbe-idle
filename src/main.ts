@@ -6,10 +6,11 @@ import { ITEM_CONFIG, ItemAFMBE } from "item";
 import * as R from "remeda";
 import { TaskRoll } from "roll";
 import { registerSettings } from "settings";
-import config from "system-config";
+import systemConfig from "system-config";
+import systemGame from "system-game";
 
 Hooks.once("init", () => {
-    CONFIG.AFMBE = config;
+    CONFIG.AFMBE = systemConfig;
 
     CONFIG.ActiveEffect.documentClass = ActiveEffectAFMBE;
 
@@ -36,10 +37,8 @@ Hooks.once("init", () => {
 
     CONFIG.Dice.rolls.push(TaskRoll);
 
-    game.afmbe = {
-        settings: {} as typeof game.afmbe.settings,
-        TaskRoll: TaskRoll,
-    };
+    game.afmbe = systemGame;
+    Object.freeze(game.afmbe);
 
     Handlebars.registerHelper(handlebarsHelpers);
     registerSettings();

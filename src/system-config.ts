@@ -1,4 +1,4 @@
-const config = {
+const systemConfig = {
     ACTOR: {
         CREATURE: {
             ATTRIBUTE: {
@@ -107,4 +107,4 @@ const config = {
     },
 };
 
-export default config;
+export default systemConfig;

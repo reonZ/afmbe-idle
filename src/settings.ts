@@ -20,4 +20,9 @@ function registerSetting(key: keyof typeof game.afmbe.settings, data: Omit<Setti
     game.afmbe.settings[key] = game.settings.get(id, key) as any;
 }
 
+type GameSettings = {
+    metric: boolean;
+};
+
 export { registerSettings };
+export type { GameSettings };

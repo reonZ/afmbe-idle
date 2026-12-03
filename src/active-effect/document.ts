@@ -13,6 +13,7 @@ import {
     SecondaryActiveEffectType,
     SpeedActiveEffectType,
 } from ".";
+import { createReplacementData } from "fields";
 
 class ActiveEffectAFMBE<TParent extends ActorAFMBE | ItemAFMBE | null = ActorAFMBE | ItemAFMBE | null> extends foundry
     .documents.ActiveEffect<TParent> {
@@ -41,13 +42,11 @@ class ActiveEffectAFMBE<TParent extends ActorAFMBE | ItemAFMBE | null = ActorAFM
         change: ActiveEffectChangeData,
         options: { replacementData?: Record<string, any>; modifyTarget?: boolean } = {},
     ): Record<string, unknown> {
-        const actor = targetDoc instanceof ActorAFMBE ? targetDoc : targetDoc.actor;
-        const item = targetDoc instanceof ItemAFMBE ? targetDoc : change.effect?.item;
-        const token = targetDoc instanceof TokenDocumentAFMBE ? targetDoc : (actor?.token ?? null);
-        const origin = item?.isOfType("effect") ? item.system.origin : null;
-
         // we use @actor, @item, @origin and @token replacement data instead of just the target's
-        options.replacementData = { actor, item, origin, token };
+        options.replacementData = createReplacementData({
+            targetDoc,
+            effect: change.effect as Maybe<ActiveEffectAFMBE>,
+        });
 
         const effectType = this.getEffectTypeFromChange(change);
 

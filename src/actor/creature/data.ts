@@ -1,7 +1,8 @@
 import { DataField } from "@7h3laughingman/foundry-types/client/data/fields.mjs";
 import { ActorDataModel, ActorDataSource } from "actor";
 import { TaskApplicationAFMBE, TaskApplicationData } from "application";
-import { PositiveIntergerValueField, ResolvableNumberField } from "fields";
+import { PositiveIntergerValueField } from "fields";
+import { ItemAFMBE } from "item";
 import * as R from "remeda";
 import {
     CREATURE_SECONDARIES,
@@ -16,7 +17,6 @@ import {
     CreatureModifiersField,
     CreatureSpeed,
 } from ".";
-import { ItemAFMBE } from "item";
 
 const NUMBER_FIELDS = [...CREATURE_SECONDARIES, "attributes", "speed"] as const;
 
@@ -25,7 +25,6 @@ class CreatureDataModel<
     TSchema extends CreatureDataSchema = CreatureDataSchema,
 > extends ActorDataModel<TParent, TSchema> {
     static #modifiersField = new CreatureModifiersField();
-    static #numberField = new ResolvableNumberField({ integer: false });
     modifiers: CreatureModifier[] = [];
 
     static defineSchema(): CreatureDataSchema {
@@ -43,7 +42,7 @@ class CreatureDataModel<
         if (key === "modifiers") {
             return CreatureDataModel.#modifiersField;
         } else if (R.isIncludedIn(key, NUMBER_FIELDS)) {
-            return CreatureDataModel.#numberField;
+            return game.afmbe.activeEffect.resolvable;
         }
 
         return super.getFieldForProperty(pathOrKey);
@@ -62,7 +61,7 @@ class CreatureDataModel<
     resolveModifier(modifier: CreatureModifier) {
         const item = fromUuidSync(modifier.origin ?? "");
         const replacementData = { actor: this.parent, item: item instanceof ItemAFMBE ? item : null };
-        return CreatureDataModel.#numberField.resolve(modifier.value, replacementData);
+        return game.afmbe.activeEffect.resolvable.resolve(modifier.value, replacementData);
     }
 
     rollTask(options?: TaskApplicationData): TaskApplicationAFMBE {

@@ -1,9 +1,9 @@
+import { ActiveEffectChangeData } from "@7h3laughingman/foundry-types/client/documents/_types.mjs";
 import { SourceFromSchema } from "@7h3laughingman/foundry-types/common/data/fields.mjs";
 import { CreatureModifierSchema, CreatureModifiersField } from "actor";
 import { ItemAFMBE } from "item";
 import * as R from "remeda";
 import { ActiveEffectChangeDataAFMBE, ActiveEffectTypeAFMBE, ActiveEffectTypeFieldConfigs } from ".";
-import { ActiveEffectChangeData } from "@7h3laughingman/foundry-types/client/documents/_types.mjs";
 import { ResolvableStringField } from "fields";
 
 class ModifierActiveEffectType extends ActiveEffectTypeAFMBE<

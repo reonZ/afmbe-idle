@@ -1,10 +1,10 @@
 import { ActiveEffectChangeData } from "@7h3laughingman/foundry-types/client/documents/_types.mjs";
 import { SourceFromSchema, StringField } from "@7h3laughingman/foundry-types/common/data/fields.mjs";
 import { CREATURE_SECONDARIES, CreatureSecondaryType } from "actor";
-import { ResolvableStringField } from "fields";
 import * as R from "remeda";
 import { ActiveEffectChangeDataAFMBE, ActiveEffectTypeAFMBE } from ".";
 import fields = foundry.data.fields;
+import { ResolvableStringField } from "fields";
 
 class SecondaryActiveEffectType extends ActiveEffectTypeAFMBE<
     SecondaryEffectSchema,

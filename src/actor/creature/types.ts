@@ -6,8 +6,9 @@ import type {
     StringField,
 } from "@7h3laughingman/foundry-types/common/data/fields.mjs";
 import type { ItemUUID } from "@7h3laughingman/foundry-types/common/documents/_module.mjs";
+import type { ResolvableStringField } from "active-effect";
 import type { ActorAFMBE, ActorDataSchema, CharacterSource, ZombieSource } from "actor";
-import type { BooleanField, PositiveIntergerValueField, ResolvableStringField } from "fields";
+import type { BooleanField, PositiveIntergerValueField } from "fields";
 import type { TokenDocumentAFMBE } from "misc";
 import type { TaskTargetSchema } from "roll";
 import type {
