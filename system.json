@@ -37,7 +37,8 @@
     },
     "documentTypes": {
         "ActiveEffect": {
-            "attribute": {}
+            "attribute": {},
+            "modifier": {}
         },
         "Actor": {
             "adversary": {

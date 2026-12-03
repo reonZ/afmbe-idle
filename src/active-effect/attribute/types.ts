@@ -1,10 +1,12 @@
-import type { ActorAFMBE, CreatureAttributeField } from "actor";
+import type { ActorAFMBE, CreatureAttributeField, CreatureAttributeType } from "actor";
+import type { ItemAFMBE } from "item";
 import type { ActiveEffectAFMBE, AttributeEffectTypeDataModel } from "..";
-import { ItemAFMBE } from "item";
 
-type AttributeChangeSchema = {
+type AttributeChangeSchemaExtension = {
     attribute: CreatureAttributeField<true, false>;
 };
+
+type AttributeChangeKey = `system.attributes.${CreatureAttributeType}`;
 
 declare class AttributeActiveEffect<
     TParent extends ActorAFMBE | ItemAFMBE | null = ActorAFMBE | ItemAFMBE | null,
@@ -12,4 +14,4 @@ declare class AttributeActiveEffect<
     system: AttributeEffectTypeDataModel<this>;
 }
 
-export type { AttributeActiveEffect, AttributeChangeSchema };
+export type { AttributeActiveEffect, AttributeChangeKey, AttributeChangeSchemaExtension };

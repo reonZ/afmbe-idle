@@ -4,7 +4,6 @@ export * from "./attributes";
 export * from "./endurance";
 export * from "./essence";
 export * from "./life";
-export * from "./modifiers";
 export * from "./speed";
 export * from "./data";
 export * from "./sheet";

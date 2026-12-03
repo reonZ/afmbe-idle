@@ -1,16 +1,8 @@
-import type {
-    DocumentUUIDField,
-    ModelPropsFromSchema,
-    SchemaField,
-    SourceFromSchema,
-    StringField,
-} from "@7h3laughingman/foundry-types/common/data/fields.mjs";
-import type { ItemUUID } from "@7h3laughingman/foundry-types/common/documents/_module.mjs";
-import type { ResolvableStringField } from "active-effect";
+import type { ModelPropsFromSchema, SourceFromSchema } from "@7h3laughingman/foundry-types/common/data/fields.mjs";
+import type { ModifierChangeSchemaExtension } from "active-effect";
 import type { ActorAFMBE, ActorDataSchema, CharacterSource, ZombieSource } from "actor";
-import type { BooleanField, PositiveIntergerValueField } from "fields";
+import type { PositiveIntergerValueField } from "fields";
 import type { TokenDocumentAFMBE } from "misc";
-import type { TaskTargetSchema } from "roll";
 import type {
     CREATURE_ATTRIBUTES,
     CREATURE_MODIFIER_AFFECTS,
@@ -22,27 +14,9 @@ import type {
 type CreatureTaskCategory = (typeof CREATURE_TASK_CATEGORIES)[number];
 type CreatureModifierAffects = (typeof CREATURE_MODIFIER_AFFECTS)[number];
 
-type CreatureModifierTargetsSchema = Omit<TaskTargetSchema, "value">;
-
-type CreatureModifierTargets = ModelPropsFromSchema<CreatureModifierTargetsSchema>;
-
-type CreatureModifierSchema = {
-    active: BooleanField;
-    affects: StringField<CreatureModifierAffects, CreatureModifierAffects, true, false, true>;
-    label: StringField<string, string, true, false, false>;
-    origin: DocumentUUIDField<ItemUUID>;
-    targets: SchemaField<
-        CreatureModifierTargetsSchema,
-        SourceFromSchema<CreatureModifierTargetsSchema>,
-        CreatureModifierTargets,
-        false,
-        true,
-        true
-    >;
-    value: ResolvableStringField;
+type CreatureModifier = SourceFromSchema<ModifierChangeSchemaExtension> & {
+    value: string;
 };
-
-type CreatureModifier = SourceFromSchema<CreatureModifierSchema>;
 
 type CreatureAttributeType = (typeof CREATURE_ATTRIBUTES)[number];
 type CreatureSecondaryType = (typeof CREATURE_SECONDARIES)[number];
@@ -72,9 +46,6 @@ export type {
     CreatureDataSource,
     CreatureModifier,
     CreatureModifierAffects,
-    CreatureModifierSchema,
-    CreatureModifierTargets,
-    CreatureModifierTargetsSchema,
     CreatureSecondaryAttributes,
     CreatureSecondaryType,
     CreatureSource,

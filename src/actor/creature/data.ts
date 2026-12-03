@@ -1,11 +1,8 @@
-import { DataField } from "@7h3laughingman/foundry-types/client/data/fields.mjs";
+import { EffectType } from "active-effect";
 import { ActorDataModel, ActorDataSource } from "actor";
 import { TaskApplicationAFMBE, TaskApplicationData } from "application";
 import { PositiveIntergerValueField } from "fields";
-import { ItemAFMBE } from "item";
-import * as R from "remeda";
 import {
-    CREATURE_SECONDARIES,
     CreatureAFMBE,
     CreatureAttributes,
     CreatureDataSchema,
@@ -14,17 +11,13 @@ import {
     CreatureEssence,
     CreatureLife,
     CreatureModifier,
-    CreatureModifiersField,
     CreatureSpeed,
 } from ".";
-
-const NUMBER_FIELDS = [...CREATURE_SECONDARIES, "attributes", "speed"] as const;
 
 class CreatureDataModel<
     TParent extends CreatureAFMBE = CreatureAFMBE,
     TSchema extends CreatureDataSchema = CreatureDataSchema,
 > extends ActorDataModel<TParent, TSchema> {
-    // static #modifiersField = new CreatureModifiersField();
     modifiers: CreatureModifier[] = [];
 
     static defineSchema(): CreatureDataSchema {
@@ -36,17 +29,9 @@ class CreatureDataModel<
         };
     }
 
-    //     getFieldForProperty(pathOrKey: string[] | string): DataField | undefined {
-    //         const key = R.isArray(pathOrKey) ? pathOrKey[0] : R.split(pathOrKey, ".")[0];
-    //
-    //         if (key === "modifiers") {
-    //             return CreatureDataModel.#modifiersField;
-    //         } else if (R.isIncludedIn(key, NUMBER_FIELDS)) {
-    //             return game.afmbe.activeEffect.resolvable;
-    //         }
-    //
-    //         return super.getFieldForProperty(pathOrKey);
-    //     }
+    get allowedEffects(): EffectType[] {
+        return ["attribute", "modifier"];
+    }
 
     // we prepare secondary attributes after primary attributes have been prepared AND modified by active effects
     prepareDerivedData(): void {
@@ -56,12 +41,6 @@ class CreatureDataModel<
         this.essence = new CreatureEssence(this.parent);
         this.life = new CreatureLife(this.parent);
         this.speed = new CreatureSpeed(this.parent);
-    }
-
-    resolveModifier(modifier: CreatureModifier) {
-        const item = fromUuidSync(modifier.origin ?? "");
-        const replacementData = { actor: this.parent, item: item instanceof ItemAFMBE ? item : null };
-        return game.afmbe.activeEffect.resolvable.resolve(modifier.value, replacementData);
     }
 
     rollTask(options?: TaskApplicationData): TaskApplicationAFMBE {

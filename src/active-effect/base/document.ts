@@ -33,6 +33,53 @@ class ActiveEffectAFMBE<TParent extends ActorAFMBE | ItemAFMBE | null = ActorAFM
     ) {
         return change.phase === options?.phase && (!this.hasBuiltinSystem() || this.system.canApplyChange(change));
     }
+
+    //     static async createEffectOfType<K extends ActiveEffectTypeId>(id: K, parent: ItemAFMBE): Promise<ItemAFMBE[]> {
+    //         const effectType = this.getEffectTypeById(id);
+    //         const changeSource = effectType?.createChangeSource(parent);
+    //         const source: PreCreate<ActiveEffectSource> = {
+    //             name: parent.name,
+    //             system: {
+    //                 changes: changeSource ? [changeSource] : [],
+    //             },
+    //         };
+    //
+    //         return parent.createEmbeddedDocuments("ActiveEffect", [source]);
+    //     }
+    //     async confirmDeleteChange(index: number): Promise<this | undefined> {
+    //         const change = this.changes.at(index);
+    //         const effectType = ActiveEffectAFMBE.getEffectTypeFromChange(change);
+    //         if (!effectType) return;
+    //
+    //         const type = localize(effectType.title);
+    //         const result = await foundry.applications.api.DialogV2.confirm({
+    //             content: localize("afmbe.effect.confirmDelete.content"),
+    //             window: {
+    //                 title: localize("afmbe.effect.confirmDelete.title", { type }),
+    //             },
+    //         });
+    //
+    //         if (!result) return;
+    //
+    //         if (this.changes.length <= 1) {
+    //             return this.delete();
+    //         }
+    //
+    //         const changes = this._source.system.changes?.slice() ?? [];
+    //         const [removed] = changes.splice(index, 1);
+    //
+    //         if (removed) {
+    //             return this.update({ "system.changes": changes });
+    //         }
+    //     }
+    //     static updateEffectChangeSource(change: ActiveEffectChangeData, value: any) {
+    //     const effect = ActiveEffectAFMBE.getEffectTypeFromChange(change);
+    //
+    //     if (effect) {
+    //         const cleaned = effect.cleanValue(value);
+    //         effect.updateChangeData(change, cleaned);
+    //     }
+    // }
 }
 
 interface ActiveEffectAFMBE {

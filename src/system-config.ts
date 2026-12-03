@@ -65,20 +65,6 @@ const systemConfig = {
             },
         },
     },
-    EFFECT: {
-        attributeBoost: {
-            label: "EFFECT.CHANGES.TYPES.attributeBoost",
-        },
-        rollModifier: {
-            label: "EFFECT.CHANGES.TYPES.rollModifier",
-        },
-        secondaryBoost: {
-            label: "EFFECT.CHANGES.TYPES.secondaryBoost",
-        },
-        speedBoost: {
-            label: "EFFECT.CHANGES.TYPES.speedBoost",
-        },
-    },
     ITEM: {
         QUALITY: {
             CATEGORY: {

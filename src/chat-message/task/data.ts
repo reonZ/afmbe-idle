@@ -1,5 +1,5 @@
 import { DatabaseCreateCallbackOptions } from "@7h3laughingman/foundry-types/common/abstract/_module.mjs";
-import { ActorAFMBE, CreatureModifiersField } from "actor";
+import { ActorAFMBE, CreatureAttributeField } from "actor";
 import { TEST_DIFFICULTIES } from "application";
 import { PhysicalItemAFMBE } from "item";
 import { UserAFMBE } from "misc";
@@ -18,11 +18,13 @@ import fields = foundry.data.fields;
 
 class TaskMessageDataModel extends ChatMessageDataModel<TaskMessageDataSchema> {
     static defineSchema(): TaskMessageDataSchema {
-        const targetSchema = CreatureModifiersField.defineTargetSchema();
-
         return {
             ...super.defineSchema(),
-            attribute: targetSchema.attribute,
+            attribute: new CreatureAttributeField({
+                label: "afmbe.actor.creature.modifier.targets.attribute",
+                nullable: true,
+                required: false,
+            }),
             category: new fields.StringField({
                 required: false,
                 nullable: true,
@@ -55,7 +57,13 @@ class TaskMessageDataModel extends ChatMessageDataModel<TaskMessageDataSchema> {
                     }),
                 }),
             ),
-            traits: targetSchema.traits,
+            traits: new fields.ArrayField(
+                new fields.StringField({
+                    required: true,
+                    nullable: false,
+                    blank: false,
+                }),
+            ),
         };
     }
 

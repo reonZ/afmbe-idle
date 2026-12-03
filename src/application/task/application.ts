@@ -2,7 +2,7 @@ import {
     ApplicationClosingOptions,
     ApplicationRenderOptions,
 } from "@7h3laughingman/foundry-types/client/applications/_types.mjs";
-import { CreatureAFMBE, CREATURE_ATTRIBUTES, CreatureAttributes, CreatureModifierTargets } from "actor";
+import { CreatureAFMBE, CREATURE_ATTRIBUTES, CreatureAttributes } from "actor";
 import { PreCreateTaskMessageSource } from "chat-message";
 import * as R from "remeda";
 import { TaskRollType, TaskTarget } from "roll";

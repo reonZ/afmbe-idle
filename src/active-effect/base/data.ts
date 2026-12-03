@@ -10,10 +10,12 @@ import fields = foundry.data.fields;
 import { ActorAFMBE } from "actor";
 import * as R from "remeda";
 import { ItemAFMBE } from "item";
+import { ActiveEffectChangeType } from "@7h3laughingman/foundry-types/common/constants.mjs";
 
 abstract class ActiveEffectTypeDataModelAFMBE<
     TParent extends ActiveEffectAFMBE = ActiveEffectAFMBE,
     TExtensionSchema extends DataSchema = DataSchema,
+    TSystemKey extends string = string,
 > extends foundry.data.ActiveEffectTypeDataModel<
     TParent,
     ActiveEffectTypeSchemaAFMBE<EffectChangeSchemaAFMBE & TExtensionSchema>
@@ -42,7 +44,8 @@ abstract class ActiveEffectTypeDataModelAFMBE<
         return {};
     }
 
-    abstract get keys(): string[];
+    abstract get keys(): TSystemKey[];
+    abstract get types(): ActiveEffectChangeType[];
 
     get actor(): ActorAFMBE | null {
         return this.parent.actor as ActorAFMBE | null;
@@ -52,19 +55,19 @@ abstract class ActiveEffectTypeDataModelAFMBE<
         return this.parent.item;
     }
 
-    applyChange(change: ActiveEffectChangeDataAFMBE): Record<string, unknown> {
-        const replacementData = this.getReplacementData();
-        const { actor } = replacementData;
+    abstract computeKeyFromChange(change: ActiveEffectChangeDataAFMBE<TExtensionSchema>): TSystemKey;
+
+    applyChange(change: ActiveEffectChangeDataAFMBE<TExtensionSchema>): Record<string, unknown> {
+        const actor = this.actor;
         if (!actor) return {};
 
         const changes: Record<string, any> = {};
         const key = this.computeKeyFromChange(change);
-        const value = ActiveEffectTypeDataModelAFMBE.#resolver.resolve(change.value, replacementData);
         const current = foundry.utils.getProperty(actor, key);
 
         switch (change.type) {
             case "add":
-                this.applyAdd(key, current, value, changes);
+                this.applyAdd(key, current, change, changes);
                 break;
         }
 
@@ -73,18 +76,21 @@ abstract class ActiveEffectTypeDataModelAFMBE<
         return changes;
     }
 
-    applyAdd(key: string, current: unknown, value: number, changes: Record<string, any>) {
-        if (R.isNumber(current) || R.isNullish(current)) {
-            changes[key] = (current ?? 0) + value;
-        }
+    applyAdd(
+        key: TSystemKey,
+        current: unknown,
+        change: ActiveEffectChangeDataAFMBE<TExtensionSchema>,
+        changes: Record<string, any>,
+    ): void {
+        throw new Error("Method not implemented.");
     }
 
-    canApplyChange(change: ActiveEffectChangeDataAFMBE): boolean {
-        return !!this.actor?.system.isValidEffect(this.parent) && R.isIncludedIn(change.key, this.keys);
-    }
-
-    computeKeyFromChange(change: ActiveEffectChangeDataAFMBE): string {
-        return change.key;
+    canApplyChange(change: ActiveEffectChangeDataAFMBE<TExtensionSchema>): boolean {
+        return (
+            !!this.actor?.system.isValidEffect(this.parent) &&
+            R.isIncludedIn(change.key, this.keys) &&
+            R.isIncludedIn(change.type, this.types)
+        );
     }
 
     getReplacementData(): Record<string, any> {
@@ -95,8 +101,13 @@ abstract class ActiveEffectTypeDataModelAFMBE<
             origin: item?.isOfType("effect") ? item.system.origin : undefined,
         };
     }
-}
 
-interface ActiveEffectTypeDataModelAFMBE {}
+    resolveValueFromChange(
+        change: ActiveEffectChangeDataAFMBE<TExtensionSchema>,
+        replacementData: Record<string, any> = this.getReplacementData(),
+    ): number {
+        return ActiveEffectTypeDataModelAFMBE.#resolver.resolve(change.value, replacementData);
+    }
+}
 
 export { ActiveEffectTypeDataModelAFMBE };
