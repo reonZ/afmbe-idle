@@ -23,11 +23,18 @@ abstract class ActiveEffectTypeDataModelAFMBE<
     static #resolver = new ValueFieldResolver();
 
     static defineSchema(): ActiveEffectTypeSchemaAFMBE {
+        const keys = this.defineKeys();
         const schema = super.defineSchema() as ActiveEffectTypeSchemaAFMBE;
+
         schema.changes.element.extendFields({
             ...this.defineChangeSchemaExtension(),
             _id: new fields.DocumentIdField({
                 initial: () => foundry.utils.randomID(),
+            }),
+            key: new fields.StringField({
+                required: true,
+                initial: keys[0],
+                choices: keys,
             }),
             value: new fields.StringField({
                 required: true,
@@ -44,7 +51,10 @@ abstract class ActiveEffectTypeDataModelAFMBE<
         return {};
     }
 
-    abstract get keys(): TSystemKey[];
+    static defineKeys(): string[] {
+        return [];
+    }
+
     abstract get types(): ActiveEffectChangeType[];
 
     get actor(): ActorAFMBE | null {
@@ -86,11 +96,7 @@ abstract class ActiveEffectTypeDataModelAFMBE<
     }
 
     canApplyChange(change: ActiveEffectChangeDataAFMBE<TExtensionSchema>): boolean {
-        return (
-            !!this.actor?.system.isValidEffect(this.parent) &&
-            R.isIncludedIn(change.key, this.keys) &&
-            R.isIncludedIn(change.type, this.types)
-        );
+        return !!this.actor?.system.isValidEffect(this.parent) && R.isIncludedIn(change.type, this.types);
     }
 
     getReplacementData(): Record<string, any> {

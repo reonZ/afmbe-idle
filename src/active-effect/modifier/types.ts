@@ -25,7 +25,7 @@ type ModifierChangeTargetSchema = {
 type ModifierChangeSchemaExtension = {
     active: BooleanField;
     affects: StringField<ModifierAffects, ModifierAffects, true, false, true>;
-    label: StringField<string, string, true, false, false>;
+    label: StringField<string, string, true, false, true>;
     origin: DocumentUUIDField<ItemUUID>;
     targets: SchemaField<
         ModifierChangeTargetSchema,

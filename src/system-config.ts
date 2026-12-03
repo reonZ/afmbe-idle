@@ -65,6 +65,14 @@ const systemConfig = {
             },
         },
     },
+    EFFECT: {
+        attribute: {
+            label: "TYPES.ActiveEffect.attribute",
+        },
+        modifier: {
+            label: "TYPES.ActiveEffect.modifier",
+        },
+    },
     ITEM: {
         QUALITY: {
             CATEGORY: {

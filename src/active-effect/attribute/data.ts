@@ -13,7 +13,7 @@ class AttributeEffectTypeDataModel<
         };
     }
 
-    get keys(): AttributeChangeKey[] {
+    static defineKeys(): AttributeChangeKey[] {
         return R.map(CREATURE_ATTRIBUTES, (key) => `system.attributes.${key}` as const);
     }
 

@@ -25,7 +25,8 @@
     },
     "TYPES": {
         "ActiveEffect": {
-            "attribute": "Primary Attribute Boost"
+            "attribute": "Primary Attribute Boost",
+            "modifier": "Task/Test Modifier"
         },
         "Actor": {
             "adversary": "Adversary",
@@ -101,6 +102,7 @@
                         "task": "Task",
                         "test": "Test"
                     },
+                    "label": "Modifier",
                     "targets": {
                         "attribute": "Targets Attribute"
                     }

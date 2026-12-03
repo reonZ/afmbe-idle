@@ -4,6 +4,7 @@ import fields = foundry.data.fields;
 import * as R from "remeda";
 import { CREATURE_MODIFIER_AFFECTS, CreatureAttributeField, CreatureModifier } from "actor";
 import { ActiveEffectChangeType } from "@7h3laughingman/foundry-types/common/constants.mjs";
+import { localize } from "utils";
 
 class ModifierEffectTypeDataModel<
     TParent extends ActiveEffectAFMBE = ActiveEffectAFMBE,
@@ -23,7 +24,8 @@ class ModifierEffectTypeDataModel<
             label: new fields.StringField({
                 required: true,
                 nullable: false,
-                blank: false,
+                blank: true,
+                initial: () => localize("afmbe.actor.creature.modifier.label"),
                 label: "afmbe.effect.label",
             }),
             origin: new fields.DocumentUUIDField({
@@ -47,7 +49,7 @@ class ModifierEffectTypeDataModel<
         };
     }
 
-    get keys(): ModifierChangeKey[] {
+    static defineKeys(): ModifierChangeKey[] {
         return ["system.modifiers"];
     }
 
