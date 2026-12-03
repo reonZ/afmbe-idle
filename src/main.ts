@@ -1,4 +1,4 @@
-import { ActiveEffectAFMBE } from "active-effect";
+import { ActiveEffectAFMBE, EFFECT_CONFIG } from "active-effect";
 import { ACTOR_CONFIG, ActorAFMBE } from "actor";
 import { ChatMessageAFMBE, TaskMessageDataModel } from "chat-message";
 import handlebarsHelpers from "handlebars-helpers";
@@ -13,6 +13,9 @@ Hooks.once("init", () => {
     CONFIG.AFMBE = systemConfig;
 
     CONFIG.ActiveEffect.documentClass = ActiveEffectAFMBE;
+    for (const { data, type } of EFFECT_CONFIG) {
+        CONFIG.ActiveEffect.dataModels[type] = data;
+    }
 
     CONFIG.Actor.documentClass = ActorAFMBE;
     for (const { data, sheet, type } of ACTOR_CONFIG) {
@@ -20,6 +23,7 @@ Hooks.once("init", () => {
         foundry.documents.collections.Actors.registerSheet("afmbe", sheet, {
             types: [type],
             makeDefault: true,
+            label: `SHEETS.Actor.${type}`,
         });
     }
 
@@ -29,6 +33,7 @@ Hooks.once("init", () => {
         foundry.documents.collections.Items.registerSheet("afmbe", sheet, {
             types: [type],
             makeDefault: true,
+            label: `SHEETS.Item.${type}`,
         });
     }
 

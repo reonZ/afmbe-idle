@@ -9,7 +9,24 @@
             }
         }
     },
+    "SHEETS": {
+        "Actor": {
+            "base": "Base Actor Sheet",
+            "adversary": "Adversary Sheet",
+            "member": "Member Sheet",
+            "zombie": "Zombie Sheet"
+        },
+        "Item": {
+            "base": "Base Item Sheet",
+            "effect": "Effect Sheet",
+            "quality": "Quality Sheet",
+            "skill": "Skill Sheet"
+        }
+    },
     "TYPES": {
+        "ActiveEffect": {
+            "attribute": "Primary Attribute Boost"
+        },
         "Actor": {
             "adversary": "Adversary",
             "member": "Cast Member",

@@ -24,7 +24,7 @@ class CreatureDataModel<
     TParent extends CreatureAFMBE = CreatureAFMBE,
     TSchema extends CreatureDataSchema = CreatureDataSchema,
 > extends ActorDataModel<TParent, TSchema> {
-    static #modifiersField = new CreatureModifiersField();
+    // static #modifiersField = new CreatureModifiersField();
     modifiers: CreatureModifier[] = [];
 
     static defineSchema(): CreatureDataSchema {
@@ -36,17 +36,17 @@ class CreatureDataModel<
         };
     }
 
-    getFieldForProperty(pathOrKey: string[] | string): DataField | undefined {
-        const key = R.isArray(pathOrKey) ? pathOrKey[0] : R.split(pathOrKey, ".")[0];
-
-        if (key === "modifiers") {
-            return CreatureDataModel.#modifiersField;
-        } else if (R.isIncludedIn(key, NUMBER_FIELDS)) {
-            return game.afmbe.activeEffect.resolvable;
-        }
-
-        return super.getFieldForProperty(pathOrKey);
-    }
+    //     getFieldForProperty(pathOrKey: string[] | string): DataField | undefined {
+    //         const key = R.isArray(pathOrKey) ? pathOrKey[0] : R.split(pathOrKey, ".")[0];
+    //
+    //         if (key === "modifiers") {
+    //             return CreatureDataModel.#modifiersField;
+    //         } else if (R.isIncludedIn(key, NUMBER_FIELDS)) {
+    //             return game.afmbe.activeEffect.resolvable;
+    //         }
+    //
+    //         return super.getFieldForProperty(pathOrKey);
+    //     }
 
     // we prepare secondary attributes after primary attributes have been prepared AND modified by active effects
     prepareDerivedData(): void {

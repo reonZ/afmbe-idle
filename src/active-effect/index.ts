@@ -1,3 +1,6 @@
-export * from "./types";
-export * from "./effect-types";
-export * from "./document";
+export * from "./base";
+export * from "./attribute";
+
+import { AttributeEffectTypeDataModel } from "./attribute";
+
+export const EFFECT_CONFIG = [{ type: "attribute", data: AttributeEffectTypeDataModel }];

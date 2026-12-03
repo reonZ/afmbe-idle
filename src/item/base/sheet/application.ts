@@ -20,7 +20,7 @@ import {
     ItemSheetRenderOptions,
 } from ".";
 
-abstract class ItemSheetAFMBE<TParent extends ItemAFMBE = ItemAFMBE> extends documentSheetMixinAFMBE(
+class ItemSheetAFMBE<TParent extends ItemAFMBE = ItemAFMBE> extends documentSheetMixinAFMBE(
     foundry.applications.sheets.ItemSheetV2<ItemAFMBE>,
 ) {
     static DEFAULT_OPTIONS: DeepPartial<ItemSheetConfiguration> = {

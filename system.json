@@ -36,6 +36,9 @@
         "units": "ft"
     },
     "documentTypes": {
+        "ActiveEffect": {
+            "attribute": {}
+        },
         "Actor": {
             "adversary": {
                 "htmlFields": []
