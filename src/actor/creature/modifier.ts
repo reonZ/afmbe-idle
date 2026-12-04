@@ -40,9 +40,9 @@ class CreatureModifier<TParent extends CreatureAFMBE = CreatureAFMBE> {
     }
 
     get value() {
-        return game.afmbe.utils.resolver.resolve(this.#data.value, {
+        return game.afmbe.fields.resolver.resolve(this.#data.value, {
             processOptions: { step: 1 },
-            replacementData: game.afmbe.utils.resolver.createReplacementData(this),
+            replacementData: game.afmbe.fields.resolver.createReplacementData(this),
         });
     }
 

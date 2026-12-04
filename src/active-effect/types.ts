@@ -12,8 +12,10 @@ import type {
 } from "@7h3laughingman/foundry-types/common/documents/_module.mjs";
 import type { EffectChangeSchema } from "@7h3laughingman/foundry-types/common/documents/active-effect.mjs";
 import type { ActiveEffectAFMBE, EFFECT_ATTRIBUTE_KEYS } from ".";
+import { ActiveEffectChangeType } from "@7h3laughingman/foundry-types/common/constants.mjs";
 
-type EffectAttributeKey = (typeof EFFECT_ATTRIBUTE_KEYS)[number];
+type EffectAttributeChangeKey = (typeof EFFECT_ATTRIBUTE_KEYS)[number];
+type EffectSpeedChangeKey = "system.speed.base";
 
 type ActiveEffectOriginSchema = {
     actor: DocumentUUIDField<ActorUUID>;
@@ -30,12 +32,17 @@ type ActiveEffectTypeSchemaAFMBE = {
     origin: SchemaField<ActiveEffectOriginSchema>;
 };
 
-type ActiveEffectChangeDataAFMBE = Omit<ActiveEffectChangeData, "effect"> & {
+type ActiveEffectChangeDataAFMBE = Omit<ActiveEffectChangeData, "effect" | "type"> & {
     effect?: ActiveEffectAFMBE;
+    type: ActiveEffectChangeType;
 };
 
 type AttributeChangeData = Omit<ActiveEffectChangeDataAFMBE, "key"> & {
-    key: EffectAttributeKey;
+    key: EffectAttributeChangeKey;
+};
+
+type SpeedChangeData = Omit<ActiveEffectChangeDataAFMBE, "key"> & {
+    key: EffectSpeedChangeKey;
 };
 
 export type {
@@ -44,5 +51,7 @@ export type {
     ActiveEffectOriginSchema,
     ActiveEffectTypeSchemaAFMBE,
     AttributeChangeData,
-    EffectAttributeKey,
+    EffectAttributeChangeKey,
+    EffectSpeedChangeKey,
+    SpeedChangeData,
 };

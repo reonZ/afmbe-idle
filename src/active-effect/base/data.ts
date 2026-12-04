@@ -128,7 +128,7 @@ abstract class ActiveEffectTypeDataModelAFMBE<
     }
 
     get replacementData(): Record<string, any> {
-        return game.afmbe.utils.resolver.createReplacementData(this);
+        return game.afmbe.fields.resolver.createReplacementData(this);
     }
 
     abstract computeKey(change: ActiveEffectChangeDataAFMBE<TExtensionSchema>): TSystemKey;
@@ -195,7 +195,7 @@ abstract class ActiveEffectTypeDataModelAFMBE<
     }
 
     resolveValue(change: ActiveEffectChangeDataAFMBE<TExtensionSchema>): number {
-        return game.afmbe.utils.resolver.resolve(change.value, {
+        return game.afmbe.fields.resolver.resolve(change.value, {
             processOptions: this.getValueOptions(change),
             replacementData: this.replacementData,
         });

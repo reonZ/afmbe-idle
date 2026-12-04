@@ -5,7 +5,7 @@ import type { GameSettings } from "settings";
 const systemGame = {
     settings: {} as GameSettings,
     TaskRoll: TaskRoll,
-    utils: {
+    fields: {
         resolver: new ValueFieldResolver(),
     },
 };

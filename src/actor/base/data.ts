@@ -9,16 +9,8 @@ class ActorDataModel<TParent extends ActorAFMBE, TSchema extends ActorDataSchema
         return {};
     }
 
-    get allowedEffects(): EffectType[] {
-        return [];
-    }
-
     get allowedItems(): ItemType[] {
         return [];
-    }
-
-    isValidEffect(effect: ActiveEffectAFMBE): boolean {
-        return R.isIncludedIn(effect.type, this.allowedEffects);
     }
 
     isValidItem(item: ItemAFMBE | DeepPartial<ItemSourceAFMBE>): boolean {

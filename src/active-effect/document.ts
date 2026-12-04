@@ -9,6 +9,7 @@ import {
     ActiveEffectTypeDataModelAFMBE,
     AttributeChangeData,
     EFFECT_ATTRIBUTE_KEYS,
+    SpeedChangeData,
 } from ".";
 
 class ActiveEffectAFMBE<TParent extends ActorAFMBE | ItemAFMBE | null = ActorAFMBE | ItemAFMBE | null> extends foundry
@@ -28,7 +29,7 @@ class ActiveEffectAFMBE<TParent extends ActorAFMBE | ItemAFMBE | null = ActorAFM
     static applyActorChange(
         actor: ActorAFMBE,
         change: ActiveEffectChangeDataAFMBE,
-        { modifyTarget = true }: { modifyTarget?: boolean } = {},
+        options: { modifyTarget?: boolean } = {},
     ): Record<string, unknown> {
         if (!change.key) return {};
 
@@ -36,10 +37,15 @@ class ActiveEffectAFMBE<TParent extends ActorAFMBE | ItemAFMBE | null = ActorAFM
         const current = foundry.utils.getProperty(actor, change.key);
 
         if (isAttributeChange(change)) {
-            this.applyAttributeChange(current, change, changes);
+            this.applyAttributeChange(actor, current, change, changes);
+        } else if (isSpeedChange(change)) {
+            this.applySpeedChange(actor, current, change, changes);
+        } else {
+            // we don't block any other type (who knows)
+            return super.applyChange(actor, change, options);
         }
 
-        if (modifyTarget) {
+        if (options.modifyTarget) {
             foundry.utils.mergeObject(actor, changes);
         }
 
@@ -47,29 +53,58 @@ class ActiveEffectAFMBE<TParent extends ActorAFMBE | ItemAFMBE | null = ActorAFM
     }
 
     // primary & secondary update
-    static applyAttributeChange(current: unknown, change: AttributeChangeData, changes: Record<string, any>) {
-        if (change.type === "add" && R.isNumber(current) && Number.isFinite(current)) {
+    static applyAttributeChange(
+        actor: ActorAFMBE,
+        current: unknown,
+        change: AttributeChangeData,
+        changes: Record<string, any>,
+    ) {
+        if (actor.isOfType("creature") && change.type === "add" && R.isNumber(current) && Number.isFinite(current)) {
             changes[change.key] = current + this.resolveValue(change, { step: 1 });
+        }
+    }
+
+    static applySpeedChange(
+        actor: ActorAFMBE,
+        current: unknown,
+        change: SpeedChangeData,
+        changes: Record<string, any>,
+    ) {
+        if (!actor.isOfType("creature") || !R.isNumber(current) || !Number.isFinite(current)) return;
+
+        const value = this.resolveValue(change);
+
+        if (change.type === "add") {
+            changes[change.key] = current + value;
+        } else if (change.type === "multiply") {
+            changes[change.key] = current * value;
         }
     }
 
     static resolveValue(
         change: ActiveEffectChangeDataAFMBE,
         processOptions?: ValueFieldResolverProcessOptions,
+        replacementData?: Record<string, any>,
     ): number {
-        return game.afmbe.utils.resolver.resolve(change.value, {
+        return game.afmbe.fields.resolver.resolve(change.value, {
             processOptions,
-            replacementData: game.afmbe.utils.resolver.createReplacementData({
-                actor: change.effect?.actor,
-                item: change.effect?.item,
-                origin: change.effect?.system.origin,
-            }),
+            replacementData:
+                replacementData ??
+                game.afmbe.fields.resolver.createReplacementData({
+                    actor: change.effect?.actor,
+                    item: change.effect?.item,
+                    origin: change.effect?.system.origin,
+                }),
         });
     }
 }
 
 function isAttributeChange(change: ActiveEffectChangeData): change is AttributeChangeData {
     return R.isIncludedIn(change.key, EFFECT_ATTRIBUTE_KEYS);
+}
+
+function isSpeedChange(change: ActiveEffectChangeData): change is SpeedChangeData {
+    return change.key === "system.speed.base";
 }
 
 interface ActiveEffectAFMBE<TParent extends ActorAFMBE | ItemAFMBE | null = ActorAFMBE | ItemAFMBE | null> {

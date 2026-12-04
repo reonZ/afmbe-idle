@@ -1,4 +1,3 @@
-import { EffectType } from "active-effect";
 import { ActorDataModel, ActorDataSource } from "actor";
 import { TaskApplicationAFMBE, TaskApplicationData } from "application";
 import { PositiveIntergerValueField } from "fields";
@@ -27,10 +26,6 @@ class CreatureDataModel<
             essence: new PositiveIntergerValueField(),
             life: new PositiveIntergerValueField(),
         };
-    }
-
-    get allowedEffects(): EffectType[] {
-        return ["attribute", "modifier"];
     }
 
     // we prepare secondary attributes after primary attributes have been prepared AND modified by active effects
