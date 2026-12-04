@@ -225,8 +225,6 @@ class TaskApplicationAFMBE extends ApplicationAFMBE<TaskApplicationConfiguration
             }),
         ];
 
-        console.log(skill);
-
         if (skill === "untrained") {
             modifiers.push(
                 new CreatureModifier({
@@ -248,8 +246,7 @@ class TaskApplicationAFMBE extends ApplicationAFMBE<TaskApplicationConfiguration
                             affects: "task",
                             value: actorSkill.system.bonus,
                         },
-                        this.actor,
-                        actorSkill,
+                        { actor: this.actor, item: actorSkill },
                     ),
                 );
             }

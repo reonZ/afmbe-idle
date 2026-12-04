@@ -25,7 +25,7 @@
 {{#each modifiers as |modifier|}}
 <div class="task-modifier">
     {{#if modifier.origin}}
-    <a class="modifier-name" data-action="open-sheet" data-uuid="{{modifier.origin}}">
+    <a class="modifier-name" data-action="open-sheet" data-uuid="{{modifier.origin.uuid}}">
         {{modifier.label}}
     </a>
     {{else}}

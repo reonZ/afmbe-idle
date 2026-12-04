@@ -1,18 +1,26 @@
+import { ActiveEffectOriginData } from "active-effect";
 import { ItemAFMBE } from "item";
-import { localize, signedNumber } from "utils";
-import { CreatureAFMBE, CreatureAttributeType, CreatureModifierAffects, CreatureModifierData } from ".";
-import { ItemUUID } from "@7h3laughingman/foundry-types/common/documents/_module.mjs";
+import { localize } from "utils";
+import {
+    CreatureAFMBE,
+    CreatureAttributeType,
+    CreatureModifierAffects,
+    CreatureModifierData,
+    CreatureModifierOptions,
+} from ".";
 
 class CreatureModifier<TParent extends CreatureAFMBE = CreatureAFMBE> {
+    #actor: Maybe<TParent>;
     #data: CreatureModifierData;
+    #item: Maybe<ItemAFMBE>;
+    #origin: Maybe<ActiveEffectOriginData>;
     active: boolean;
 
-    constructor(
-        data: CreatureModifierData,
-        readonly actor?: TParent | null,
-        readonly item?: ItemAFMBE | null,
-    ) {
+    constructor(data: CreatureModifierData, { actor, item, origin }: CreatureModifierOptions<TParent> = {}) {
+        this.#actor = actor;
         this.#data = data;
+        this.#item = item;
+        this.#origin = origin;
         this.active = !!data.active;
     }
 
@@ -20,16 +28,24 @@ class CreatureModifier<TParent extends CreatureAFMBE = CreatureAFMBE> {
         return data.label || item?.name || localize("afmbe.actor.creature.modifier.label");
     }
 
+    get actor(): Maybe<TParent> {
+        return this.#actor;
+    }
+
     get affects(): CreatureModifierAffects {
         return this.#data.affects ?? "all";
+    }
+
+    get item(): Maybe<ItemAFMBE> {
+        return this.#item;
     }
 
     get label(): string {
         return CreatureModifier.computeLabel(this.#data, this.item);
     }
 
-    get origin(): ItemUUID | null {
-        return this.item?.uuid ?? null;
+    get origin(): Maybe<ActiveEffectOriginData> {
+        return this.#origin;
     }
 
     get targets(): { attribute: CreatureAttributeType | null; traits: string[] } {
@@ -48,7 +64,7 @@ class CreatureModifier<TParent extends CreatureAFMBE = CreatureAFMBE> {
 
     clone(): CreatureModifier {
         const data = foundry.utils.deepClone(this.#data);
-        return new CreatureModifier(data, this.actor, this.item);
+        return new CreatureModifier(data, this);
     }
 }
 

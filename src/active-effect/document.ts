@@ -1,5 +1,5 @@
 import { ActiveEffectChangeData } from "@7h3laughingman/foundry-types/client/documents/_types.mjs";
-import { ActorAFMBE } from "actor";
+import { ActorAFMBE, CreatureModifier } from "actor";
 import { ValueFieldResolverProcessOptions } from "fields";
 import { ItemAFMBE } from "item";
 import { TokenDocumentAFMBE } from "misc";
@@ -9,6 +9,7 @@ import {
     ActiveEffectTypeDataModelAFMBE,
     AttributeChangeData,
     EFFECT_ATTRIBUTE_KEYS,
+    ModifierChangeData,
     SpeedChangeData,
 } from ".";
 
@@ -40,6 +41,8 @@ class ActiveEffectAFMBE<TParent extends ActorAFMBE | ItemAFMBE | null = ActorAFM
             this.applyAttributeChange(actor, current, change, changes);
         } else if (isSpeedChange(change)) {
             this.applySpeedChange(actor, current, change, changes);
+        } else if (isModifierChange(change)) {
+            this.applyModifierChange(actor, current, change, changes);
         } else {
             // we don't block any other type (who knows)
             return super.applyChange(actor, change, options);
@@ -52,16 +55,34 @@ class ActiveEffectAFMBE<TParent extends ActorAFMBE | ItemAFMBE | null = ActorAFM
         return changes;
     }
 
-    // primary & secondary update
+    // primary & secondary attributes
     static applyAttributeChange(
         actor: ActorAFMBE,
         current: unknown,
         change: AttributeChangeData,
         changes: Record<string, any>,
     ) {
-        if (actor.isOfType("creature") && change.type === "add" && R.isNumber(current) && Number.isFinite(current)) {
+        if (change.type === "add" && actor.isOfType("creature") && R.isNumber(current) && Number.isFinite(current)) {
             changes[change.key] = current + this.resolveValue(change, { step: 1 });
         }
+    }
+
+    static applyModifierChange(
+        actor: ActorAFMBE,
+        current: unknown,
+        change: ModifierChangeData,
+        changes: Record<string, any>,
+    ) {
+        if (change.type !== "add" || !actor.isOfType("creature") || !R.isArray(current)) return;
+
+        const data = foundry.utils.deepClone(change);
+        const modifier = new CreatureModifier(data, {
+            actor,
+            item: change.effect?.item,
+            origin: change.effect?.system.origin,
+        });
+
+        changes[change.key] = current.concat(modifier);
     }
 
     static applySpeedChange(
@@ -101,6 +122,10 @@ class ActiveEffectAFMBE<TParent extends ActorAFMBE | ItemAFMBE | null = ActorAFM
 
 function isAttributeChange(change: ActiveEffectChangeData): change is AttributeChangeData {
     return R.isIncludedIn(change.key, EFFECT_ATTRIBUTE_KEYS);
+}
+
+function isModifierChange(change: ActiveEffectChangeData): change is ModifierChangeData {
+    return change.key === "system.modifiers" && R.isIncludedIn(change.value, ["number", "string"]);
 }
 
 function isSpeedChange(change: ActiveEffectChangeData): change is SpeedChangeData {

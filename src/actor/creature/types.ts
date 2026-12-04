@@ -1,7 +1,8 @@
 import type { ModelPropsFromSchema } from "@7h3laughingman/foundry-types/common/data/fields.mjs";
-import { ModifierChangeData } from "active-effect";
+import type { ActiveEffectOriginData, ModifierChangeData } from "active-effect";
 import type { ActorAFMBE, ActorDataSchema, CharacterSource, ZombieSource } from "actor";
 import type { PositiveIntergerValueField } from "fields";
+import type { ItemAFMBE } from "item";
 import type { TokenDocumentAFMBE } from "misc";
 import type {
     CREATURE_ATTRIBUTES,
@@ -37,6 +38,12 @@ type CreatureModifierData = Omit<DeepPartial<ModifierChangeData>, "value"> & {
     value: string | number;
 };
 
+type CreatureModifierOptions<TParent extends ActorAFMBE = ActorAFMBE> = {
+    actor?: TParent | null;
+    item?: ItemAFMBE | null;
+    origin?: ActiveEffectOriginData | null;
+};
+
 type CreatureSource = CharacterSource | ZombieSource;
 
 export type {
@@ -46,6 +53,7 @@ export type {
     CreatureDataSource,
     CreatureModifierAffects,
     CreatureModifierData,
+    CreatureModifierOptions,
     CreatureSecondaryAttributes,
     CreatureSecondaryType,
     CreatureSource,

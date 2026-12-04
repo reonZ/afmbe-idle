@@ -28,12 +28,13 @@ class ValueFieldResolver extends foundry.data.fields.NumberField<number, number,
     createReplacementData({
         actor,
         item,
+        origin,
         token,
     }: ValueFieldResolverReplacementData = {}): ValueFieldResolverReplacementData {
         return {
-            actor: actor ?? item?.actor,
+            actor: actor ?? item?.actor ?? token?.actor,
             item,
-            origin: item?.isOfType("effect") ? item.system.origin : undefined,
+            origin,
             token: token ?? actor?.token,
         };
     }
@@ -89,7 +90,7 @@ type ValueFieldResolverResolveOptions = {
 type ValueFieldResolverReplacementData = {
     actor?: ActorAFMBE | null;
     item?: ItemAFMBE | null;
-    origin?: ActiveEffectOriginData;
+    origin?: ActiveEffectOriginData | null;
     token?: TokenDocumentAFMBE | null;
 };
 
