@@ -31,10 +31,6 @@ class ModifierEffectTypeDataModel<
                 initial: "",
                 label: "afmbe.effect.label",
             }),
-            origin: new fields.DocumentUUIDField({
-                embedded: true,
-                type: "Item",
-            }),
             targets: new fields.SchemaField({
                 attribute: new CreatureAttributeField({
                     label: "afmbe.actor.creature.modifier.targets.attribute",
@@ -98,11 +94,6 @@ class ModifierEffectTypeDataModel<
             default:
                 return { label: true };
         }
-    }
-
-    updateChangeSource(change: ActiveEffectChangeDataAFMBE<ModifierChangeSchemaExtension>): void {
-        super.updateChangeSource(change);
-        change.origin ||= this.item?.uuid ?? null;
     }
 }
 

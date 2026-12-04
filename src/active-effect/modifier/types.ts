@@ -1,12 +1,10 @@
 import type {
     ArrayField,
-    DocumentUUIDField,
     ModelPropsFromSchema,
     SchemaField,
     SourceFromSchema,
     StringField,
 } from "@7h3laughingman/foundry-types/common/data/fields.mjs";
-import type { ItemUUID } from "@7h3laughingman/foundry-types/common/documents/_module.mjs";
 import type { ActorAFMBE, CREATURE_MODIFIER_AFFECTS, CreatureAttributeField } from "actor";
 import type { BooleanField } from "fields";
 import type { ItemAFMBE } from "item";
@@ -26,7 +24,6 @@ type ModifierChangeSchemaExtension = {
     active: BooleanField;
     affects: StringField<ModifierAffects, ModifierAffects, true, false, true>;
     label: StringField<string, string, true, false, true>;
-    origin: DocumentUUIDField<ItemUUID>;
     targets: SchemaField<
         ModifierChangeTargetSchema,
         SourceFromSchema<ModifierChangeTargetSchema>,
