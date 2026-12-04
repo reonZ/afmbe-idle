@@ -1,7 +1,8 @@
 import { ActiveEffectChangeData } from "@7h3laughingman/foundry-types/client/documents/_types.mjs";
 import { DataModel } from "@7h3laughingman/foundry-types/common/abstract/_module.mjs";
+import { ActiveEffectOriginData } from "active-effect";
 import { ActorAFMBE } from "actor";
-import { EffectItemOriginSource, ItemAFMBE } from "item";
+import { ItemAFMBE } from "item";
 import { TokenDocumentAFMBE } from "misc";
 import * as R from "remeda";
 
@@ -28,12 +29,7 @@ class ValueFieldResolver extends foundry.data.fields.NumberField<number, number,
         actor,
         item,
         token,
-    }: { actor?: ActorAFMBE | null; item?: ItemAFMBE | null; token?: TokenDocumentAFMBE | null } = {}): {
-        actor: Maybe<ActorAFMBE>;
-        item: Maybe<ItemAFMBE>;
-        origin: Maybe<EffectItemOriginSource>;
-        token: Maybe<TokenDocumentAFMBE>;
-    } {
+    }: ValueFieldResolverReplacementData = {}): ValueFieldResolverReplacementData {
         return {
             actor: actor ?? item?.actor,
             item,
@@ -90,5 +86,12 @@ type ValueFieldResolverResolveOptions = {
     replacementData?: Record<string, any>;
 };
 
+type ValueFieldResolverReplacementData = {
+    actor?: ActorAFMBE | null;
+    item?: ItemAFMBE | null;
+    origin?: ActiveEffectOriginData;
+    token?: TokenDocumentAFMBE | null;
+};
+
 export { ValueFieldResolver };
-export type { ValueFieldResolverProcessOptions };
+export type { ValueFieldResolverProcessOptions, ValueFieldResolverResolveOptions };

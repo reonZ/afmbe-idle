@@ -1,4 +1,4 @@
-import { ActiveEffectAFMBE, EFFECT_CONFIG } from "active-effect";
+import { ActiveEffectAFMBE, ActiveEffectTypeDataModelAFMBE } from "active-effect";
 import { ACTOR_CONFIG, ActorAFMBE } from "actor";
 import { ChatMessageAFMBE, TaskMessageDataModel } from "chat-message";
 import handlebarsHelpers from "handlebars-helpers";
@@ -13,9 +13,7 @@ Hooks.once("init", () => {
     CONFIG.AFMBE = systemConfig;
 
     CONFIG.ActiveEffect.documentClass = ActiveEffectAFMBE;
-    for (const { data, type } of EFFECT_CONFIG) {
-        CONFIG.ActiveEffect.dataModels[type] = data;
-    }
+    CONFIG.ActiveEffect.dataModels.base = ActiveEffectTypeDataModelAFMBE;
 
     CONFIG.Actor.documentClass = ActorAFMBE;
     for (const { data, sheet, type } of ACTOR_CONFIG) {
