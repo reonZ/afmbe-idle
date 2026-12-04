@@ -1,13 +1,14 @@
 import { PositiveIntergerValueField } from "fields";
-import { ItemAFMBE, ItemDataModel, ItemDataSource } from "item";
-import { EffectAFMBE, EffectDataSchema, EffectDataSource } from ".";
-import fields = foundry.data.fields;
-import { ActorAFMBE } from "actor";
-import { TokenDocumentAFMBE } from "misc";
+import { ItemDataModel, ItemDataSource } from "item";
 import { getDocumentFromUUIDSync } from "utils";
+import { EffectItemDataSchema, EffectItemDataSource, EffectItemAFMBE, EffectItemOriginSource } from ".";
+import fields = foundry.data.fields;
 
-class EffectDataModel<TParent extends EffectAFMBE = EffectAFMBE> extends ItemDataModel<TParent, EffectDataSchema> {
-    static defineSchema(): EffectDataSchema {
+class EffectItemDataModel<TParent extends EffectItemAFMBE = EffectItemAFMBE> extends ItemDataModel<
+    TParent,
+    EffectItemDataSchema
+> {
+    static defineSchema(): EffectItemDataSchema {
         return {
             ...super.defineSchema(),
             level: new PositiveIntergerValueField({
@@ -31,7 +32,7 @@ class EffectDataModel<TParent extends EffectAFMBE = EffectAFMBE> extends ItemDat
     prepareBaseData(): void {
         super.prepareBaseData();
 
-        const source = this as EffectDataSource;
+        const source = this as EffectItemDataSource;
 
         this.origin = {
             actor: getDocumentFromUUIDSync("Actor", source.origin.actor),
@@ -41,15 +42,11 @@ class EffectDataModel<TParent extends EffectAFMBE = EffectAFMBE> extends ItemDat
     }
 }
 
-interface EffectDataModel<TParent extends EffectAFMBE = EffectAFMBE> extends Omit<
-    EffectDataSource,
+interface EffectItemDataModel<TParent extends EffectItemAFMBE = EffectItemAFMBE> extends Omit<
+    EffectItemDataSource,
     keyof ItemDataSource | "origin"
 > {
-    origin: {
-        actor: ActorAFMBE | null;
-        item: ItemAFMBE | null;
-        token: TokenDocumentAFMBE | null;
-    };
+    origin: EffectItemOriginSource;
 }
 
-export { EffectDataModel };
+export { EffectItemDataModel };

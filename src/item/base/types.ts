@@ -11,8 +11,8 @@ import type { ActorAFMBE } from "actor";
 import type { RequiredHTMLField } from "fields";
 import type {
     ArmorAFMBE,
-    EffectAFMBE,
-    EffectSource,
+    EffectItemAFMBE,
+    EffectItemSource,
     PhysicalItemAFMBE,
     PhysicalSource,
     QualityAFMBE,
@@ -27,7 +27,7 @@ type ItemType = (typeof ITEM_TYPES)[number];
 
 type ItemInstances<TParent extends ActorAFMBE | null = ActorAFMBE | null> = {
     armor: ArmorAFMBE<TParent>;
-    effect: EffectAFMBE<TParent>;
+    effect: EffectItemAFMBE<TParent>;
     weapon: WeaponAFMBE<TParent>;
     physical: PhysicalItemAFMBE<TParent>;
     quality: QualityAFMBE<TParent>;
@@ -51,7 +51,7 @@ type SubItem<TParent extends ItemAFMBE, TSubItem extends ItemType> = ItemInstanc
 
 type ItemDataSource = SourceFromSchema<ItemDataSchema>;
 
-type ItemSourceAFMBE = EffectSource | PhysicalSource | QualitySource | SkillSource;
+type ItemSourceAFMBE = EffectItemSource | PhysicalSource | QualitySource | SkillSource;
 
 interface ItemConstructionContext<TParent extends ActorAFMBE | null> extends DocumentConstructionContext<TParent> {
     parentItem?: ItemAFMBE<TParent>;

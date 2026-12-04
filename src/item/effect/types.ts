@@ -11,28 +11,28 @@ import type {
 } from "@7h3laughingman/foundry-types/common/data/fields.mjs";
 import type { ActorAFMBE } from "actor";
 import type { PositiveIntergerValueField } from "fields";
-import type { EffectDataModel, ItemAFMBE, ItemDataSchema } from "item";
+import type { EffectItemDataModel, ItemAFMBE, ItemDataSchema } from "item";
 
-type EffectOriginSchema = {
+type EffectItemOriginSchema = {
     actor: DocumentUUIDField<ActorUUID>;
     item: DocumentUUIDField<ItemUUID>;
     token: DocumentUUIDField<TokenDocumentUUID>;
 };
 
-type EffectOriginSource = ModelPropsFromSchema<EffectOriginSchema>;
+type EffectItemOriginSource = ModelPropsFromSchema<EffectItemOriginSchema>;
 
-type EffectDataSchema = ItemDataSchema & {
+type EffectItemDataSchema = ItemDataSchema & {
     level: PositiveIntergerValueField;
-    origin: SchemaField<EffectOriginSchema>;
+    origin: SchemaField<EffectItemOriginSchema>;
 };
 
-type EffectDataSource = ModelPropsFromSchema<EffectDataSchema>;
+type EffectItemDataSource = ModelPropsFromSchema<EffectItemDataSchema>;
 
-declare class EffectAFMBE<TParent extends ActorAFMBE | null = ActorAFMBE | null> extends ItemAFMBE<TParent> {
-    readonly _source: EffectSource;
-    system: EffectDataModel;
+declare class EffectItemAFMBE<TParent extends ActorAFMBE | null = ActorAFMBE | null> extends ItemAFMBE<TParent> {
+    readonly _source: EffectItemSource;
+    system: EffectItemDataModel;
 }
 
-type EffectSource = ItemSource<"effect", EffectDataSource>;
+type EffectItemSource = ItemSource<"effect", EffectItemDataSource>;
 
-export type { EffectAFMBE, EffectDataSchema, EffectDataSource, EffectOriginSource, EffectSource };
+export type { EffectItemAFMBE, EffectItemDataSchema, EffectItemDataSource, EffectItemOriginSource, EffectItemSource };
