@@ -57,5 +57,6 @@ export type {
     TaskMessageContext,
     TaskMessageDataSchema,
     TaskMessageDataSource,
+    TaskMessageModifier,
     TaskMessageSource,
 };

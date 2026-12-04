@@ -3,7 +3,7 @@ import {
     ApplicationRenderOptions,
 } from "@7h3laughingman/foundry-types/client/applications/_types.mjs";
 import { CreatureAFMBE, CREATURE_ATTRIBUTES, CreatureAttributes, CreatureModifier } from "actor";
-import { PreCreateTaskMessageSource } from "chat-message";
+import { PreCreateTaskMessageSource, TaskMessageModifier } from "chat-message";
 import * as R from "remeda";
 import { TaskRollType, TaskTarget } from "roll";
 import { localize, signedNumber } from "utils";
@@ -65,13 +65,14 @@ class TaskApplicationAFMBE extends ApplicationAFMBE<TaskApplicationConfiguration
     }
 
     static #addModifier(this: TaskApplicationAFMBE, _event: PointerEvent, target: HTMLElement) {
-        const valueEl = target.previousElementSibling as HTMLInputElement;
-        const labelEl = valueEl.previousElementSibling as HTMLInputElement;
+        const value = target.previousElementSibling as HTMLInputElement;
+        const label = value.previousElementSibling as HTMLInputElement;
 
-        const modifier = new CreatureModifier(
-            { active: true, label: labelEl.value.trim(), value: valueEl.value.trim() || "1" },
-            this.actor,
-        );
+        const modifier = new CreatureModifier({
+            active: true,
+            label: label.value.trim(),
+            value: value.valueAsNumber || 1,
+        });
 
         this.#modifiers.push(modifier);
 
@@ -89,12 +90,20 @@ class TaskApplicationAFMBE extends ApplicationAFMBE<TaskApplicationConfiguration
     }
 
     static async #rollTask(this: TaskApplicationAFMBE) {
+        const modifiers = R.map(this.modifierInstances, (modifier): TaskMessageModifier => {
+            return {
+                label: modifier.label,
+                origin: modifier.origin,
+                value: modifier.value,
+            };
+        });
+
         const data: PreCreateTaskMessageSource = {
             speaker: ChatMessage.implementation.getSpeaker({ actor: this.actor }),
             system: {
                 attribute: this.#target?.attribute ?? null,
                 category: this.rollType === "task" ? "task" : (this.#selected.difficulty as TestDifficulty),
-                modifiers: this.modifierInstances,
+                modifiers,
                 origin: null,
                 traits: this.#target?.traits,
             },
@@ -127,6 +136,10 @@ class TaskApplicationAFMBE extends ApplicationAFMBE<TaskApplicationConfiguration
 
     get isTest(): boolean {
         return this.rollType === "test";
+    }
+
+    get isDifficultTest(): boolean {
+        return this.isTest && this.#selected.difficulty === "difficult";
     }
 
     get isUntrained(): boolean {
@@ -200,39 +213,40 @@ class TaskApplicationAFMBE extends ApplicationAFMBE<TaskApplicationConfiguration
     }
 
     get modifierInstances(): CreatureModifier[] {
-        const { attribute, difficulty, skill } = this.#selected;
+        const { attribute, skill } = this.#selected;
         const modifiers: CreatureModifier[] = [
-            {
+            new CreatureModifier({
                 active: true,
                 label: CreatureAttributes.getLabel(attribute),
-                origin: null,
-                targets: null,
-                affects: "all",
-                value: this.actor.system.attributes[attribute] * (this.isTask ? 1 : difficulty === "simple" ? 2 : 1),
-            },
+                value: this.actor.system.attributes[attribute] * (this.isDifficultTest ? 2 : 1),
+            }),
         ];
 
         if (skill === "untrained") {
-            modifiers.push({
-                active: true,
-                label: localize("afmbe.item.skill.untrained.label"),
-                origin: null,
-                targets: null,
-                affects: "task",
-                value: this.#untrained,
-            });
+            modifiers.push(
+                new CreatureModifier({
+                    active: true,
+                    label: localize("afmbe.item.skill.untrained.label"),
+                    affects: "task",
+                    value: this.#untrained,
+                }),
+            );
         } else if (skill !== "") {
             const actorSkill = this.actor.items.get(skill);
 
             if (actorSkill?.isOfType("skill")) {
-                modifiers.push({
-                    active: true,
-                    label: actorSkill.system.label,
-                    origin: actorSkill.uuid,
-                    targets: null,
-                    affects: "task",
-                    value: actorSkill.system.bonus,
-                });
+                modifiers.push(
+                    new CreatureModifier(
+                        {
+                            active: true,
+                            label: actorSkill.system.label,
+                            affects: "task",
+                            value: this.#untrained,
+                        },
+                        this.actor,
+                        actorSkill,
+                    ),
+                );
             }
         }
 
@@ -241,12 +255,12 @@ class TaskApplicationAFMBE extends ApplicationAFMBE<TaskApplicationConfiguration
         return modifiers;
     }
 
-    get validModifiers() {
+    get validModifiers(): CreatureModifier[] {
         const rollType = this.rollType;
         const traits = this.#target?.traits ?? [];
 
         return this.#modifiers.filter((modifier) => {
-            const targets: Partial<CreatureModifierTargets> = modifier.targets ?? {};
+            const targets = modifier.targets;
             if (modifier.affects !== "all" && modifier.affects !== rollType) return false;
             if (targets.attribute && targets.attribute !== this.#selected.attribute) return false;
             if (!traits.length || !targets.traits?.length) return true;

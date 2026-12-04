@@ -33,7 +33,9 @@ declare abstract class CreatureAFMBE<
     system: CreatureDataModel;
 }
 
-type CreatureModifierData = Prettify<WithRequired<DeepPartial<ModifierChangeData>, "value">>;
+type CreatureModifierData = Omit<DeepPartial<ModifierChangeData>, "value"> & {
+    value: string | number;
+};
 
 type CreatureSource = CharacterSource | ZombieSource;
 

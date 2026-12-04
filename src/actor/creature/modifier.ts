@@ -1,7 +1,7 @@
-import { ModifierChangeData } from "active-effect";
 import { ItemAFMBE } from "item";
 import { localize } from "utils";
 import { CreatureAFMBE, CreatureAttributeType, CreatureModifierAffects, CreatureModifierData } from ".";
+import { ItemUUID } from "@7h3laughingman/foundry-types/common/documents/_module.mjs";
 
 class CreatureModifier<TParent extends CreatureAFMBE = CreatureAFMBE> {
     #data: CreatureModifierData;
@@ -9,14 +9,14 @@ class CreatureModifier<TParent extends CreatureAFMBE = CreatureAFMBE> {
 
     constructor(
         data: CreatureModifierData,
-        readonly actor: TParent,
+        readonly actor?: TParent | null,
         readonly item?: ItemAFMBE | null,
     ) {
         this.#data = data;
         this.active = !!data.active;
     }
 
-    static computeLabel(data: DeepPartial<ModifierChangeData>, item: Maybe<ItemAFMBE>) {
+    static computeLabel(data: { label?: string }, item: Maybe<ItemAFMBE>) {
         return data.label || item?.name || localize("afmbe.actor.creature.modifier.label");
     }
 
@@ -28,8 +28,8 @@ class CreatureModifier<TParent extends CreatureAFMBE = CreatureAFMBE> {
         return CreatureModifier.computeLabel(this.#data, this.item);
     }
 
-    get origin(): Maybe<ItemAFMBE> {
-        return this.item;
+    get origin(): ItemUUID | null {
+        return this.item?.uuid ?? null;
     }
 
     get targets(): { attribute: CreatureAttributeType | null; traits: string[] } {
