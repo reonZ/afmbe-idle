@@ -1,4 +1,5 @@
 import type { ApplicationRenderContext } from "@7h3laughingman/foundry-types/client/applications/_module.mjs";
+import { ItemUUID } from "@7h3laughingman/foundry-types/common/documents/_module.mjs";
 import type { CreatureAFMBE, CreatureAttributeType, CreatureModifier } from "actor";
 import type { TaskRollType, TaskTarget } from "roll";
 import type { ApplicationConfigurationAFMBE, TEST_DIFFICULTIES } from "..";
@@ -37,6 +38,7 @@ type TaskApplicationSelect<K extends string, V extends string> = {
 type TaskApplicationData = {
     disable?: TaskApplicationSelectKey[];
     mode?: "private" | "public";
+    origin?: ItemUUID;
     select?: Partial<TaskApplicationSelected>;
     target?: Partial<TaskTarget>;
 };

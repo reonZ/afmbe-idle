@@ -1,4 +1,5 @@
 import { ImageFilePath } from "@7h3laughingman/foundry-types/common/constants.mjs";
+import { ItemUUID } from "@7h3laughingman/foundry-types/common/documents/_module.mjs";
 import type {
     ActorSheetConfiguration,
     ActorSheetPart,
@@ -35,6 +36,7 @@ type CreatureSheetRenderContext = ActorSheetRenderContext & {
 
 type RollTaskTargetData = Partial<TaskApplicationSelected> & {
     disable?: string;
+    origin?: ItemUUID;
 };
 
 export type {

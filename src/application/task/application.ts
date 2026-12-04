@@ -22,11 +22,13 @@ import {
     UNTRAINED_RANGE,
 } from ".";
 import { ApplicationAFMBE, ApplicationConfigurationAFMBE } from "..";
+import { ItemUUID } from "@7h3laughingman/foundry-types/common/documents/_module.mjs";
 
 class TaskApplicationAFMBE extends ApplicationAFMBE<TaskApplicationConfiguration> {
     #actor: CreatureAFMBE;
     #disable: TaskApplicationSelectKey[];
     #modifiers: CreatureModifier[];
+    #origin: ItemUUID | undefined;
     #private: boolean;
     #selected: TaskApplicationSelected;
     #target: Partial<TaskTarget> | undefined;
@@ -49,13 +51,14 @@ class TaskApplicationAFMBE extends ApplicationAFMBE<TaskApplicationConfiguration
             Omit<TaskApplicationConfiguration, keyof ApplicationConfigurationAFMBE>,
     ) {
         const actor = options.actor;
-        const { disable, mode, select = {}, target } = options.data;
+        const { disable, mode, origin, select = {}, target } = options.data;
 
         super(options);
 
         this.#actor = actor;
         this.#disable = R.isArray(disable) ? disable.slice() : [];
         this.#modifiers = R.map(actor.system.modifiers, (modifier) => modifier.clone());
+        this.#origin = origin;
         this.#private = mode === "private";
         this.#selected = foundry.utils.mergeObject(
             { attribute: CREATURE_ATTRIBUTES[0], difficulty: TEST_DIFFICULTIES[0], skill: "" } as const,
@@ -101,10 +104,10 @@ class TaskApplicationAFMBE extends ApplicationAFMBE<TaskApplicationConfiguration
         const data: PreCreateTaskMessageSource = {
             speaker: ChatMessage.implementation.getSpeaker({ actor: this.actor }),
             system: {
-                attribute: this.#target?.attribute ?? null,
+                attribute: this.#selected.attribute,
                 category: this.rollType === "task" ? "task" : (this.#selected.difficulty as TestDifficulty),
                 modifiers,
-                origin: null,
+                origin: this.#origin,
                 traits: this.#target?.traits,
             },
             type: "task",
@@ -138,8 +141,8 @@ class TaskApplicationAFMBE extends ApplicationAFMBE<TaskApplicationConfiguration
         return this.rollType === "test";
     }
 
-    get isDifficultTest(): boolean {
-        return this.isTest && this.#selected.difficulty === "difficult";
+    get isSimpleTest(): boolean {
+        return this.isTest && this.#selected.difficulty === "simple";
     }
 
     get isUntrained(): boolean {
@@ -218,9 +221,11 @@ class TaskApplicationAFMBE extends ApplicationAFMBE<TaskApplicationConfiguration
             new CreatureModifier({
                 active: true,
                 label: CreatureAttributes.getLabel(attribute),
-                value: this.actor.system.attributes[attribute] * (this.isDifficultTest ? 2 : 1),
+                value: this.actor.system.attributes[attribute] * (this.isSimpleTest ? 2 : 1),
             }),
         ];
+
+        console.log(skill);
 
         if (skill === "untrained") {
             modifiers.push(
@@ -241,7 +246,7 @@ class TaskApplicationAFMBE extends ApplicationAFMBE<TaskApplicationConfiguration
                             active: true,
                             label: actorSkill.system.label,
                             affects: "task",
-                            value: this.#untrained,
+                            value: actorSkill.system.bonus,
                         },
                         this.actor,
                         actorSkill,

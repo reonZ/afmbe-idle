@@ -1,3 +1,4 @@
+import { ItemUUID } from "@7h3laughingman/foundry-types/common/documents/_module.mjs";
 import type {
     CreatureSheetConfiguration,
     CreatureSheetPart,
@@ -28,6 +29,7 @@ type CharacterSheetSkill = {
     modifier: string;
     name: string;
     specialty: boolean;
+    uuid: ItemUUID;
 };
 
 export type {

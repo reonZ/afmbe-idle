@@ -46,6 +46,7 @@ abstract class CreatureSheetAFMBE<TParent extends CreatureAFMBE = CreatureAFMBE>
         this.actor.system.rollTask({
             disable: splitString(data.disable ?? ""),
             mode: event.ctrlKey ? "private" : "public",
+            origin: data.origin,
             select: R.pick(data, ["attribute", "difficulty", "skill"]),
         });
     }

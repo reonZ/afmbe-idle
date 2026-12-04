@@ -1,7 +1,7 @@
 import { DatabaseCreateCallbackOptions } from "@7h3laughingman/foundry-types/common/abstract/_module.mjs";
 import { ActorAFMBE, CreatureAttributeField } from "actor";
 import { TEST_DIFFICULTIES } from "application";
-import { PhysicalItemAFMBE } from "item";
+import { ItemAFMBE } from "item";
 import { UserAFMBE } from "misc";
 import * as R from "remeda";
 import { ResolvedTaskRolls, TaskRoll } from "roll";
@@ -21,9 +21,9 @@ class TaskMessageDataModel extends ChatMessageDataModel<TaskMessageDataSchema> {
         return {
             ...super.defineSchema(),
             attribute: new CreatureAttributeField({
-                label: "afmbe.actor.creature.modifier.targets.attribute",
-                nullable: true,
                 required: false,
+                nullable: true,
+                label: "afmbe.actor.creature.modifier.targets.attribute",
             }),
             category: new fields.StringField({
                 required: false,
@@ -79,9 +79,8 @@ class TaskMessageDataModel extends ChatMessageDataModel<TaskMessageDataSchema> {
         return R.isIncludedIn(this.category, TEST_DIFFICULTIES);
     }
 
-    get item(): PhysicalItemAFMBE<ActorAFMBE> | null {
-        const item = getDocumentFromUUIDSync("Item", this.origin);
-        return item?.isOfType("physical") ? (item as PhysicalItemAFMBE<ActorAFMBE>) : null;
+    get item(): ItemAFMBE<ActorAFMBE> | null {
+        return getDocumentFromUUIDSync("Item", this.origin);
     }
 
     prepareContext(): TaskMessageContext {

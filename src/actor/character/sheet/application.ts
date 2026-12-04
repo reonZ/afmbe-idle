@@ -52,6 +52,7 @@ abstract class CharacterSheetAFMBE<
                     modifier: skill.system.modifier,
                     name: skill.name,
                     specialty: skill.system.isSpecialty,
+                    uuid: skill.uuid,
                 };
             }),
         );

@@ -4,6 +4,7 @@ import type {
     ModelPropsFromSchema,
     NumberField,
     SchemaField,
+    SourceFromSchema,
     StringField,
 } from "@7h3laughingman/foundry-types/client/data/fields.mjs";
 import type { ItemUUID } from "@7h3laughingman/foundry-types/common/documents/_module.mjs";
@@ -25,12 +26,12 @@ type TaskMessageCategory = TestDifficulty | "task";
 type TaskMessageDataSchema = ChatMessageDataShema & {
     attribute: TaskTargetSchema["attribute"];
     category: StringField<TaskMessageCategory, TaskMessageCategory, false, true, true>;
-    origin: DocumentUUIDField;
+    origin: DocumentUUIDField<ItemUUID, false, true, false>;
     modifiers: ArrayField<SchemaField<TaskMessageModifierSchema>>;
     traits: TaskTargetSchema["traits"];
 };
 
-type TaskMessageDataSource = ModelPropsFromSchema<TaskMessageDataSchema>;
+type TaskMessageDataSource = SourceFromSchema<TaskMessageDataSchema>;
 
 type TaskMessageSource = ChatMessageSourceAFMBE<"task", TaskMessageDataSource>;
 
