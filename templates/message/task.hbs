@@ -24,9 +24,15 @@
 </div>
 {{#each modifiers as |modifier|}}
 <div class="task-modifier">
+    {{#if modifier.origin}}
+    <a class="modifier-name" data-action="open-sheet" data-uuid="{{modifier.origin}}">
+        {{modifier.label}}
+    </a>
+    {{else}}
     <div class="modifier-name">
         {{modifier.label}}
     </div>
+    {{/if}}
     <div class="value-container">
         <div class="value">
             {{numberFormat modifier.value sign=true}}

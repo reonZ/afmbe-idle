@@ -1,6 +1,6 @@
 import { RollOptions } from "@7h3laughingman/foundry-types/client/dice/_types.mjs";
-import { EvaluatedTaskRolls, ResolvedTaskRolls, TaskDieResult } from ".";
 import { Rolled } from "@7h3laughingman/foundry-types/client/dice/roll.mjs";
+import { EvaluatedTaskRolls, ResolvedTaskRolls, TaskDieResult } from ".";
 
 class TaskRoll extends Roll {
     constructor(_formula: string, data: Record<string, any>, options?: RollOptions) {

@@ -1,5 +1,5 @@
 import { ItemAFMBE } from "item";
-import { localize } from "utils";
+import { localize, signedNumber } from "utils";
 import { CreatureAFMBE, CreatureAttributeType, CreatureModifierAffects, CreatureModifierData } from ".";
 import { ItemUUID } from "@7h3laughingman/foundry-types/common/documents/_module.mjs";
 
@@ -24,7 +24,7 @@ class CreatureModifier<TParent extends CreatureAFMBE = CreatureAFMBE> {
         return this.#data.affects ?? "all";
     }
 
-    get label() {
+    get label(): string {
         return CreatureModifier.computeLabel(this.#data, this.item);
     }
 
