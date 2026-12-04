@@ -1,25 +1,23 @@
 import { ModifierChangeData } from "active-effect";
 import { ItemAFMBE } from "item";
 import { localize } from "utils";
-import { CreatureAFMBE, CreatureAttributeType, CreatureModifierAffects } from ".";
+import { CreatureAFMBE, CreatureAttributeType, CreatureModifierAffects, CreatureModifierData } from ".";
 
 class CreatureModifier<TParent extends CreatureAFMBE = CreatureAFMBE> {
-    #data: ModifierChangeData;
+    #data: CreatureModifierData;
+    active: boolean;
 
     constructor(
-        data: ModifierChangeData,
-        readonly actor: Maybe<TParent>,
-        readonly item: Maybe<ItemAFMBE>,
+        data: CreatureModifierData,
+        readonly actor: TParent,
+        readonly item?: ItemAFMBE | null,
     ) {
         this.#data = data;
+        this.active = !!data.active;
     }
 
-    static computeLabel(data: ModifierChangeData, item: Maybe<ItemAFMBE>) {
+    static computeLabel(data: DeepPartial<ModifierChangeData>, item: Maybe<ItemAFMBE>) {
         return data.label || item?.name || localize("afmbe.actor.creature.modifier.label");
-    }
-
-    get active(): boolean {
-        return !!this.#data.active;
     }
 
     get affects(): CreatureModifierAffects {
@@ -46,6 +44,11 @@ class CreatureModifier<TParent extends CreatureAFMBE = CreatureAFMBE> {
             processOptions: { step: 1 },
             replacementData: game.afmbe.utils.resolver.createReplacementData(this),
         });
+    }
+
+    clone(): CreatureModifier {
+        const data = foundry.utils.deepClone(this.#data);
+        return new CreatureModifier(data, this.actor, this.item);
     }
 }
 

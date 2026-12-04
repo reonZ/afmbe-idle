@@ -2,7 +2,7 @@ import {
     ApplicationClosingOptions,
     ApplicationRenderOptions,
 } from "@7h3laughingman/foundry-types/client/applications/_types.mjs";
-import { CreatureAFMBE, CREATURE_ATTRIBUTES, CreatureAttributes } from "actor";
+import { CreatureAFMBE, CREATURE_ATTRIBUTES, CreatureAttributes, CreatureModifier } from "actor";
 import { PreCreateTaskMessageSource } from "chat-message";
 import * as R from "remeda";
 import { TaskRollType, TaskTarget } from "roll";
@@ -17,7 +17,6 @@ import {
     TaskApplicationSelected,
     TaskApplicationSelectKey,
     TaskApplicationSelects,
-    TaskModifier,
     TEST_DIFFICULTIES,
     TestDifficulty,
     UNTRAINED_RANGE,
@@ -27,7 +26,7 @@ import { ApplicationAFMBE, ApplicationConfigurationAFMBE } from "..";
 class TaskApplicationAFMBE extends ApplicationAFMBE<TaskApplicationConfiguration> {
     #actor: CreatureAFMBE;
     #disable: TaskApplicationSelectKey[];
-    #modifiers: TaskModifier[];
+    #modifiers: CreatureModifier[];
     #private: boolean;
     #selected: TaskApplicationSelected;
     #target: Partial<TaskTarget> | undefined;
@@ -56,12 +55,7 @@ class TaskApplicationAFMBE extends ApplicationAFMBE<TaskApplicationConfiguration
 
         this.#actor = actor;
         this.#disable = R.isArray(disable) ? disable.slice() : [];
-        this.#modifiers = R.map(actor.system.modifiers, (modifier) => {
-            return {
-                ...modifier,
-                value: actor.system.resolveModifier(modifier),
-            };
-        });
+        this.#modifiers = R.map(actor.system.modifiers, (modifier) => modifier.clone());
         this.#private = mode === "private";
         this.#selected = foundry.utils.mergeObject(
             { attribute: CREATURE_ATTRIBUTES[0], difficulty: TEST_DIFFICULTIES[0], skill: "" } as const,
@@ -71,17 +65,15 @@ class TaskApplicationAFMBE extends ApplicationAFMBE<TaskApplicationConfiguration
     }
 
     static #addModifier(this: TaskApplicationAFMBE, _event: PointerEvent, target: HTMLElement) {
-        const value = target.previousElementSibling as HTMLInputElement;
-        const label = value.previousElementSibling as HTMLInputElement;
+        const valueEl = target.previousElementSibling as HTMLInputElement;
+        const labelEl = valueEl.previousElementSibling as HTMLInputElement;
 
-        this.#modifiers.push({
-            active: true,
-            label: label.value.trim() || localize("afmbe.actor.creature.task.modifier.name"),
-            origin: null,
-            targets: null,
-            affects: "all",
-            value: value.valueAsNumber || 1,
-        });
+        const modifier = new CreatureModifier(
+            { active: true, label: labelEl.value.trim(), value: valueEl.value.trim() || "1" },
+            this.actor,
+        );
+
+        this.#modifiers.push(modifier);
 
         this.render();
     }
@@ -207,9 +199,9 @@ class TaskApplicationAFMBE extends ApplicationAFMBE<TaskApplicationConfiguration
         };
     }
 
-    get modifierInstances(): TaskModifier[] {
+    get modifierInstances(): CreatureModifier[] {
         const { attribute, difficulty, skill } = this.#selected;
-        const modifiers: TaskModifier[] = [
+        const modifiers: CreatureModifier[] = [
             {
                 active: true,
                 label: CreatureAttributes.getLabel(attribute),

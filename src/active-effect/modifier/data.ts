@@ -74,7 +74,8 @@ class ModifierEffectTypeDataModel<
         const item = this.item;
 
         if (actor?.isOfType("creature") && item && R.isArray(current)) {
-            const modifier = new CreatureModifier(change, actor, item);
+            const data = foundry.utils.deepClone(change);
+            const modifier = new CreatureModifier(data, actor, item);
             changes[key] = current.concat(modifier);
         }
     }
