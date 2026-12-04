@@ -33,9 +33,10 @@ class ActiveEffectAFMBE<TParent extends ActorAFMBE | ItemAFMBE | null = ActorAFM
         if (!change.key) return {};
 
         const changes: Record<string, any> = {};
+        const current = foundry.utils.getProperty(actor, change.key);
 
         if (isAttributeChange(change)) {
-            this.applyAttributeChange(actor, change, changes);
+            this.applyAttributeChange(current, change, changes);
         }
 
         if (modifyTarget) {
@@ -45,16 +46,10 @@ class ActiveEffectAFMBE<TParent extends ActorAFMBE | ItemAFMBE | null = ActorAFM
         return changes;
     }
 
-    static applyAttributeChange(actor: ActorAFMBE, change: AttributeChangeData, changes: Record<string, any>) {
-        const current = foundry.utils.getProperty(actor, change.key);
-        if (!R.isNumber(current) || !Number.isFinite(current)) return;
-
-        const value = this.resolveValue(change, { step: 1 });
-
-        if (change.type === "add") {
-            changes[change.key] = current + value;
-        } else if (change.type === "multiply") {
-            changes[change.key] = current * value;
+    // primary & secondary update
+    static applyAttributeChange(current: unknown, change: AttributeChangeData, changes: Record<string, any>) {
+        if (change.type === "add" && R.isNumber(current) && Number.isFinite(current)) {
+            changes[change.key] = current + this.resolveValue(change, { step: 1 });
         }
     }
 
