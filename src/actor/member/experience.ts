@@ -1,8 +1,8 @@
-import { ActorModule, MemberAFMBE } from "actor";
+import { MemberAFMBE } from "actor";
 import * as R from "remeda";
 
-class MemberExperience<TParent extends MemberAFMBE = MemberAFMBE> extends ActorModule<TParent> {
-    _initialize(): void {
+class MemberExperience<TParent extends MemberAFMBE = MemberAFMBE> {
+    constructor(readonly parent: TParent) {
         this.total = this.parent.system.experience.total;
         this.value = Math.min(this.parent.system.experience.value, this.total);
     }

@@ -1,16 +1,15 @@
-import { ActorModule } from "actor";
-import { CreatureAFMBE } from "..";
 import { localize } from "utils";
+import { CreatureAFMBE } from "..";
 
-class CreatureEndurance<TParent extends CreatureAFMBE = CreatureAFMBE> extends ActorModule<TParent> {
-    get label(): string {
-        return localize("afmbe.actor.creature.endurance.label");
-    }
-
-    _initialize(): void {
+class CreatureEndurance<TParent extends CreatureAFMBE = CreatureAFMBE> {
+    constructor(readonly parent: TParent) {
         const { constitution, strength, willpower } = this.parent.system.attributes;
         this.max = (constitution + strength + willpower) * 3 + 5;
         this.value = Math.min(this.parent.system.endurance.value, this.max);
+    }
+
+    get label(): string {
+        return localize("afmbe.actor.creature.endurance.label");
     }
 
     update(value: number): Promise<TParent | undefined> {

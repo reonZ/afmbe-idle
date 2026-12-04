@@ -1,6 +1,6 @@
 export * from "./constants";
 export * from "./types";
-export * from "./attributes";
+export * from "./attribute";
 export * from "./endurance";
 export * from "./essence";
 export * from "./life";

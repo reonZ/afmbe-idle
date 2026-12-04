@@ -1,8 +1,12 @@
-import { ActorModule } from "actor";
-import { CreatureAFMBE } from "..";
 import { localize } from "utils";
+import { CreatureAFMBE } from "..";
 
-class CreatureSpeed<TParent extends CreatureAFMBE = CreatureAFMBE> extends ActorModule<TParent> {
+class CreatureSpeed<TParent extends CreatureAFMBE = CreatureAFMBE> {
+    constructor(readonly parent: TParent) {
+        const { constitution, dexterity } = this.parent.system.attributes;
+        this.base = (constitution + dexterity) * 2;
+    }
+
     get label(): string {
         return localize("afmbe.actor.creature.speed.label");
     }
@@ -29,11 +33,6 @@ class CreatureSpeed<TParent extends CreatureAFMBE = CreatureAFMBE> extends Actor
 
     get value(): number {
         return this.base * (this.useMetric ? 1.5 : 1);
-    }
-
-    _initialize() {
-        const { constitution, dexterity } = this.parent.system.attributes;
-        this.base = (constitution + dexterity) * 2;
     }
 }
 

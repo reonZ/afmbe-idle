@@ -1,4 +1,3 @@
-import { ActorModule } from "actor";
 import * as R from "remeda";
 import { localize } from "utils";
 import { CREATURE_ATTRIBUTES, CreatureAFMBE, CreatureAttributeType } from ".";
@@ -17,19 +16,19 @@ class CreatureAttributeField<TRequired extends boolean, TNullable extends boolea
     }
 }
 
-class CreatureAttributes<TParent extends CreatureAFMBE = CreatureAFMBE> extends ActorModule<TParent> {
+class CreatureAttributes<TParent extends CreatureAFMBE = CreatureAFMBE> {
+    constructor(readonly parent: TParent) {
+        for (const key of CREATURE_ATTRIBUTES) {
+            this[key] = 0;
+        }
+    }
+
     static getLabel(key: CreatureAttributeType): string {
         return localize("afmbe.actor.creature.attribute", key, "label");
     }
 
     static isAttributeType(key: Maybe<string>): key is CreatureAttributeType {
         return R.isIncludedIn(key, CREATURE_ATTRIBUTES);
-    }
-
-    _initialize(): void {
-        for (const key of CREATURE_ATTRIBUTES) {
-            this[key] = 0;
-        }
     }
 
     toObect(): Record<CreatureAttributeType, number> {
