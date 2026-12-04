@@ -1,5 +1,4 @@
-import type { ModelPropsFromSchema, SourceFromSchema } from "@7h3laughingman/foundry-types/common/data/fields.mjs";
-import type { ModifierChangeSchemaExtension } from "active-effect";
+import type { ModelPropsFromSchema } from "@7h3laughingman/foundry-types/common/data/fields.mjs";
 import type { ActorAFMBE, ActorDataSchema, CharacterSource, ZombieSource } from "actor";
 import type { PositiveIntergerValueField } from "fields";
 import type { TokenDocumentAFMBE } from "misc";
@@ -13,10 +12,6 @@ import type {
 
 type CreatureTaskCategory = (typeof CREATURE_TASK_CATEGORIES)[number];
 type CreatureModifierAffects = (typeof CREATURE_MODIFIER_AFFECTS)[number];
-
-type CreatureModifier = SourceFromSchema<ModifierChangeSchemaExtension> & {
-    value: string;
-};
 
 type CreatureAttributeType = (typeof CREATURE_ATTRIBUTES)[number];
 type CreatureSecondaryType = (typeof CREATURE_SECONDARIES)[number];
@@ -44,7 +39,6 @@ export type {
     CreatureAttributeType,
     CreatureDataSchema,
     CreatureDataSource,
-    CreatureModifier,
     CreatureModifierAffects,
     CreatureSecondaryAttributes,
     CreatureSecondaryType,

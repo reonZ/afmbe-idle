@@ -11,7 +11,6 @@ import {
     EffectChangeValueOptions,
     EffectTemplateField,
     EffectTemplateFieldConfigs,
-    ValueFieldResolver,
     type ActiveEffectAFMBE,
     type ActiveEffectTypeSchemaAFMBE,
     type EffectChangeSchemaAFMBE,
@@ -28,7 +27,6 @@ abstract class ActiveEffectTypeDataModelAFMBE<
     ActiveEffectTypeSchemaAFMBE<EffectChangeSchemaAFMBE & TExtensionSchema>
 > {
     static #fields: Record<string, EffectCachedField[]> = {};
-    static #resolver = new ValueFieldResolver();
 
     static defineSchema(): ActiveEffectTypeSchemaAFMBE {
         const keys = this.systemKeys;
@@ -130,12 +128,7 @@ abstract class ActiveEffectTypeDataModelAFMBE<
     }
 
     get replacementData(): Record<string, any> {
-        const item = this.item;
-        return {
-            actor: this.actor ?? item?.actor,
-            item,
-            origin: item?.isOfType("effect") ? item.system.origin : undefined,
-        };
+        return game.afmbe.utils.resolver.createReplacementData(this);
     }
 
     abstract computeKey(change: ActiveEffectChangeDataAFMBE<TExtensionSchema>): TSystemKey;
@@ -202,7 +195,7 @@ abstract class ActiveEffectTypeDataModelAFMBE<
     }
 
     resolveValue(change: ActiveEffectChangeDataAFMBE<TExtensionSchema>): number {
-        return ActiveEffectTypeDataModelAFMBE.#resolver.resolve(change.value, {
+        return game.afmbe.utils.resolver.resolve(change.value, {
             processOptions: this.getValueOptions(change),
             replacementData: this.replacementData,
         });

@@ -8,7 +8,6 @@ import {
     EffectTemplateFieldConfigs,
 } from "..";
 import fields = foundry.data.fields;
-import { localize } from "utils";
 
 class ModifierEffectTypeDataModel<
     TParent extends ActiveEffectAFMBE = ActiveEffectAFMBE,
@@ -71,24 +70,17 @@ class ModifierEffectTypeDataModel<
         change: ActiveEffectChangeDataAFMBE<ModifierChangeSchemaExtension>,
         changes: Record<string, any>,
     ) {
-        if (R.isArray(current)) {
-            changes[key] = current.concat({
-                active: change.active,
-                affects: change.affects,
-                label: this.computeLabel(change),
-                origin: change.origin ?? change.effect?.item?.uuid ?? null,
-                targets: foundry.utils.deepClone(change.targets),
-                value: change.value,
-            } satisfies CreatureModifier);
+        const actor = this.actor;
+        const item = this.item;
+
+        if (actor?.isOfType("creature") && item && R.isArray(current)) {
+            const modifier = new CreatureModifier(change, actor, item);
+            changes[key] = current.concat(modifier);
         }
     }
 
     computeKey(change: ActiveEffectChangeDataAFMBE<ModifierChangeSchemaExtension>): ModifierChangeKey {
         return "system.modifiers";
-    }
-
-    computeLabel(change: ActiveEffectChangeDataAFMBE<ModifierChangeSchemaExtension>): string {
-        return change.label || this.item?.name || localize("afmbe.actor.creature.modifier.label");
     }
 
     computePhase(change: ActiveEffectChangeDataAFMBE<ModifierChangeSchemaExtension>): "final" {
@@ -101,7 +93,7 @@ class ModifierEffectTypeDataModel<
     ): EffectTemplateFieldConfigs {
         switch (name) {
             case "label":
-                return { label: true, placeholder: this.computeLabel(change) };
+                return { label: true, placeholder: CreatureModifier.computeLabel(change, this.item) };
             default:
                 return { label: true };
         }

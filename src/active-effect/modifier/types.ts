@@ -37,10 +37,16 @@ type ModifierChangeSchemaExtension = {
     >;
 };
 
+type ModifierChangeData = Prettify<
+    SourceFromSchema<ModifierChangeSchemaExtension> & {
+        value: string;
+    }
+>;
+
 declare class ModifiereActiveEffect<
     TParent extends ActorAFMBE | ItemAFMBE | null = ActorAFMBE | ItemAFMBE | null,
 > extends ActiveEffectAFMBE<TParent> {
     system: ModifierEffectTypeDataModel<this>;
 }
 
-export type { ModifierChangeKey, ModifierChangeSchemaExtension, ModifiereActiveEffect };
+export type { ModifierChangeData, ModifierChangeKey, ModifierChangeSchemaExtension, ModifiereActiveEffect };

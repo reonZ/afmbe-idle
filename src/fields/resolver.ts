@@ -1,6 +1,8 @@
 import { ActiveEffectChangeData } from "@7h3laughingman/foundry-types/client/documents/_types.mjs";
 import { DataModel } from "@7h3laughingman/foundry-types/common/abstract/_module.mjs";
-import { EffectChangeValueOptions } from "./types";
+import { ActorAFMBE } from "actor";
+import { EffectItemOriginSource, ItemAFMBE } from "item";
+import { TokenDocumentAFMBE } from "misc";
 import * as R from "remeda";
 
 class ValueFieldResolver extends foundry.data.fields.NumberField<number, number, true, false, true> {
@@ -16,19 +18,31 @@ class ValueFieldResolver extends foundry.data.fields.NumberField<number, number,
         current: T,
         model: DataModel,
         change: ActiveEffectChangeData,
-        options?: { replacementData?: Record<string, any> },
+        options?: ValueFieldResolverResolveOptions,
     ): T {
-        change.value = this.resolve(change.value, options?.replacementData);
+        change.value = this.resolve(change.value, options);
         return super.applyChange(current, model, change, options);
     }
 
-    resolve(
-        value: JSONValue,
-        {
-            processOptions,
-            replacementData = {},
-        }: { processOptions?: EffectChangeValueOptions; replacementData?: Record<string, any> } = {},
-    ): number {
+    createReplacementData({
+        actor,
+        item,
+        token,
+    }: { actor?: ActorAFMBE | null; item?: ItemAFMBE | null; token?: TokenDocumentAFMBE | null } = {}): {
+        actor: Maybe<ActorAFMBE>;
+        item: Maybe<ItemAFMBE>;
+        origin: Maybe<EffectItemOriginSource>;
+        token: Maybe<TokenDocumentAFMBE>;
+    } {
+        return {
+            actor: actor ?? item?.actor,
+            item,
+            origin: item?.isOfType("effect") ? item.system.origin : undefined,
+            token: token ?? actor?.token,
+        };
+    }
+
+    resolve(value: JSONValue, { processOptions, replacementData = {} }: ValueFieldResolverResolveOptions = {}): number {
         try {
             const resolved = this._castChangeDelta(value, replacementData);
             return this.processValue(resolved, processOptions);
@@ -38,7 +52,7 @@ class ValueFieldResolver extends foundry.data.fields.NumberField<number, number,
         }
     }
 
-    processValue(value: number, { max, min, step }: EffectChangeValueOptions = {}): number {
+    processValue(value: number, { max, min, step }: ValueFieldResolverProcessOptions = {}): number {
         if (R.isNumber(step)) {
             let base = 0;
 
@@ -65,4 +79,16 @@ class ValueFieldResolver extends foundry.data.fields.NumberField<number, number,
     }
 }
 
+type ValueFieldResolverProcessOptions = {
+    max?: number;
+    min?: number;
+    step?: number;
+};
+
+type ValueFieldResolverResolveOptions = {
+    processOptions?: ValueFieldResolverProcessOptions;
+    replacementData?: Record<string, any>;
+};
+
 export { ValueFieldResolver };
+export type { ValueFieldResolverProcessOptions };
