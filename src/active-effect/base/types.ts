@@ -67,13 +67,15 @@ type ActiveEffectChangeDataAFMBE<TExtensionSchema extends DataSchema = DataSchem
         value: string;
     };
 
+type BuiltinActiveEffectData = {
+    _source: ActiveEffectSourceAFMBE;
+    get changes(): ActiveEffectChangeDataAFMBE[];
+    system: ActiveEffectTypeDataModelAFMBE;
+    type: EffectType;
+};
+
 type BuiltinActiveEffectAFMBE<TParent extends ActorAFMBE | ItemAFMBE | null = ActorAFMBE | ItemAFMBE | null> =
-    ActiveEffectAFMBE<TParent> & {
-        _source: ActiveEffectSourceAFMBE;
-        get changes(): ActiveEffectChangeDataAFMBE[];
-        system: ActiveEffectTypeDataModelAFMBE;
-        type: EffectType;
-    };
+    ActiveEffectAFMBE<TParent> & BuiltinActiveEffectData;
 
 type ActiveEffectSourceAFMBE = Omit<ActiveEffectSource, "system"> & {
     system: {
@@ -86,6 +88,7 @@ export type {
     ActiveEffectSourceAFMBE,
     ActiveEffectTypeSchemaAFMBE,
     BuiltinActiveEffectAFMBE,
+    BuiltinActiveEffectData,
     EffectCachedField,
     EffectChangeSchemaAFMBE,
     EffectChangeValueOptions,

@@ -11,6 +11,7 @@ import {
     ActiveEffectSourceAFMBE,
     ActiveEffectTypeDataModelAFMBE,
     BuiltinActiveEffectAFMBE,
+    BuiltinActiveEffectData,
     EffectInstances,
     EffectType,
 } from ".";
@@ -48,7 +49,7 @@ class ActiveEffectAFMBE<TParent extends ActorAFMBE | ItemAFMBE | null = ActorAFM
         return this.system instanceof ActiveEffectTypeDataModelAFMBE;
     }
 
-    isOfType<T extends EffectType>(type: T): this is EffectInstances<this["parent"]>[T] {
+    isOfType<T extends EffectType>(type: T): this is EffectInstances<this["parent"]>[T] & BuiltinActiveEffectData {
         return this.type === type;
     }
 
@@ -91,14 +92,13 @@ class ActiveEffectAFMBE<TParent extends ActorAFMBE | ItemAFMBE | null = ActorAFM
         }
     }
 
-    //     static updateEffectChangeSource(change: ActiveEffectChangeData, value: any) {
-    //         const effect = ActiveEffectAFMBE.getEffectTypeFromChange(change);
-    //
-    //         if (effect) {
-    //             const cleaned = effect.cleanValue(value);
-    //             effect.updateChangeData(change, cleaned);
-    //         }
-    //     }
+    updateChangeSource(change: ActiveEffectChangeData, data: DeepPartial<ActiveEffectChangeData>) {
+        foundry.utils.mergeObject(change, data, { inplace: true });
+
+        if (this.hasBuiltinSystem()) {
+            this.system.updateChangeSource(change as ActiveEffectChangeDataAFMBE);
+        }
+    }
 }
 
 interface ActiveEffectAFMBE {

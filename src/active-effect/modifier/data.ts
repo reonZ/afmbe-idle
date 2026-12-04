@@ -1,9 +1,14 @@
 import { CREATURE_MODIFIER_AFFECTS, CreatureAttributeField, CreatureModifier } from "actor";
 import * as R from "remeda";
-import { localize } from "utils";
 import { ModifierChangeKey, ModifierChangeSchemaExtension } from ".";
-import { ActiveEffectAFMBE, ActiveEffectChangeDataAFMBE, ActiveEffectTypeDataModelAFMBE } from "..";
+import {
+    ActiveEffectAFMBE,
+    ActiveEffectChangeDataAFMBE,
+    ActiveEffectTypeDataModelAFMBE,
+    EffectTemplateFieldConfigs,
+} from "..";
 import fields = foundry.data.fields;
+import { localize } from "utils";
 
 class ModifierEffectTypeDataModel<
     TParent extends ActiveEffectAFMBE = ActiveEffectAFMBE,
@@ -24,7 +29,7 @@ class ModifierEffectTypeDataModel<
                 required: true,
                 nullable: false,
                 blank: true,
-                initial: () => localize("afmbe.actor.creature.modifier.label"),
+                initial: "",
                 label: "afmbe.effect.label",
             }),
             origin: new fields.DocumentUUIDField({
@@ -70,7 +75,7 @@ class ModifierEffectTypeDataModel<
             changes[key] = current.concat({
                 active: change.active,
                 affects: change.affects,
-                label: change.label,
+                label: this.computeLabel(change),
                 origin: change.origin ?? change.effect?.item?.uuid ?? null,
                 targets: foundry.utils.deepClone(change.targets),
                 value: change.value,
@@ -82,8 +87,29 @@ class ModifierEffectTypeDataModel<
         return "system.modifiers";
     }
 
+    computeLabel(change: ActiveEffectChangeDataAFMBE<ModifierChangeSchemaExtension>): string {
+        return change.label || this.item?.name || localize("afmbe.actor.creature.modifier.label");
+    }
+
     computePhase(change: ActiveEffectChangeDataAFMBE<ModifierChangeSchemaExtension>): "final" {
         return "final";
+    }
+
+    getTemplateFieldConfig(
+        name: string,
+        change: ActiveEffectChangeDataAFMBE<ModifierChangeSchemaExtension>,
+    ): EffectTemplateFieldConfigs {
+        switch (name) {
+            case "label":
+                return { label: true, placeholder: this.computeLabel(change) };
+            default:
+                return { label: true };
+        }
+    }
+
+    updateChangeSource(change: ActiveEffectChangeDataAFMBE<ModifierChangeSchemaExtension>): void {
+        super.updateChangeSource(change);
+        change.origin ||= this.item?.uuid ?? null;
     }
 }
 

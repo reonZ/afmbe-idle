@@ -18,6 +18,7 @@ import {
     ItemSheetRenderContext,
     ItemSheetRenderOptions,
 } from ".";
+import { ActiveEffectSource } from "@7h3laughingman/foundry-types/common/documents/active-effect.mjs";
 
 class ItemSheetAFMBE<TParent extends ItemAFMBE = ItemAFMBE> extends documentSheetMixinAFMBE(
     foundry.applications.sheets.ItemSheetV2<ItemAFMBE>,
@@ -170,33 +171,31 @@ class ItemSheetAFMBE<TParent extends ItemAFMBE = ItemAFMBE> extends documentShee
         formData: FormDataExtended,
     ): Record<string, unknown> {
         const data = super._processFormData(event, form, formData);
-        const effectsData = (data.ActiveEffect ?? {}) as Record<string, Record<`${number}`, any>>;
+        const effectsData = (data.ActiveEffect ?? {}) as Record<string, Record<`${number}`, Record<string, any>>>;
         const effectsEntries = R.entries(effectsData);
 
         delete data.ActiveEffect;
 
-        //         if (effectsEntries.length) {
-        //             const effects: ActiveEffectSource[] = foundry.utils.deepClone(this.item._source.effects ?? []);
-        //
-        //             let updatedEffects = false;
-        //
-        //             for (const [id, indexes] of effectsEntries) {
-        //                 const changes = effects.find((effect) => effect._id === id)?.system.changes ?? [];
-        //                 if (!changes) continue;
-        //
-        //                 for (const [index, value] of R.entries(indexes)) {
-        //                     const change = changes.at(Number(index));
-        //                     if (!change) continue;
-        //
-        //                     ActiveEffectAFMBE.updateEffectChangeSource(change, value);
-        //                     updatedEffects = true;
-        //                 }
-        //             }
-        //
-        //             if (updatedEffects) {
-        //                 data.effects = effects;
-        //             }
-        //         }
+        if (effectsEntries.length) {
+            const item = this.item;
+            const effects: ActiveEffectSource[] = foundry.utils.deepClone(item._source.effects ?? []);
+
+            for (const [id, indexes] of effectsEntries) {
+                const changes = effects.find((effect) => effect._id === id)?.system.changes ?? [];
+                if (!changes.length) continue;
+
+                for (const [index, data] of R.entries(indexes)) {
+                    const change = changes.at(Number(index));
+
+                    if (change) {
+                        const effect = item.effects.get(id);
+                        effect?.updateChangeSource(change as any, data);
+                    }
+                }
+            }
+
+            data.effects = effects;
+        }
 
         return data;
     }

@@ -186,14 +186,19 @@ abstract class ActiveEffectTypeDataModelAFMBE<
     }
 
     canApplyChange(change: ActiveEffectChangeDataAFMBE<TExtensionSchema>): boolean {
-        return (
-            !!this.actor?.system.isValidEffect(this.parent) &&
-            R.isIncludedIn(change.type, (this.constructor as typeof ActiveEffectTypeDataModelAFMBE).allowedTypes)
-        );
+        return !!this.actor?.system.isValidEffect(this.parent) && this.isAllowedType(change.type);
     }
 
     getValueOptions(change: ActiveEffectChangeDataAFMBE<TExtensionSchema>): EffectChangeValueOptions {
         return { step: 1 };
+    }
+
+    isAllowedType(type: string, returnType: true): ActiveEffectChangeType;
+    isAllowedType(type: string, returnType?: false): boolean;
+    isAllowedType(type: string, returnType?: boolean): boolean | ActiveEffectChangeType {
+        const types = (this.constructor as typeof ActiveEffectTypeDataModelAFMBE).allowedTypes;
+        const isValid = R.isIncludedIn(type, types);
+        return returnType ? (isValid ? type : types[0]) : isValid;
     }
 
     resolveValue(change: ActiveEffectChangeDataAFMBE<TExtensionSchema>): number {
@@ -203,13 +208,16 @@ abstract class ActiveEffectTypeDataModelAFMBE<
         });
     }
 
-    getTemplateFieldConfig(change: ActiveEffectChangeDataAFMBE<TExtensionSchema>): EffectTemplateFieldConfigs {
+    getTemplateFieldConfig(
+        name: string,
+        change: ActiveEffectChangeDataAFMBE<TExtensionSchema>,
+    ): EffectTemplateFieldConfigs {
         return { label: true };
     }
 
     toTemplateData(change: ActiveEffectChangeDataAFMBE<TExtensionSchema>): EffectTemplateField[] {
         return R.map(this.fields, ({ field, name }): EffectTemplateField => {
-            const configs = this.getTemplateFieldConfig(change);
+            const configs = this.getTemplateFieldConfig(name, change);
             configs.name = name;
 
             return {
@@ -219,15 +227,12 @@ abstract class ActiveEffectTypeDataModelAFMBE<
             };
         });
     }
-}
 
-interface ActiveEffectTypeDataModelAFMBE<
-    TParent extends ActiveEffectAFMBE = ActiveEffectAFMBE,
-    TExtensionSchema extends DataSchema = DataSchema,
-    TSystemKey extends string = string,
-    TPhase extends ActiveEffectChangePhase = ActiveEffectChangePhase,
-> {
-    // get schema(): DataModelSchemaField<ActiveEffectTypeSchemaAFMBE<EffectChangeSchemaAFMBE & TExtensionSchema>>;
+    updateChangeSource(change: ActiveEffectChangeDataAFMBE<TExtensionSchema>) {
+        change.key = this.computeKey(change);
+        change.phase = this.computePhase(change);
+        change.type = this.isAllowedType(change.type, true);
+    }
 }
 
 export { ActiveEffectTypeDataModelAFMBE };
