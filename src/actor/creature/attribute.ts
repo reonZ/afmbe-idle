@@ -1,6 +1,12 @@
 import * as R from "remeda";
 import { localize } from "utils";
-import { CREATURE_ATTRIBUTES, CreatureAFMBE, CreatureAttributeType } from ".";
+import {
+    CREATURE_ATTRIBUTES,
+    CREATURE_SECONDARIES,
+    CreatureAFMBE,
+    CreatureAttributeType,
+    CreatureSecondaryType,
+} from ".";
 
 class CreatureAttributeField<TRequired extends boolean, TNullable extends boolean> extends foundry.data.fields
     .StringField<CreatureAttributeType, CreatureAttributeType, TRequired, TNullable, true> {
@@ -11,6 +17,20 @@ class CreatureAttributeField<TRequired extends boolean, TNullable extends boolea
             blank: false,
             initial: nullable && !required ? null : CREATURE_ATTRIBUTES[0],
             choices: () => R.mapValues(CONFIG.AFMBE.ACTOR.CREATURE.ATTRIBUTE, R.prop("label")),
+            label: label || "afmbe.actor.creature.attribute.label",
+        });
+    }
+}
+
+class CreatureSecondaryField<TRequired extends boolean, TNullable extends boolean> extends foundry.data.fields
+    .StringField<CreatureSecondaryType, CreatureSecondaryType, TRequired, TNullable, true> {
+    constructor({ label, required, nullable }: { label?: string; required: TRequired; nullable: TNullable }) {
+        super({
+            required,
+            nullable,
+            blank: false,
+            initial: nullable && !required ? null : CREATURE_SECONDARIES[0],
+            choices: () => R.mapValues(CONFIG.AFMBE.ACTOR.CREATURE.SECONDARY, R.prop("label")),
             label: label || "afmbe.actor.creature.attribute.label",
         });
     }
@@ -38,4 +58,4 @@ class CreatureAttributes<TParent extends CreatureAFMBE = CreatureAFMBE> {
 
 interface CreatureAttributes extends Record<CreatureAttributeType, number> {}
 
-export { CreatureAttributeField, CreatureAttributes };
+export { CreatureAttributeField, CreatureAttributes, CreatureSecondaryField };

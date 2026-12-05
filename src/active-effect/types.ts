@@ -1,5 +1,4 @@
-import type { ActiveEffectChangeData } from "@7h3laughingman/foundry-types/client/documents/_types.mjs";
-import { ActiveEffectChangeType } from "@7h3laughingman/foundry-types/common/constants.mjs";
+import { ActiveEffectChangePhase, ActiveEffectChangeType } from "@7h3laughingman/foundry-types/common/constants.mjs";
 import type {
     ArrayField,
     DocumentUUIDField,
@@ -12,12 +11,8 @@ import type {
     TokenDocumentUUID,
 } from "@7h3laughingman/foundry-types/common/documents/_module.mjs";
 import type { EffectChangeSchema } from "@7h3laughingman/foundry-types/common/documents/active-effect.mjs";
-import type { ActiveEffectAFMBE, EFFECT_ATTRIBUTE_KEYS } from ".";
-import { CreatureAttributeType, CreatureModifierAffects } from "actor";
-
-type AttributeChangeKey = (typeof EFFECT_ATTRIBUTE_KEYS)[number];
-
-type SpeedChangeKey = "system.speed.base";
+import type { CreatureAttributeType, CreatureModifierAffects } from "actor";
+import type { ActiveEffectAFMBE } from ".";
 
 type ModifierChangeKey = "system.modifiers";
 
@@ -29,24 +24,18 @@ type ActiveEffectOriginSchema = {
 
 type ActiveEffectOriginData = ModelPropsFromSchema<ActiveEffectOriginSchema>;
 
-type EffectChangeSchemaAFMBE = EffectChangeSchema;
-
 type ActiveEffectTypeSchemaAFMBE = {
-    changes: ArrayField<SchemaField<EffectChangeSchemaAFMBE>>;
+    changes: ArrayField<SchemaField<EffectChangeSchema>>;
     origin: SchemaField<ActiveEffectOriginSchema>;
 };
 
-type ActiveEffectChangeDataAFMBE = Omit<ActiveEffectChangeData, "effect" | "type"> & {
+type ActiveEffectChangeDataAFMBE = {
+    key?: string;
     effect?: ActiveEffectAFMBE;
+    phase: ActiveEffectChangePhase;
+    priority: number;
     type: ActiveEffectChangeType;
-};
-
-type AttributeChangeData = Omit<ActiveEffectChangeDataAFMBE, "key"> & {
-    key: AttributeChangeKey;
-};
-
-type SpeedChangeData = Omit<ActiveEffectChangeDataAFMBE, "key"> & {
-    key: SpeedChangeKey;
+    value: any;
 };
 
 type ModifierChangeData = Omit<ActiveEffectChangeDataAFMBE, "key" | "value"> & {
@@ -66,7 +55,5 @@ export type {
     ActiveEffectOriginData,
     ActiveEffectOriginSchema,
     ActiveEffectTypeSchemaAFMBE,
-    AttributeChangeData,
     ModifierChangeData,
-    SpeedChangeData,
 };

@@ -1,7 +1,6 @@
 import { ItemAFMBE, ItemSourceAFMBE, ItemType } from "item";
 import * as R from "remeda";
 import { ActorAFMBE, ActorDataSchema } from ".";
-import { ActiveEffectAFMBE, EffectType } from "active-effect";
 
 class ActorDataModel<TParent extends ActorAFMBE, TSchema extends ActorDataSchema> extends foundry.abstract
     .TypeDataModel<TParent, TSchema> {
