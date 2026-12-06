@@ -1,10 +1,8 @@
 import { ClientDocument } from "@7h3laughingman/foundry-types/client/documents/abstract/client-document.mjs";
-import { ModelPropsFromSchema } from "@7h3laughingman/foundry-types/common/data/fields.mjs";
-import { EffectChangeSchema } from "@7h3laughingman/foundry-types/common/documents/active-effect.mjs";
+import { ActiveEffectChangePhase, ActiveEffectChangeType } from "@7h3laughingman/foundry-types/common/constants.mjs";
 import { ActorAFMBE, CreatureAFMBE } from "actor";
 import * as R from "remeda";
-import { BaseEffectChange } from ".";
-import { ActiveEffectChangePhase, ActiveEffectChangeType } from "@7h3laughingman/foundry-types/common/constants.mjs";
+import { BaseEffectChange, EffectChangeModelProps, SpeedChangeKey, SpeedChangeSchemaExtension } from ".";
 
 class SpeedActiveEffectChange extends BaseEffectChange<CreatureAFMBE, SpeedChangeKey, SpeedChangeSchemaExtension> {
     static type: "speed" = "speed";
@@ -16,8 +14,7 @@ class SpeedActiveEffectChange extends BaseEffectChange<CreatureAFMBE, SpeedChang
         return targetDoc instanceof ActorAFMBE && targetDoc.isOfType("creature");
     }
 
-    protected getApplyData(): number | void {
-        const current = this.getTargetCurrentValue();
+    protected getApplyData(current: unknown): number | void {
         if (!R.isNumber(current) || !Number.isFinite(current)) return;
 
         const value = this.resolveValue();
@@ -30,10 +27,6 @@ class SpeedActiveEffectChange extends BaseEffectChange<CreatureAFMBE, SpeedChang
     }
 }
 
-interface SpeedActiveEffectChange extends ModelPropsFromSchema<EffectChangeSchema & SpeedChangeSchemaExtension> {}
-
-type SpeedChangeSchemaExtension = {};
-
-type SpeedChangeKey = "system.speed.base";
+interface SpeedActiveEffectChange extends EffectChangeModelProps<SpeedChangeSchemaExtension> {}
 
 export { SpeedActiveEffectChange };

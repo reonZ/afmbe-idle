@@ -34,8 +34,8 @@ class ActiveEffectAFMBE<TParent extends ActorAFMBE | ItemAFMBE | null = ActorAFM
 
         if (model) {
             try {
-                const instance = new model(change, { parent: change.effect, target: targetDoc });
-                const changes = instance.applyChange(options);
+                const instance = new model(change, { parent: change.effect });
+                const changes = instance.applyChange(targetDoc, options);
                 return changes;
             } catch (error: any) {
                 console.error(error);

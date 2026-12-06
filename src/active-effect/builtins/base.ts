@@ -1,10 +1,10 @@
 import { ClientDocument } from "@7h3laughingman/foundry-types/client/documents/abstract/client-document.mjs";
 import { DataSchema } from "@7h3laughingman/foundry-types/common/abstract/_module.mjs";
 import { ActiveEffectChangePhase, ActiveEffectChangeType } from "@7h3laughingman/foundry-types/common/constants.mjs";
-import { ModelPropsFromSchema, SourceFromSchema } from "@7h3laughingman/foundry-types/common/data/fields.mjs";
+import { AnyField } from "@7h3laughingman/foundry-types/common/data/fields.mjs";
 import { EffectChangeSchema } from "@7h3laughingman/foundry-types/common/documents/active-effect.mjs";
 import { ValueFieldResolverProcessOptions } from "fields";
-import { ActiveEffectAFMBE, BaseEffectConstructionContext, EffectChangeSource } from "..";
+import { ActiveEffectAFMBE, EffectChangeModelProps, EffectChangeSource } from "..";
 import fields = foundry.data.fields;
 
 abstract class BaseEffectChange<
@@ -14,18 +14,6 @@ abstract class BaseEffectChange<
     TSchema extends EffectChangeSchema & TSchemaExtension = EffectChangeSchema & TSchemaExtension,
     TSourceData extends EffectChangeSource<TSchemaExtension> = EffectChangeSource<TSchemaExtension>,
 > extends foundry.abstract.DataModel<ActiveEffectAFMBE, TSchema> {
-    declare readonly target: TDocument | undefined;
-
-    constructor(data?: TSourceData, options: BaseEffectConstructionContext<TDocument> = {}) {
-        super(data as DeepPartial<SourceFromSchema<DataSchema>>, options);
-
-        this.target = options.target;
-
-        if (this.target && !(this.constructor as typeof BaseEffectChange).isValidTarget(this.target)) {
-            throw new Error(`target is invalid for ${this.constructor.name}`);
-        }
-    }
-
     static defineSchema(): EffectChangeSchema {
         const keys = this.changeKeys;
         const phases = this.changePhases;
@@ -50,7 +38,13 @@ abstract class BaseEffectChange<
                 nullable: true,
                 initial: undefined,
             }),
-            value: new fields.AnyField(),
+            value: new fields.StringField({
+                required: true,
+                nullable: false,
+                blank: true,
+                trim: true,
+                initial: "",
+            }) as unknown as AnyField,
             type: new fields.StringField({
                 required: true,
                 blank: false,
@@ -73,20 +67,17 @@ abstract class BaseEffectChange<
         throw new Error("Method not implemented.");
     }
 
-    protected abstract getApplyData(): any;
+    protected abstract getApplyData(current: unknown): any;
 
-    applyChange(options?: { modifyTarget?: boolean }): Record<string, any> {
-        const data = this.getApplyData();
+    applyChange(target: ClientDocument, options?: { modifyTarget?: boolean }): Record<string, any> {
+        const current = foundry.utils.getProperty(target, this.key);
+        const data = this.getApplyData(current);
 
-        if (options?.modifyTarget !== false && data && this.target) {
-            foundry.utils.mergeObject(this.target, { [this.key]: data });
+        if (options?.modifyTarget !== false && data && target) {
+            foundry.utils.mergeObject(target, { [this.key]: data });
         }
 
         return data ? { [this.key]: data } : {};
-    }
-
-    getTargetCurrentValue(): unknown {
-        return this.target ? foundry.utils.getProperty(this.target, this.key) : null;
     }
 
     resolveValue(processOptions?: ValueFieldResolverProcessOptions): number {
@@ -101,6 +92,6 @@ abstract class BaseEffectChange<
     }
 }
 
-interface BaseEffectChange extends ModelPropsFromSchema<EffectChangeSchema> {}
+interface BaseEffectChange extends EffectChangeModelProps<{}> {}
 
 export { BaseEffectChange };
