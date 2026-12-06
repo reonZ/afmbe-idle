@@ -11,10 +11,7 @@ import type {
     TokenDocumentUUID,
 } from "@7h3laughingman/foundry-types/common/documents/_module.mjs";
 import type { EffectChangeSchema } from "@7h3laughingman/foundry-types/common/documents/active-effect.mjs";
-import type { CreatureAttributeType, CreatureModifierAffects } from "actor";
 import type { ActiveEffectAFMBE } from ".";
-
-type ModifierChangeKey = "system.modifiers";
 
 type ActiveEffectOriginSchema = {
     actor: DocumentUUIDField<ActorUUID>;
@@ -38,22 +35,9 @@ type ActiveEffectChangeDataAFMBE = {
     value: any;
 };
 
-type ModifierChangeData = Omit<ActiveEffectChangeDataAFMBE, "key" | "value"> & {
-    key: ModifierChangeKey;
-    active?: boolean;
-    affects?: CreatureModifierAffects;
-    label?: string;
-    targets?: {
-        attribute?: CreatureAttributeType;
-        traits?: string[];
-    };
-    value: number | string;
-};
-
 export type {
     ActiveEffectChangeDataAFMBE,
     ActiveEffectOriginData,
     ActiveEffectOriginSchema,
     ActiveEffectTypeSchemaAFMBE,
-    ModifierChangeData,
 };

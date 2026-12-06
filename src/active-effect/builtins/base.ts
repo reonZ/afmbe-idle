@@ -59,8 +59,11 @@ abstract class BaseEffectChange<
     }
 
     static type: string = "";
+
     static changeKeys: string[] = [];
+
     static changePhases: ActiveEffectChangePhase[] = ["initial"];
+
     static changeTypes: ActiveEffectChangeType[] = ["add"];
 
     static defineSchemaExtension(): DataSchema {
@@ -79,7 +82,7 @@ abstract class BaseEffectChange<
         return R.isNumber(value) && Number.isFinite(value);
     }
 
-    abstract getApplyChanges(current: TTargetValue): Maybe<TTargetValue extends Array<infer V> ? V : TTargetValue>;
+    abstract getApplyUpdate(current: TTargetValue): Maybe<TTargetValue extends Array<infer V> ? V : TTargetValue>;
 
     resolveValue(processOptions?: ValueFieldResolverProcessOptions): number {
         return game.afmbe.fields.resolver.resolve(this.value, {

@@ -39,7 +39,10 @@ class ValueFieldResolver extends foundry.data.fields.NumberField<number, number,
         };
     }
 
-    resolve(value: JSONValue, { processOptions, replacementData = {} }: ValueFieldResolverResolveOptions = {}): number {
+    resolve(
+        value: JSONValue = 0,
+        { processOptions, replacementData = {} }: ValueFieldResolverResolveOptions = {},
+    ): number {
         try {
             const resolved = this._castChangeDelta(value, replacementData);
             return this.processValue(resolved, processOptions);
@@ -95,4 +98,4 @@ type ValueFieldResolverReplacementData = {
 };
 
 export { ValueFieldResolver };
-export type { ValueFieldResolverProcessOptions, ValueFieldResolverResolveOptions };
+export type { ValueFieldResolverProcessOptions, ValueFieldResolverReplacementData, ValueFieldResolverResolveOptions };

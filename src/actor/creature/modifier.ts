@@ -1,61 +1,65 @@
 import { ActiveEffectOriginData } from "active-effect";
 import { ItemAFMBE } from "item";
 import { localize } from "utils";
-import {
-    CreatureAFMBE,
-    CreatureAttributeType,
-    CreatureModifierAffects,
-    CreatureModifierData,
-    CreatureModifierOptions,
-} from ".";
+import { CreatureAFMBE, CreatureModifierData, CreatureModifierOptions, CreatureModifierTargets } from ".";
 
 class CreatureModifier<TParent extends CreatureAFMBE = CreatureAFMBE> {
+    #active: boolean;
     #actor: Maybe<TParent>;
-    #data: CreatureModifierData;
-    #item: Maybe<ItemAFMBE>;
-    #origin: Maybe<ActiveEffectOriginData>;
-    active: boolean;
+    #item: Maybe<ItemAFMBE<TParent>>;
+    #origin: DeepPartial<ActiveEffectOriginData>;
+    #data: DeepPartial<CreatureModifierData>;
 
-    constructor(data: CreatureModifierData, { actor, item, origin }: CreatureModifierOptions<TParent> = {}) {
+    constructor(
+        data: DeepPartial<CreatureModifierData>,
+        { actor, item, origin }: CreatureModifierOptions<TParent> = {},
+    ) {
+        this.#active = !!data.active;
         this.#actor = actor;
         this.#data = data;
         this.#item = item;
-        this.#origin = origin;
-        this.active = !!data.active;
+        this.#origin = origin ?? {};
     }
 
-    static computeLabel(data: { label?: string }, item: Maybe<ItemAFMBE>) {
-        return data.label || item?.name || localize("afmbe.actor.creature.modifier.label");
+    get actor(): TParent | null {
+        return this.#actor ?? this.item?.actor ?? null;
     }
 
-    get actor(): Maybe<TParent> {
-        return this.#actor;
+    get active(): boolean {
+        return this.#active;
+    }
+    set active(value) {
+        this.#active = value;
     }
 
-    get affects(): CreatureModifierAffects {
+    get affects() {
         return this.#data.affects ?? "all";
     }
 
-    get item(): Maybe<ItemAFMBE> {
-        return this.#item;
+    get item(): ItemAFMBE<TParent> | null {
+        return this.#item ?? null;
     }
 
     get label(): string {
-        return CreatureModifier.computeLabel(this.#data, this.item);
+        return this.#data.label || this.item?.name || localize("afmbe.actor.creature.modifier.label");
     }
 
-    get origin(): Maybe<ActiveEffectOriginData> {
-        return this.#origin;
+    get origin(): ActiveEffectOriginData {
+        return {
+            actor: this.#origin.actor ?? null,
+            item: this.#origin.item ?? null,
+            token: this.#origin.token ?? null,
+        };
     }
 
-    get targets(): { attribute: CreatureAttributeType | null; traits: string[] } {
+    get targets(): CreatureModifierTargets {
         return {
             attribute: this.#data.targets?.attribute ?? null,
             traits: this.#data.targets?.traits ?? [],
         };
     }
 
-    get value() {
+    get value(): number {
         return game.afmbe.fields.resolver.resolve(this.#data.value, {
             processOptions: { step: 1 },
             replacementData: game.afmbe.fields.resolver.createReplacementData(this),
@@ -63,8 +67,7 @@ class CreatureModifier<TParent extends CreatureAFMBE = CreatureAFMBE> {
     }
 
     clone(): CreatureModifier {
-        const data = foundry.utils.deepClone(this.#data);
-        return new CreatureModifier(data, this);
+        return new CreatureModifier(this, this);
     }
 }
 

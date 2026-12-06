@@ -8,12 +8,19 @@ import {
     ActiveEffectChangeDataAFMBE,
     ActiveEffectTypeDataModelAFMBE,
     AttributeActiveEffectChange,
+    ModifierActiveEffectChange,
     SecondaryActiveEffectChange,
+    SpeedActiveEffectChange,
 } from ".";
 
 class ActiveEffectAFMBE<TParent extends ActorAFMBE | ItemAFMBE | null = ActorAFMBE | ItemAFMBE | null> extends foundry
     .documents.ActiveEffect<TParent> {
-    static BUILTIN_EFFECTS = [AttributeActiveEffectChange, SecondaryActiveEffectChange] as const;
+    static BUILTIN_EFFECTS = [
+        AttributeActiveEffectChange,
+        SecondaryActiveEffectChange,
+        SpeedActiveEffectChange,
+        ModifierActiveEffectChange,
+    ] as const;
 
     static BUILTIN_EFFECTS_BY_TYPE = R.indexBy(this.BUILTIN_EFFECTS, R.prop("type"));
 
@@ -42,13 +49,18 @@ class ActiveEffectAFMBE<TParent extends ActorAFMBE | ItemAFMBE | null = ActorAFM
 
             try {
                 const instance = new model(change, { parent: change.effect, strict: true });
-                const changes = instance.getApplyChanges(current);
+                const update = instance.getApplyUpdate(current);
+                if (!update) return {};
 
-                if (options?.modifyTarget !== false && changes) {
-                    foundry.utils.mergeObject(targetDoc, { [change.key]: changes });
+                const changes = {
+                    [change.key]: R.isArray(current) ? current.concat(update) : update,
+                };
+
+                if (options?.modifyTarget !== false && update) {
+                    foundry.utils.mergeObject(targetDoc, changes);
                 }
 
-                return changes ? { [change.key]: changes } : {};
+                return changes;
             } catch (error: any) {
                 console.error(error);
                 return {};

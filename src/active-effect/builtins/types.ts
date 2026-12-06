@@ -63,7 +63,7 @@ type AttributeChangeSchemaExtension = {
 
 type ModifierChangeKey = "system.modifiers";
 
-type ModifierChangeTargetsScehma = {
+type ModifierChangeTargetsSchema = {
     attribute: CreatureAttributeField<false, true>;
     traits: ArrayField<StringField<string, string, true, false>>;
 };
@@ -72,7 +72,7 @@ type ModifierChangeSchemaExtension = {
     active: BooleanField;
     affects: StringField<CreatureModifierAffects, CreatureModifierAffects, true, false, true>;
     label: StringField<string, string, true, false, true>;
-    targets: SchemaField<ModifierChangeTargetsScehma>;
+    targets: SchemaField<ModifierChangeTargetsSchema>;
 };
 
 type SecondaryChangeKey = `system.${CreatureSecondaryType}.max`;
@@ -94,6 +94,7 @@ export type {
     EffectChangeSource,
     ModifierChangeKey,
     ModifierChangeSchemaExtension,
+    ModifierChangeTargetsSchema,
     SecondaryChangeKey,
     SecondaryChangeSchemaExtension,
     SpeedChangeKey,

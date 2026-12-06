@@ -9,6 +9,7 @@ class AttributeActiveEffectChange extends BaseEffectChange<
     number
 > {
     static type: "attribute" = "attribute";
+
     static changeKeys: AttributeChangeKey[] = R.map(
         CREATURE_ATTRIBUTES,
         (key): AttributeChangeKey => `system.attributes.${key}`,
@@ -20,7 +21,7 @@ class AttributeActiveEffectChange extends BaseEffectChange<
         };
     }
 
-    getApplyChanges(current: number): number {
+    getApplyUpdate(current: number): number {
         return current + this.resolveValue({ step: 1 });
     }
 }

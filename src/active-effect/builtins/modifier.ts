@@ -3,6 +3,7 @@ import { BooleanField, configToFieldChoices } from "fields";
 import * as R from "remeda";
 import { BaseEffectChange, EffectChangeModelProps, ModifierChangeKey, ModifierChangeSchemaExtension } from ".";
 import fields = foundry.data.fields;
+import { ItemAFMBE } from "item";
 
 class ModifierActiveEffectChange extends BaseEffectChange<
     CreatureAFMBE,
@@ -11,6 +12,7 @@ class ModifierActiveEffectChange extends BaseEffectChange<
     CreatureModifier[]
 > {
     static type: "modifier" = "modifier";
+
     static changeKeys: ModifierChangeKey[] = ["system.modifiers"];
 
     static defineSchemaExtension(): ModifierChangeSchemaExtension {
@@ -41,23 +43,16 @@ class ModifierActiveEffectChange extends BaseEffectChange<
         };
     }
 
-    getApplyChanges(current: CreatureModifier[]): CreatureModifier {
-        throw new Error("Method not implemented.");
-
-        //         if (change.type !== "add" || !actor.isOfType("creature") || !R.isArray(current)) return;
-        //
-        //         const data = foundry.utils.deepClone(change);
-        //         const modifier = new CreatureModifier(data, {
-        //             actor,
-        //             item: change.effect?.item,
-        //             origin: change.effect?.system.origin,
-        //         });
-        //
-        //         changes[change.key] = current.concat(modifier);
+    static isValidTargetValue(value: unknown): value is CreatureModifier[] {
+        return R.isArray(value);
     }
 
-    isValidTargetValue(value: unknown): value is CreatureModifier[] {
-        return R.isArray(value);
+    getApplyUpdate(): CreatureModifier {
+        return new CreatureModifier(this, {
+            actor: this.effect?.actor as CreatureAFMBE | undefined,
+            item: this.effect?.item as ItemAFMBE<CreatureAFMBE>,
+            origin: this.effect?.system.origin,
+        });
     }
 }
 

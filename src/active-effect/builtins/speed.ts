@@ -9,11 +9,14 @@ class SpeedActiveEffectChange extends BaseEffectChange<
     number
 > {
     static type: "speed" = "speed";
+
     static changeKeys: SpeedChangeKey[] = ["system.speed.base"];
+
     static changePhases: ActiveEffectChangePhase[] = ["final"];
+
     static changeTypes: ActiveEffectChangeType[] = ["add", "multiply"];
 
-    getApplyChanges(current: number): number | undefined {
+    getApplyUpdate(current: number): number | undefined {
         const value = this.resolveValue();
 
         if (this.type === "add") {

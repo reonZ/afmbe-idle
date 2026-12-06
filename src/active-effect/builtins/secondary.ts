@@ -10,10 +10,12 @@ class SecondaryActiveEffectChange extends BaseEffectChange<
     number
 > {
     static type: "secondary" = "secondary";
+
     static changeKeys: SecondaryChangeKey[] = R.map(
         CREATURE_SECONDARIES,
         (key): SecondaryChangeKey => `system.${key}.max`,
     );
+
     static changePhases: ActiveEffectChangePhase[] = ["final"];
 
     static defineSchemaExtension(): SecondaryChangeSchemaExtension {
@@ -22,7 +24,7 @@ class SecondaryActiveEffectChange extends BaseEffectChange<
         };
     }
 
-    getApplyChanges(current: number): number {
+    getApplyUpdate(current: number): number {
         return current + this.resolveValue({ step: 1 });
     }
 }
