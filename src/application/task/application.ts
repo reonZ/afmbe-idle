@@ -2,7 +2,7 @@ import {
     ApplicationClosingOptions,
     ApplicationRenderOptions,
 } from "@7h3laughingman/foundry-types/client/applications/_types.mjs";
-import { CreatureAFMBE, CREATURE_ATTRIBUTES, CreatureAttributes, CreatureModifier } from "actor";
+import { CreatureAFMBE, CREATURE_ATTRIBUTES, CreatureAttributes, CreatureModifier, CreatureModifierData } from "actor";
 import { PreCreateTaskMessageSource, TaskMessageModifier } from "chat-message";
 import * as R from "remeda";
 import { TaskRollType, TaskTarget } from "roll";
@@ -96,7 +96,7 @@ class TaskApplicationAFMBE extends ApplicationAFMBE<TaskApplicationConfiguration
         const modifiers = R.map(this.modifierInstances, (modifier): TaskMessageModifier => {
             return {
                 label: modifier.label,
-                origin: modifier.item?.uuid ?? null,
+                origin: modifier.origin,
                 value: modifier.value,
             };
         });
@@ -238,17 +238,15 @@ class TaskApplicationAFMBE extends ApplicationAFMBE<TaskApplicationConfiguration
             const actorSkill = this.actor.items.get(skill);
 
             if (actorSkill?.isOfType("skill")) {
-                modifiers.push(
-                    new CreatureModifier(
-                        {
-                            active: true,
-                            label: actorSkill.system.label,
-                            affects: "task",
-                            value: actorSkill.system.bonus,
-                        },
-                        { actor: this.actor, item: actorSkill },
-                    ),
-                );
+                const modifier = new CreatureModifier({
+                    active: true,
+                    affects: "task",
+                    label: actorSkill.system.label,
+                    origin: actorSkill.uuid,
+                    value: actorSkill.system.bonus,
+                } satisfies DeepPartial<CreatureModifierData>);
+
+                modifiers.push(modifier);
             }
         }
 

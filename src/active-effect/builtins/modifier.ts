@@ -1,5 +1,5 @@
 import { CREATURE_MODIFIER_AFFECTS, CreatureAFMBE, CreatureAttributeField, CreatureModifier } from "actor";
-import { BooleanField, configToFieldChoices, ValueFieldResolverProcessOptions } from "fields";
+import { BooleanField, ValueFieldResolverProcessOptions } from "fields";
 import { ItemAFMBE } from "item";
 import * as R from "remeda";
 import { ActiveEffectChangeModelProps, BaseEffectChange, ModifierChangeKey, ModifierChangeSchemaExtension } from ".";
@@ -22,7 +22,7 @@ class ModifierActiveEffectChange extends BaseEffectChange<
                 required: true,
                 nullable: false,
                 initial: CREATURE_MODIFIER_AFFECTS[0],
-                choices: configToFieldChoices(CONFIG.AFMBE.ACTOR.CREATURE.MODIFIER.AFFECTS),
+                choices: () => R.mapValues(CONFIG.AFMBE.ACTOR.CREATURE.MODIFIER.AFFECTS, R.prop("label")),
             }),
             label: new fields.StringField({
                 required: true,

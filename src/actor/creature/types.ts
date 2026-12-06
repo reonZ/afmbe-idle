@@ -1,19 +1,25 @@
-import type { ModelPropsFromSchema } from "@7h3laughingman/foundry-types/common/data/fields.mjs";
 import type {
-    ActiveEffectOriginData,
-    ActiveEffectChangeModelProps,
-    ModifierChangeSchemaExtension,
-    ModifierChangeTargetsSchema,
-} from "active-effect";
+    ArrayField,
+    DocumentUUIDField,
+    ModelPropsFromSchema,
+    NumberField,
+    SchemaField,
+    SourceFromSchema,
+    StringField,
+} from "@7h3laughingman/foundry-types/common/data/fields.mjs";
+
+import { DataModelConstructionContext } from "@7h3laughingman/foundry-types/common/abstract/_module.mjs";
+import { ItemUUID } from "@7h3laughingman/foundry-types/common/documents/_module.mjs";
 import type { ActorAFMBE, ActorDataSchema, CharacterSource, ZombieSource } from "actor";
-import type { PositiveIntergerValueField } from "fields";
-import type { ItemAFMBE } from "item";
+import type { BooleanField, PositiveIntergerValueField } from "fields";
+import { ItemAFMBE } from "item";
 import type { TokenDocumentAFMBE } from "misc";
 import type {
     CREATURE_ATTRIBUTES,
     CREATURE_MODIFIER_AFFECTS,
     CREATURE_SECONDARIES,
     CREATURE_TASK_CATEGORIES,
+    CreatureAttributeField,
     CreatureDataModel,
 } from ".";
 
@@ -39,17 +45,37 @@ declare abstract class CreatureAFMBE<
     system: CreatureDataModel;
 }
 
-type CreatureModifierTargets = ModelPropsFromSchema<ModifierChangeTargetsSchema>;
-
-type CreatureModifierData = Omit<ActiveEffectChangeModelProps<ModifierChangeSchemaExtension>, "value"> & {
-    value: string | number;
+type CreatureModifierTargetsSchema = {
+    attribute: CreatureAttributeField<false, true>;
+    traits: ArrayField<StringField<string, string, true, false>>;
 };
 
-type CreatureModifierOptions<TParent extends ActorAFMBE = ActorAFMBE> = {
-    actor?: TParent | null;
-    item?: ItemAFMBE<TParent> | null;
-    origin?: ActiveEffectOriginData | null;
+type CreatureModifierTargets = ModelPropsFromSchema<CreatureModifierTargetsSchema>;
+
+type CreatureModifierSchema = {
+    active: BooleanField;
+    affects: StringField<CreatureModifierAffects, CreatureModifierAffects, true, false, true>;
+    label: StringField<string, string, true, false, true>;
+    origin: DocumentUUIDField<ItemUUID>;
+    targets: SchemaField<CreatureModifierTargetsSchema>;
+    value: NumberField<number, number, true, false, true>;
 };
+
+type CreatureModifierData = Prettify<
+    Omit<SourceFromSchema<CreatureModifierSchema>, "value"> & {
+        value: string | number;
+    }
+>;
+
+type CreatureModifierConstructionContext<TParent extends CreatureAFMBE = CreatureAFMBE> =
+    DataModelConstructionContext<TParent> & {
+        item?: ItemAFMBE | null;
+        origin?: {
+            actor?: ActorAFMBE | null;
+            item?: ItemAFMBE | null;
+            token?: TokenDocumentAFMBE | null;
+        };
+    };
 
 type CreatureSource = CharacterSource | ZombieSource;
 
@@ -59,8 +85,9 @@ export type {
     CreatureDataSchema,
     CreatureDataSource,
     CreatureModifierAffects,
+    CreatureModifierConstructionContext,
     CreatureModifierData,
-    CreatureModifierOptions,
+    CreatureModifierSchema,
     CreatureModifierTargets,
     CreatureSecondaryAttributes,
     CreatureSecondaryType,

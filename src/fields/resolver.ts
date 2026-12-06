@@ -20,7 +20,7 @@ class ValueFieldResolver extends foundry.data.fields.NumberField<number, number,
         model: DataModel,
         change: ActiveEffectChangeData,
         options?: ValueFieldResolverResolveOptions,
-    ): T {
+    ): T | undefined {
         change.value = this.resolve(change.value, options);
         return super.applyChange(current, model, change, options);
     }
@@ -90,10 +90,16 @@ type ValueFieldResolverResolveOptions = {
     replacementData?: Record<string, any>;
 };
 
+type ValueFieldResolverReplacementOrigin = {
+    actor?: ActorAFMBE | null;
+    item?: ItemAFMBE | null;
+    token?: TokenDocumentAFMBE | null;
+};
+
 type ValueFieldResolverReplacementData = {
     actor?: ActorAFMBE | null;
     item?: ItemAFMBE | null;
-    origin?: ActiveEffectOriginData | null;
+    origin?: ValueFieldResolverReplacementOrigin | null;
     token?: TokenDocumentAFMBE | null;
 };
 

@@ -1,11 +1,10 @@
 import { DatabaseCreateCallbackOptions } from "@7h3laughingman/foundry-types/common/abstract/_module.mjs";
-import { ActorAFMBE, CreatureAttributeField } from "actor";
+import { CreatureAttributeField } from "actor";
 import { TEST_DIFFICULTIES } from "application";
-import { ItemAFMBE } from "item";
 import { UserAFMBE } from "misc";
 import * as R from "remeda";
 import { ResolvedTaskRolls, TaskRoll } from "roll";
-import { getDocumentFromUUIDSync, localize, render } from "utils";
+import { localize, render } from "utils";
 import {
     TaskChatMessageAFMBE,
     TaskMessageContext,
@@ -33,7 +32,6 @@ class TaskMessageDataModel extends ChatMessageDataModel<TaskMessageDataSchema> {
                 choices: [...TEST_DIFFICULTIES, "task"],
             }),
             origin: new fields.DocumentUUIDField({
-                embedded: true,
                 type: "Item",
             }),
             modifiers: new fields.ArrayField(
@@ -45,7 +43,6 @@ class TaskMessageDataModel extends ChatMessageDataModel<TaskMessageDataSchema> {
                         label: "afmbe.effect.label",
                     }),
                     origin: new fields.DocumentUUIDField({
-                        embedded: true,
                         type: "Item",
                     }),
                     value: new fields.NumberField<number, number, true, false, true>({
@@ -77,10 +74,6 @@ class TaskMessageDataModel extends ChatMessageDataModel<TaskMessageDataSchema> {
 
     get isTest(): boolean {
         return R.isIncludedIn(this.category, TEST_DIFFICULTIES);
-    }
-
-    get item(): ItemAFMBE<ActorAFMBE> | null {
-        return getDocumentFromUUIDSync("Item", this.origin);
     }
 
     prepareContext(): TaskMessageContext {

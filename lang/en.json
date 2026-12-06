@@ -1,4 +1,11 @@
 {
+    "EFFECT": {
+        "CHANGES": {
+            "TYPES": {
+                "modifier": "Task/Test Modifier"
+            }
+        }
+    },
     "SHEETS": {
         "Actor": {
             "base": "Base Actor Sheet",
@@ -163,13 +170,7 @@
                 "title": "Delete Effect - {type}"
             },
             "delete": "Delete Effect",
-            "label": "Label",
-            "title": {
-                "attribute": "Primary Attribute",
-                "modifier": "Task/Test Modifier",
-                "secondary": "Secondary Attribute",
-                "speed": "Speed"
-            }
+            "label": "Label"
         },
         "item": {
             "allowedSubItems": {

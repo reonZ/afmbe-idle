@@ -47,13 +47,13 @@ type ActiveEffectTypeSchemaAFMBE = {
     origin: SchemaField<ActiveEffectOriginSchema>;
 };
 
-type ActiveEffectChangeDataAFMBE = {
+type ActiveEffectChangeDataAFMBE<TValue extends any = any> = {
     key?: string;
     effect?: ActiveEffectAFMBE;
     phase: ActiveEffectChangePhase;
     priority: number;
     type: ActiveEffectChangeType;
-    value: any;
+    value: TValue;
 };
 
 type ActiveEffectSourceAFMBE = Omit<ActiveEffectSource, "system"> & {

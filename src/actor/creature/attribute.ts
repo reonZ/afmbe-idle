@@ -1,4 +1,3 @@
-import { configToFieldChoices } from "fields";
 import * as R from "remeda";
 import { localize } from "utils";
 import {
@@ -17,7 +16,7 @@ class CreatureAttributeField<TRequired extends boolean, TNullable extends boolea
             nullable,
             blank: false,
             initial: nullable && !required ? null : CREATURE_ATTRIBUTES[0],
-            choices: configToFieldChoices(CONFIG.AFMBE.ACTOR.CREATURE.ATTRIBUTE),
+            choices: () => R.mapValues(CONFIG.AFMBE.ACTOR.CREATURE.ATTRIBUTE, R.prop("label")),
             label: label || "afmbe.actor.creature.attribute.label",
         });
     }
@@ -31,7 +30,7 @@ class CreatureSecondaryField<TRequired extends boolean, TNullable extends boolea
             nullable,
             blank: false,
             initial: nullable && !required ? null : CREATURE_SECONDARIES[0],
-            choices: configToFieldChoices(CONFIG.AFMBE.ACTOR.CREATURE.SECONDARY),
+            choices: () => R.mapValues(CONFIG.AFMBE.ACTOR.CREATURE.SECONDARY, R.prop("label")),
             label: label || "afmbe.actor.creature.attribute.label",
         });
     }
