@@ -14,7 +14,9 @@ import {
 class ActiveEffectAFMBE<TParent extends ActorAFMBE | ItemAFMBE | null = ActorAFMBE | ItemAFMBE | null> extends foundry
     .documents.ActiveEffect<TParent> {
     static BUILTIN_EFFECTS = [AttributeActiveEffectChange, SecondaryActiveEffectChange] as const;
+
     static BUILTIN_EFFECTS_BY_TYPE = R.indexBy(this.BUILTIN_EFFECTS, R.prop("type"));
+
     static BUILTIN_EFFECTS_BY_KEY = R.pipe(
         this.BUILTIN_EFFECTS,
         R.flatMap((model) => R.map(model.changeKeys, (key: string) => [key, model] as const)),
@@ -34,7 +36,7 @@ class ActiveEffectAFMBE<TParent extends ActorAFMBE | ItemAFMBE | null = ActorAFM
 
         if (model) {
             try {
-                const instance = new model(change, { parent: change.effect });
+                const instance = new model(change, { parent: change.effect, strict: true });
                 const changes = instance.applyChange(targetDoc, options);
                 return changes;
             } catch (error: any) {
