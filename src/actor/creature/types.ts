@@ -1,7 +1,7 @@
 import type { ModelPropsFromSchema } from "@7h3laughingman/foundry-types/common/data/fields.mjs";
 import type {
     ActiveEffectOriginData,
-    EffectChangeModelProps,
+    ActiveEffectChangeModelProps,
     ModifierChangeSchemaExtension,
     ModifierChangeTargetsSchema,
 } from "active-effect";
@@ -41,7 +41,7 @@ declare abstract class CreatureAFMBE<
 
 type CreatureModifierTargets = ModelPropsFromSchema<ModifierChangeTargetsSchema>;
 
-type CreatureModifierData = Omit<EffectChangeModelProps<ModifierChangeSchemaExtension>, "value"> & {
+type CreatureModifierData = Omit<ActiveEffectChangeModelProps<ModifierChangeSchemaExtension>, "value"> & {
     value: string | number;
 };
 

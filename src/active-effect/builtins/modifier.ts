@@ -1,9 +1,9 @@
 import { CREATURE_MODIFIER_AFFECTS, CreatureAFMBE, CreatureAttributeField, CreatureModifier } from "actor";
-import { BooleanField, configToFieldChoices } from "fields";
-import * as R from "remeda";
-import { BaseEffectChange, EffectChangeModelProps, ModifierChangeKey, ModifierChangeSchemaExtension } from ".";
-import fields = foundry.data.fields;
+import { BooleanField, configToFieldChoices, ValueFieldResolverProcessOptions } from "fields";
 import { ItemAFMBE } from "item";
+import * as R from "remeda";
+import { ActiveEffectChangeModelProps, BaseEffectChange, ModifierChangeKey, ModifierChangeSchemaExtension } from ".";
+import fields = foundry.data.fields;
 
 class ModifierActiveEffectChange extends BaseEffectChange<
     CreatureAFMBE,
@@ -54,8 +54,12 @@ class ModifierActiveEffectChange extends BaseEffectChange<
             origin: this.effect?.system.origin,
         });
     }
+
+    getValueProcessOptions(): ValueFieldResolverProcessOptions {
+        return { step: 1 };
+    }
 }
 
-interface ModifierActiveEffectChange extends EffectChangeModelProps<ModifierChangeSchemaExtension> {}
+interface ModifierActiveEffectChange extends ActiveEffectChangeModelProps<ModifierChangeSchemaExtension> {}
 
 export { ModifierActiveEffectChange };

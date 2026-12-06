@@ -13,6 +13,8 @@ import type {
 import type { EffectChangeSchema } from "@7h3laughingman/foundry-types/common/documents/active-effect.mjs";
 import type { ActiveEffectAFMBE } from ".";
 
+type ActiveEffectType = (typeof ActiveEffectAFMBE)["BUILTIN_EFFECTS"][number]["type"];
+
 type ActiveEffectOriginSchema = {
     actor: DocumentUUIDField<ActorUUID>;
     item: DocumentUUIDField<ItemUUID>;
@@ -40,4 +42,5 @@ export type {
     ActiveEffectOriginData,
     ActiveEffectOriginSchema,
     ActiveEffectTypeSchemaAFMBE,
+    ActiveEffectType,
 };

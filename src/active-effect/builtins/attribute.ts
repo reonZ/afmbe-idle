@@ -1,6 +1,7 @@
 import { CREATURE_ATTRIBUTES, CreatureAFMBE, CreatureAttributeField } from "actor";
+import { ValueFieldResolverProcessOptions } from "fields";
 import * as R from "remeda";
-import { AttributeChangeKey, AttributeChangeSchemaExtension, BaseEffectChange, EffectChangeModelProps } from ".";
+import { ActiveEffectChangeModelProps, AttributeChangeKey, AttributeChangeSchemaExtension, BaseEffectChange } from ".";
 
 class AttributeActiveEffectChange extends BaseEffectChange<
     CreatureAFMBE,
@@ -22,10 +23,14 @@ class AttributeActiveEffectChange extends BaseEffectChange<
     }
 
     getApplyUpdate(current: number): number {
-        return current + this.resolveValue({ step: 1 });
+        return current + this.resolveValue();
+    }
+
+    getValueProcessOptions(): ValueFieldResolverProcessOptions {
+        return { step: 1 };
     }
 }
 
-interface AttributeActiveEffectChange extends EffectChangeModelProps<AttributeChangeSchemaExtension> {}
+interface AttributeActiveEffectChange extends ActiveEffectChangeModelProps<AttributeChangeSchemaExtension> {}
 
 export { AttributeActiveEffectChange };

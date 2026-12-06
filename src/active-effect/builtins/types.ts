@@ -5,6 +5,7 @@ import type {
 } from "@7h3laughingman/foundry-types/common/abstract/_module.mjs";
 import type {
     ArrayField,
+    DataField,
     ModelPropsFromSchema,
     SchemaField,
     SourceFromSchema,
@@ -21,7 +22,7 @@ import type {
 } from "actor";
 import type { BooleanField } from "fields";
 import type { BaseEffectChange } from ".";
-import type { ActiveEffectAFMBE, ActiveEffectChangeDataAFMBE } from "..";
+import type { ActiveEffectAFMBE, ActiveEffectChangeDataAFMBE, ActiveEffectType } from "..";
 
 type _BaseEffectChange<
     TDocument extends ClientDocument = ClientDocument,
@@ -34,6 +35,7 @@ type _BaseEffectChange<
         data?: DeepPartial<SourceFromSchema<EffectChangeSchema & TSchemaExtension>>,
         options?: BaseEffectConstructionContext<TDocument>,
     ): BaseEffectChange<TDocument, TChangeKey, TSchemaExtension>;
+    readonly type: ActiveEffectType;
     isValidKey(key: Maybe<string>): key is TChangeKey;
     isValidTarget(target: ClientDocument): target is TTargetDocument;
     isValidTargetValue(value: unknown): value is TTargetValue;
@@ -44,12 +46,24 @@ type BaseEffectConstructionContext<TDocument extends ClientDocument> =
         target?: TDocument;
     };
 
-type EffectChangeSource<TExtension extends DataSchema> = DeepPartial<Omit<ActiveEffectChangeDataAFMBE, "value">> &
+type EffectChangeTemplateFieldConfigs = {
+    label?: string | boolean;
+    placeholder?: string;
+    name?: string;
+};
+
+type EffectChangeTemplateField = {
+    configs?: EffectChangeTemplateFieldConfigs;
+    field: DataField;
+    value: unknown;
+};
+
+type ActiveEffectChangeSource<TExtension extends DataSchema> = DeepPartial<Omit<ActiveEffectChangeDataAFMBE, "value">> &
     DeepPartial<SourceFromSchema<TExtension>> & {
         value: string;
     };
 
-type EffectChangeModelProps<TExtension extends DataSchema> = Omit<ActiveEffectChangeDataAFMBE, "key" | "value"> &
+type ActiveEffectChangeModelProps<TExtension extends DataSchema> = Omit<ActiveEffectChangeDataAFMBE, "key" | "value"> &
     ModelPropsFromSchema<TExtension> & {
         key: string;
         value: string;
@@ -87,11 +101,13 @@ type SpeedChangeSchemaExtension = {};
 
 export type {
     _BaseEffectChange,
+    ActiveEffectChangeModelProps,
+    ActiveEffectChangeSource,
     AttributeChangeKey,
     AttributeChangeSchemaExtension,
     BaseEffectConstructionContext,
-    EffectChangeModelProps,
-    EffectChangeSource,
+    EffectChangeTemplateField,
+    EffectChangeTemplateFieldConfigs,
     ModifierChangeKey,
     ModifierChangeSchemaExtension,
     ModifierChangeTargetsSchema,

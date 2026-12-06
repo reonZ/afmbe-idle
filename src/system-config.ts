@@ -49,16 +49,16 @@ const systemConfig = {
     },
     EFFECT: {
         attribute: {
-            label: "TYPES.ActiveEffect.attribute",
+            label: "afmbe.effect.title.attribute",
         },
         modifier: {
-            label: "TYPES.ActiveEffect.modifier",
+            label: "afmbe.effect.title.modifier",
         },
         secondary: {
-            label: "TYPES.ActiveEffect.secondary",
+            label: "afmbe.effect.title.secondary",
         },
         speed: {
-            label: "TYPES.ActiveEffect.speed",
+            label: "afmbe.effect.title.speed",
         },
     },
     ITEM: {

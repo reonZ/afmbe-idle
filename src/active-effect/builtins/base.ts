@@ -1,13 +1,19 @@
 import { ClientDocument } from "@7h3laughingman/foundry-types/client/documents/abstract/client-document.mjs";
 import { DataSchema } from "@7h3laughingman/foundry-types/common/abstract/_module.mjs";
 import { ActiveEffectChangePhase, ActiveEffectChangeType } from "@7h3laughingman/foundry-types/common/constants.mjs";
-import { AnyField } from "@7h3laughingman/foundry-types/common/data/fields.mjs";
+import { AnyField, DataField } from "@7h3laughingman/foundry-types/common/data/fields.mjs";
 import { EffectChangeSchema } from "@7h3laughingman/foundry-types/common/documents/active-effect.mjs";
+import { ActorAFMBE, CreatureAFMBE } from "actor";
 import { ValueFieldResolverProcessOptions } from "fields";
 import * as R from "remeda";
-import { ActiveEffectAFMBE, EffectChangeModelProps, EffectChangeSource } from "..";
+import {
+    ActiveEffectChangeModelProps,
+    ActiveEffectChangeSource,
+    EffectChangeTemplateField,
+    EffectChangeTemplateFieldConfigs,
+} from ".";
+import { ActiveEffectAFMBE } from "..";
 import fields = foundry.data.fields;
-import { ActorAFMBE, CreatureAFMBE } from "actor";
 
 abstract class BaseEffectChange<
     TDocument extends ClientDocument = ClientDocument,
@@ -16,8 +22,10 @@ abstract class BaseEffectChange<
     TTargetValue extends unknown = number,
     TTargetDocument extends ClientDocument = CreatureAFMBE,
     TSchema extends EffectChangeSchema & TSchemaExtension = EffectChangeSchema & TSchemaExtension,
-    TSourceData extends EffectChangeSource<TSchemaExtension> = EffectChangeSource<TSchemaExtension>,
+    TSourceData extends ActiveEffectChangeSource<TSchemaExtension> = ActiveEffectChangeSource<TSchemaExtension>,
 > extends foundry.abstract.DataModel<ActiveEffectAFMBE, TSchema> {
+    static #templateFields?: DataField[];
+
     static defineSchema(): EffectChangeSchema {
         const keys = this.changeKeys;
         const phases = this.changePhases;
@@ -66,8 +74,24 @@ abstract class BaseEffectChange<
 
     static changeTypes: ActiveEffectChangeType[] = ["add"];
 
+    static fieldKeys: string[] = ["value"];
+
     static defineSchemaExtension(): DataSchema {
         return {};
+    }
+
+    static get templateFields(): DataField[] {
+        if (this.#templateFields) {
+            return this.#templateFields;
+        }
+
+        const schema = this.schema;
+
+        return (this.#templateFields = R.pipe(
+            this.fieldKeys,
+            R.map((key) => schema.getField(key)),
+            R.filter(R.isTruthy),
+        ));
     }
 
     static isValidKey(key: Maybe<string>): boolean {
@@ -84,9 +108,17 @@ abstract class BaseEffectChange<
 
     abstract getApplyUpdate(current: TTargetValue): Maybe<TTargetValue extends Array<infer V> ? V : TTargetValue>;
 
-    resolveValue(processOptions?: ValueFieldResolverProcessOptions): number {
+    getTemplateFieldConfig(name: string): EffectChangeTemplateFieldConfigs {
+        return { label: true };
+    }
+
+    getValueProcessOptions(): ValueFieldResolverProcessOptions {
+        return {};
+    }
+
+    resolveValue(): number {
         return game.afmbe.fields.resolver.resolve(this.value, {
-            processOptions,
+            processOptions: this.getValueProcessOptions(),
             replacementData: game.afmbe.fields.resolver.createReplacementData({
                 actor: this.parent?.actor,
                 item: this.parent?.item,
@@ -94,8 +126,21 @@ abstract class BaseEffectChange<
             }),
         });
     }
+
+    toTemplateData(): EffectChangeTemplateField[] {
+        return R.map(
+            (this.constructor as typeof BaseEffectChange).templateFields,
+            (field): EffectChangeTemplateField => {
+                return {
+                    configs: this.getTemplateFieldConfig(field.fieldPath),
+                    field,
+                    value: this.value,
+                };
+            },
+        );
+    }
 }
 
-interface BaseEffectChange extends EffectChangeModelProps<{}> {}
+interface BaseEffectChange extends ActiveEffectChangeModelProps<{}> {}
 
 export { BaseEffectChange };

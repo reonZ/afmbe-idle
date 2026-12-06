@@ -14,12 +14,6 @@
         }
     },
     "TYPES": {
-        "ActiveEffect": {
-            "attribute": "Primary Attribute",
-            "modifier": "Task/Test Modifier",
-            "secondary": "Secondary Attribute",
-            "speed": "Speed"
-        },
         "Actor": {
             "adversary": "Adversary",
             "member": "Cast Member",
@@ -169,7 +163,13 @@
                 "title": "Delete Effect - {type}"
             },
             "delete": "Delete Effect",
-            "label": "Label"
+            "label": "Label",
+            "title": {
+                "attribute": "Primary Attribute",
+                "modifier": "Task/Test Modifier",
+                "secondary": "Secondary Attribute",
+                "speed": "Speed"
+            }
         },
         "item": {
             "allowedSubItems": {

@@ -177,6 +177,10 @@ class ItemAFMBE<TParent extends ActorAFMBE | null = ActorAFMBE | null> extends I
         return ItemAFMBE.getDefaultArtwork(this._source);
     }
 
+    get mainEffect(): ActiveEffectAFMBE<this> | null {
+        return this.effects.get(this.id) ?? null;
+    }
+
     get rootParentItem(): ItemAFMBE<TParent> | null {
         return this.parentItem?.rootParentItem ?? this.parentItem;
     }

@@ -36,13 +36,13 @@ class ActiveEffectAFMBE<TParent extends ActorAFMBE | ItemAFMBE | null = ActorAFM
 
     static applyChange(
         targetDoc: ActorAFMBE | ItemAFMBE | TokenDocumentAFMBE,
-        change: ActiveEffectChangeDataAFMBE,
+        change: WithRequired<ActiveEffectChangeDataAFMBE, "key">,
         options?: { replacementData?: Record<string, any>; modifyTarget?: boolean },
     ): Record<string, unknown> {
         const model = this.getBuiltinByKey(change.key);
 
         if (model) {
-            if (!model.isValidKey(change.key) || !model.isValidTarget(targetDoc)) return {};
+            if (!model.isValidTarget(targetDoc)) return {};
 
             const current = foundry.utils.getProperty(targetDoc, change.key);
             if (!model.isValidTargetValue(current)) return {};
@@ -90,6 +90,7 @@ class ActiveEffectAFMBE<TParent extends ActorAFMBE | ItemAFMBE | null = ActorAFM
 
 interface ActiveEffectAFMBE<TParent extends ActorAFMBE | ItemAFMBE | null = ActorAFMBE | ItemAFMBE | null> {
     get actor(): TParent extends Actor ? TParent : ActorAFMBE | null;
+    get changes(): ActiveEffectChangeDataAFMBE[];
     system: ActiveEffectTypeDataModelAFMBE<this>;
 }
 

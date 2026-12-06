@@ -5,15 +5,14 @@ import type {
 } from "@7h3laughingman/foundry-types/client/applications/api/document-sheet.mjs";
 import type { ActorAFMBE } from "actor";
 import type { ItemAFMBE } from "..";
-import type { EffectTemplateField, EffectType } from "active-effect";
+import type { ActiveEffectType, EffectChangeTemplateField } from "active-effect";
 
 type ItemSheetPart = "description" | "effects" | "header" | "tabs";
 
 type ItemSheetRenderOptions = DocumentSheetRenderOptions;
 
 type ItemSheetEffect = {
-    entries: EffectTemplateField[];
-    id: string;
+    entries: EffectChangeTemplateField[];
     index: number;
     rootName: string;
     title: string;
@@ -23,7 +22,7 @@ type ItemSheetRenderContext = DocumentSheetRenderContext & {
     actor?: ActorAFMBE | null;
     description?: { enriched: string; value: string };
     effects?: ItemSheetEffect[];
-    effectTypes?: SelectOption<EffectType>[];
+    effectTypes?: SelectOption<ActiveEffectType>[];
     isOwned?: boolean;
     item?: ItemAFMBE;
 };

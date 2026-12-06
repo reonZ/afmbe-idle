@@ -1,7 +1,8 @@
 import { ActiveEffectChangePhase } from "@7h3laughingman/foundry-types/common/constants.mjs";
 import { CREATURE_SECONDARIES, CreatureAFMBE, CreatureSecondaryField } from "actor";
+import { ValueFieldResolverProcessOptions } from "fields";
 import * as R from "remeda";
-import { BaseEffectChange, EffectChangeModelProps, SecondaryChangeKey, SecondaryChangeSchemaExtension } from ".";
+import { ActiveEffectChangeModelProps, BaseEffectChange, SecondaryChangeKey, SecondaryChangeSchemaExtension } from ".";
 
 class SecondaryActiveEffectChange extends BaseEffectChange<
     CreatureAFMBE,
@@ -25,10 +26,14 @@ class SecondaryActiveEffectChange extends BaseEffectChange<
     }
 
     getApplyUpdate(current: number): number {
-        return current + this.resolveValue({ step: 1 });
+        return current + this.resolveValue();
+    }
+
+    getValueProcessOptions(): ValueFieldResolverProcessOptions {
+        return { step: 1 };
     }
 }
 
-interface SecondaryActiveEffectChange extends EffectChangeModelProps<SecondaryChangeSchemaExtension> {}
+interface SecondaryActiveEffectChange extends ActiveEffectChangeModelProps<SecondaryChangeSchemaExtension> {}
 
 export { SecondaryActiveEffectChange };

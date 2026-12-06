@@ -1,6 +1,7 @@
 import { ActiveEffectChangePhase, ActiveEffectChangeType } from "@7h3laughingman/foundry-types/common/constants.mjs";
 import { CreatureAFMBE } from "actor";
-import { BaseEffectChange, EffectChangeModelProps, SpeedChangeKey, SpeedChangeSchemaExtension } from ".";
+import { ValueFieldResolverProcessOptions } from "fields";
+import { ActiveEffectChangeModelProps, BaseEffectChange, SpeedChangeKey, SpeedChangeSchemaExtension } from ".";
 
 class SpeedActiveEffectChange extends BaseEffectChange<
     CreatureAFMBE,
@@ -25,8 +26,12 @@ class SpeedActiveEffectChange extends BaseEffectChange<
             return current * value;
         }
     }
+
+    getValueProcessOptions(): ValueFieldResolverProcessOptions {
+        return { step: this.type === "add" ? 1 : undefined };
+    }
 }
 
-interface SpeedActiveEffectChange extends EffectChangeModelProps<SpeedChangeSchemaExtension> {}
+interface SpeedActiveEffectChange extends ActiveEffectChangeModelProps<SpeedChangeSchemaExtension> {}
 
 export { SpeedActiveEffectChange };
