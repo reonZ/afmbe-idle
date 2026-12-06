@@ -35,10 +35,20 @@ class ActiveEffectAFMBE<TParent extends ActorAFMBE | ItemAFMBE | null = ActorAFM
         const model = this.getBuiltinByKey(change.key);
 
         if (model) {
+            if (!model.isValidKey(change.key) || !model.isValidTarget(targetDoc)) return {};
+
+            const current = foundry.utils.getProperty(targetDoc, change.key);
+            if (!model.isValidTargetValue(current)) return {};
+
             try {
                 const instance = new model(change, { parent: change.effect, strict: true });
-                const changes = instance.applyChange(targetDoc, options);
-                return changes;
+                const changes = instance.getApplyChanges(current);
+
+                if (options?.modifyTarget !== false && changes) {
+                    foundry.utils.mergeObject(targetDoc, { [change.key]: changes });
+                }
+
+                return changes ? { [change.key]: changes } : {};
             } catch (error: any) {
                 console.error(error);
                 return {};
@@ -47,41 +57,6 @@ class ActiveEffectAFMBE<TParent extends ActorAFMBE | ItemAFMBE | null = ActorAFM
 
         return super.applyChange(targetDoc, change, options);
     }
-
-    //     static applyModifierChange(
-    //         actor: ActorAFMBE,
-    //         current: unknown,
-    //         change: ModifierChangeData,
-    //         changes: Record<string, any>,
-    //     ) {
-    //         if (change.type !== "add" || !actor.isOfType("creature") || !R.isArray(current)) return;
-    //
-    //         const data = foundry.utils.deepClone(change);
-    //         const modifier = new CreatureModifier(data, {
-    //             actor,
-    //             item: change.effect?.item,
-    //             origin: change.effect?.system.origin,
-    //         });
-    //
-    //         changes[change.key] = current.concat(modifier);
-    //     }
-    //
-    //     static applySpeedChange(
-    //         actor: ActorAFMBE,
-    //         current: unknown,
-    //         change: SpeedChangeData,
-    //         changes: Record<string, any>,
-    //     ) {
-    //         if (!actor.isOfType("creature") || !R.isNumber(current) || !Number.isFinite(current)) return;
-    //
-    //         const value = this.resolveValue(change);
-    //
-    //         if (change.type === "add") {
-    //             changes[change.key] = current + value;
-    //         } else if (change.type === "multiply") {
-    //             changes[change.key] = current * value;
-    //         }
-    //     }
 
     static resolveValue(
         change: ActiveEffectChangeDataAFMBE,

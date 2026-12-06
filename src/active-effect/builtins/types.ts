@@ -3,22 +3,40 @@ import type {
     DataModelConstructionContext,
     DataSchema,
 } from "@7h3laughingman/foundry-types/common/abstract/_module.mjs";
-import type { ModelPropsFromSchema, SourceFromSchema } from "@7h3laughingman/foundry-types/common/data/fields.mjs";
+import type {
+    ArrayField,
+    ModelPropsFromSchema,
+    SchemaField,
+    SourceFromSchema,
+    StringField,
+} from "@7h3laughingman/foundry-types/common/data/fields.mjs";
 import type { EffectChangeSchema } from "@7h3laughingman/foundry-types/common/documents/active-effect.mjs";
-import { CreatureAttributeField, CreatureAttributeType, CreatureSecondaryField, CreatureSecondaryType } from "actor";
+import type {
+    CreatureAFMBE,
+    CreatureAttributeField,
+    CreatureAttributeType,
+    CreatureModifierAffects,
+    CreatureSecondaryField,
+    CreatureSecondaryType,
+} from "actor";
+import type { BooleanField } from "fields";
 import type { BaseEffectChange } from ".";
 import type { ActiveEffectAFMBE, ActiveEffectChangeDataAFMBE } from "..";
 
 type _BaseEffectChange<
     TDocument extends ClientDocument = ClientDocument,
-    TSystemKey extends string = string,
+    TChangeKey extends string = string,
     TSchemaExtension extends DataSchema = DataSchema,
+    TTargetValue extends unknown = number,
+    TTargetDocument extends ClientDocument = CreatureAFMBE,
 > = {
     new (
         data?: DeepPartial<SourceFromSchema<EffectChangeSchema & TSchemaExtension>>,
         options?: BaseEffectConstructionContext<TDocument>,
-    ): BaseEffectChange<TDocument, TSystemKey, TSchemaExtension>;
-    isValidTarget(targetDoc: ClientDocument): targetDoc is TDocument;
+    ): BaseEffectChange<TDocument, TChangeKey, TSchemaExtension>;
+    isValidKey(key: Maybe<string>): key is TChangeKey;
+    isValidTarget(target: ClientDocument): target is TTargetDocument;
+    isValidTargetValue(value: unknown): value is TTargetValue;
 };
 
 type BaseEffectConstructionContext<TDocument extends ClientDocument> =
@@ -37,21 +55,35 @@ type EffectChangeModelProps<TExtension extends DataSchema> = Omit<ActiveEffectCh
         value: string;
     };
 
+type AttributeChangeKey = `system.attributes.${CreatureAttributeType}`;
+
 type AttributeChangeSchemaExtension = {
     attribute: CreatureAttributeField<true, false>;
 };
 
-type AttributeChangeKey = `system.attributes.${CreatureAttributeType}`;
+type ModifierChangeKey = "system.modifiers";
+
+type ModifierChangeTargetsScehma = {
+    attribute: CreatureAttributeField<false, true>;
+    traits: ArrayField<StringField<string, string, true, false>>;
+};
+
+type ModifierChangeSchemaExtension = {
+    active: BooleanField;
+    affects: StringField<CreatureModifierAffects, CreatureModifierAffects, true, false, true>;
+    label: StringField<string, string, true, false, true>;
+    targets: SchemaField<ModifierChangeTargetsScehma>;
+};
+
+type SecondaryChangeKey = `system.${CreatureSecondaryType}.max`;
 
 type SecondaryChangeSchemaExtension = {
     attribute: CreatureSecondaryField<true, false>;
 };
 
-type SecondaryChangeKey = `system.${CreatureSecondaryType}.max`;
+type SpeedChangeKey = "system.speed.base";
 
 type SpeedChangeSchemaExtension = {};
-
-type SpeedChangeKey = "system.speed.base";
 
 export type {
     _BaseEffectChange,
@@ -60,6 +92,8 @@ export type {
     BaseEffectConstructionContext,
     EffectChangeModelProps,
     EffectChangeSource,
+    ModifierChangeKey,
+    ModifierChangeSchemaExtension,
     SecondaryChangeKey,
     SecondaryChangeSchemaExtension,
     SpeedChangeKey,

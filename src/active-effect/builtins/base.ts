@@ -4,13 +4,17 @@ import { ActiveEffectChangePhase, ActiveEffectChangeType } from "@7h3laughingman
 import { AnyField } from "@7h3laughingman/foundry-types/common/data/fields.mjs";
 import { EffectChangeSchema } from "@7h3laughingman/foundry-types/common/documents/active-effect.mjs";
 import { ValueFieldResolverProcessOptions } from "fields";
+import * as R from "remeda";
 import { ActiveEffectAFMBE, EffectChangeModelProps, EffectChangeSource } from "..";
 import fields = foundry.data.fields;
+import { ActorAFMBE, CreatureAFMBE } from "actor";
 
 abstract class BaseEffectChange<
     TDocument extends ClientDocument = ClientDocument,
     TChangeKey extends string = string,
     TSchemaExtension extends DataSchema = DataSchema,
+    TTargetValue extends unknown = number,
+    TTargetDocument extends ClientDocument = CreatureAFMBE,
     TSchema extends EffectChangeSchema & TSchemaExtension = EffectChangeSchema & TSchemaExtension,
     TSourceData extends EffectChangeSource<TSchemaExtension> = EffectChangeSource<TSchemaExtension>,
 > extends foundry.abstract.DataModel<ActiveEffectAFMBE, TSchema> {
@@ -63,22 +67,19 @@ abstract class BaseEffectChange<
         return {};
     }
 
+    static isValidKey(key: Maybe<string>): boolean {
+        return R.isIncludedIn(key ?? "", this.changeKeys);
+    }
+
     static isValidTarget(targetDoc: ClientDocument): boolean {
-        throw new Error("Method not implemented.");
+        return targetDoc instanceof ActorAFMBE && targetDoc.isOfType("creature");
     }
 
-    protected abstract getApplyData(current: unknown): any;
-
-    applyChange(target: ClientDocument, options?: { modifyTarget?: boolean }): Record<string, any> {
-        const current = foundry.utils.getProperty(target, this.key);
-        const data = this.getApplyData(current);
-
-        if (options?.modifyTarget !== false && data && target) {
-            foundry.utils.mergeObject(target, { [this.key]: data });
-        }
-
-        return data ? { [this.key]: data } : {};
+    static isValidTargetValue(value: unknown): boolean {
+        return R.isNumber(value) && Number.isFinite(value);
     }
+
+    abstract getApplyChanges(current: TTargetValue): Maybe<TTargetValue extends Array<infer V> ? V : TTargetValue>;
 
     resolveValue(processOptions?: ValueFieldResolverProcessOptions): number {
         return game.afmbe.fields.resolver.resolve(this.value, {
