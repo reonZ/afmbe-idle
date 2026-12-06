@@ -18,6 +18,7 @@ import {
     ItemSheetRenderContext,
     ItemSheetRenderOptions,
 } from ".";
+import { ActiveEffectSource } from "@7h3laughingman/foundry-types/common/documents/active-effect.mjs";
 
 class ItemSheetAFMBE<TParent extends ItemAFMBE = ItemAFMBE> extends documentSheetMixinAFMBE(
     foundry.applications.sheets.ItemSheetV2<ItemAFMBE>,
@@ -109,16 +110,25 @@ class ItemSheetAFMBE<TParent extends ItemAFMBE = ItemAFMBE> extends documentShee
     }
 
     static #addEffect(this: ItemSheetAFMBE, _event: PointerEvent, target: HTMLElement) {
-        // const select = target.parentElement?.querySelector("select");
-        // if (select) {
-        //     ActiveEffectAFMBE.createBuiltinEffect(this.item, select.value);
-        // }
+        const select = target.parentElement?.querySelector("select");
+        if (!select) return;
+
+        const effect = this.item.mainEffect;
+
+        if (effect) {
+            effect.addBuiltinChange(select.value);
+        } else {
+            ActiveEffectAFMBE.createBuiltinEffect(select.value, this.item, { mainEffect: true });
+        }
     }
 
     static #deleteEffect(this: ItemSheetAFMBE, _event: PointerEvent, target: HTMLElement) {
-        // const { effectId, changeIndex } = target.closest<HTMLElement>("[data-effect-id]")?.dataset ?? {};
-        // const effect = this.item.effects.get(effectId ?? "");
-        // effect?.confirmDeleteChange(Number(changeIndex));
+        const data = target.closest<HTMLElement>("[data-index]")?.dataset;
+        const index = Number(data?.index);
+
+        if (!isNaN(index)) {
+            this.item.mainEffect?.removeChangeAtIndex(Number(index));
+        }
     }
 
     async _onDropDocument<TDocument extends foundry.abstract.Document>(
@@ -169,34 +179,46 @@ class ItemSheetAFMBE<TParent extends ItemAFMBE = ItemAFMBE> extends documentShee
         form: HTMLFormElement,
         formData: FormDataExtended,
     ): Record<string, unknown> {
-        const data = super._processFormData(event, form, formData);
-        const effectsData = (data.ActiveEffect ?? {}) as Record<string, Record<`${number}`, Record<string, any>>>;
+        const itemData = super._processFormData(event, form, formData);
+        const effectsData = (itemData.ActiveEffect ?? {}) as Record<`${number}`, Record<string, any>>;
         const effectsEntries = R.entries(effectsData);
 
-        delete data.ActiveEffect;
+        delete itemData.ActiveEffect;
 
-        if (effectsEntries.length) {
+        effects: if (effectsEntries.length) {
             const item = this.item;
-            //             const effects: ActiveEffectSource[] = foundry.utils.deepClone(item._source.effects ?? []);
-            //
-            //             for (const [id, indexes] of effectsEntries) {
-            //                 const changes = effects.find((effect) => effect._id === id)?.system.changes ?? [];
-            //                 if (!changes.length) continue;
-            //
-            //                 for (const [index, data] of R.entries(indexes)) {
-            //                     const change = changes.at(Number(index));
-            //
-            //                     if (change) {
-            //                         const effect = item.effects.get(id);
-            //                         effect?.updateChangeSource(change as any, data);
-            //                     }
-            //                 }
-            //             }
-            //
-            //             data.effects = effects;
+            const mainEffect = item.mainEffect;
+            if (!mainEffect) break effects;
+
+            const effects: ActiveEffectSource[] = foundry.utils.deepClone(item._source.effects ?? []);
+            const changes = effects.find((x) => x._id === mainEffect.id)?.system.changes;
+            if (!changes?.length) break effects;
+
+            for (const [_index, updates] of effectsEntries) {
+                const index = Number(_index);
+                const change = changes.at(index);
+
+                if (change) {
+                    const data = foundry.utils.mergeObject(change, updates, { inplace: false });
+                    const source = ActiveEffectAFMBE.createBuiltinChangeSourceFromData(data);
+
+                    console.log({
+                        index,
+                        change,
+                        data,
+                        source,
+                    });
+
+                    if (source) {
+                        changes[index] = source;
+                    }
+                }
+            }
+
+            itemData.effects = effects;
         }
 
-        return data;
+        return itemData;
     }
 
     async _processSubmitData(

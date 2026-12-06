@@ -33,18 +33,13 @@ type _BaseEffectChange<
 > = {
     new (
         data?: DeepPartial<SourceFromSchema<EffectChangeSchema & TSchemaExtension>>,
-        options?: BaseEffectConstructionContext<TDocument>,
+        options?: DataModelConstructionContext<ActiveEffectAFMBE>,
     ): BaseEffectChange<TDocument, TChangeKey, TSchemaExtension>;
     readonly type: ActiveEffectType;
     isValidKey(key: Maybe<string>): key is TChangeKey;
     isValidTarget(target: ClientDocument): target is TTargetDocument;
     isValidTargetValue(value: unknown): value is TTargetValue;
 };
-
-type BaseEffectConstructionContext<TDocument extends ClientDocument> =
-    DataModelConstructionContext<ActiveEffectAFMBE> & {
-        target?: TDocument;
-    };
 
 type EffectChangeTemplateFieldConfigs = {
     label?: string | boolean;
@@ -58,7 +53,9 @@ type EffectChangeTemplateField = {
     value: unknown;
 };
 
-type ActiveEffectChangeSource<TExtension extends DataSchema> = DeepPartial<Omit<ActiveEffectChangeDataAFMBE, "value">> &
+type ActiveEffectChangeSource<TExtension extends DataSchema = {}> = DeepPartial<
+    Omit<ActiveEffectChangeDataAFMBE, "value">
+> &
     DeepPartial<SourceFromSchema<TExtension>> & {
         value: string;
     };
@@ -105,7 +102,6 @@ export type {
     ActiveEffectChangeSource,
     AttributeChangeKey,
     AttributeChangeSchemaExtension,
-    BaseEffectConstructionContext,
     EffectChangeTemplateField,
     EffectChangeTemplateFieldConfigs,
     ModifierChangeKey,

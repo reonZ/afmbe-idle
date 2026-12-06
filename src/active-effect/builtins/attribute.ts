@@ -16,7 +16,9 @@ class AttributeActiveEffectChange extends BaseEffectChange<
         (key): AttributeChangeKey => `system.attributes.${key}`,
     );
 
-    static defineSchemaExtension(): AttributeChangeSchemaExtension {
+    static fieldKeys: string[] = ["attribute", "value"];
+
+    static defineExtensionSchema(): AttributeChangeSchemaExtension {
         return {
             attribute: new CreatureAttributeField({ required: true, nullable: false }),
         };

@@ -1,3 +1,4 @@
+import { EffectChangeData } from "@7h3laughingman/foundry-types/common/documents/active-effect.mjs";
 import { ActorAFMBE } from "actor";
 import { ValueFieldResolverProcessOptions } from "fields";
 import { ItemAFMBE } from "item";
@@ -6,8 +7,11 @@ import * as R from "remeda";
 import {
     _BaseEffectChange,
     ActiveEffectChangeDataAFMBE,
+    ActiveEffectSourceAFMBE,
+    ActiveEffectType,
     ActiveEffectTypeDataModelAFMBE,
     AttributeActiveEffectChange,
+    CreateActiveEffectOptions,
     ModifierActiveEffectChange,
     SecondaryActiveEffectChange,
     SpeedActiveEffectChange,
@@ -29,10 +33,6 @@ class ActiveEffectAFMBE<TParent extends ActorAFMBE | ItemAFMBE | null = ActorAFM
         R.flatMap((model) => R.map(model.changeKeys, (key: string) => [key, model] as const)),
         R.fromEntries(),
     );
-
-    static getBuiltinByKey(key: Maybe<string>): _BaseEffectChange | undefined {
-        return this.BUILTIN_EFFECTS_BY_KEY[key ?? ""] as any;
-    }
 
     static applyChange(
         targetDoc: ActorAFMBE | ItemAFMBE | TokenDocumentAFMBE,
@@ -70,6 +70,66 @@ class ActiveEffectAFMBE<TParent extends ActorAFMBE | ItemAFMBE | null = ActorAFM
         return super.applyChange(targetDoc, change, options);
     }
 
+    static createBuiltinChangeSource(type: Maybe<string>): EffectChangeData | null {
+        const model = this.getBuiltInByType(type);
+        if (!model) return null;
+
+        try {
+            const instance = new model({}, { strict: true });
+            return instance.toObject();
+        } catch (error: any) {
+            console.error(error);
+            return null;
+        }
+    }
+
+    static createBuiltinChangeSourceFromData(data: DeepPartial<EffectChangeData> = {}): EffectChangeData | null {
+        const model = this.getBuiltinByKey(data.key);
+        if (!model) return null;
+
+        try {
+            const instance = new model(data, { strict: true });
+            return instance.toObject();
+        } catch (error: any) {
+            console.error(error);
+            return null;
+        }
+    }
+
+    static createBuiltinEffect(
+        type: Maybe<string>,
+        parent: ItemAFMBE,
+        { mainEffect, origin }: CreateActiveEffectOptions = {},
+    ) {
+        const changeSource = this.createBuiltinChangeSource(type);
+        if (!changeSource) return null;
+
+        const { actor, item, token } = origin ?? {};
+        const source: PreCreate<ActiveEffectSourceAFMBE> = {
+            _id: mainEffect ? parent.id : undefined,
+            img: parent.img,
+            name: parent.name,
+            system: {
+                changes: [changeSource],
+                origin: {
+                    actor: actor instanceof ActorAFMBE ? actor.uuid : actor,
+                    item: item instanceof ItemAFMBE ? item.uuid : item,
+                    token: token instanceof TokenDocumentAFMBE ? token.uuid : token,
+                },
+            },
+        };
+
+        return parent.createEmbeddedDocuments("ActiveEffect", [source], { keepId: !!mainEffect });
+    }
+
+    static getBuiltInByType(type: Maybe<string>): _BaseEffectChange | undefined {
+        return this.BUILTIN_EFFECTS_BY_TYPE[(type ?? "") as ActiveEffectType] as any;
+    }
+
+    static getBuiltinByKey(key: Maybe<string>): _BaseEffectChange | undefined {
+        return this.BUILTIN_EFFECTS_BY_KEY[key ?? ""] as any;
+    }
+
     static resolveValue(
         change: ActiveEffectChangeDataAFMBE,
         processOptions?: ValueFieldResolverProcessOptions,
@@ -85,6 +145,23 @@ class ActiveEffectAFMBE<TParent extends ActorAFMBE | ItemAFMBE | null = ActorAFM
                     origin: change.effect?.system.origin,
                 }),
         });
+    }
+
+    addBuiltinChange(type: Maybe<string>): Promise<this | undefined> | undefined {
+        const source = ActiveEffectAFMBE.createBuiltinChangeSource(type);
+        if (!source) return;
+
+        const changes = this._source.system.changes?.slice() ?? [];
+        changes.push(source);
+        return this.update({ changes: changes });
+    }
+
+    removeChangeAtIndex(index: number): Promise<this | undefined> | undefined {
+        const changes = this._source.system.changes?.slice() ?? [];
+
+        if (changes.splice(index, 1).length) {
+            return this.update({ changes: changes });
+        }
     }
 }
 

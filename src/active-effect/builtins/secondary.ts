@@ -19,7 +19,9 @@ class SecondaryActiveEffectChange extends BaseEffectChange<
 
     static changePhases: ActiveEffectChangePhase[] = ["final"];
 
-    static defineSchemaExtension(): SecondaryChangeSchemaExtension {
+    static fieldKeys: string[] = ["attribute", "value"];
+
+    static defineExtensionSchema(): SecondaryChangeSchemaExtension {
         return {
             attribute: new CreatureSecondaryField({ required: true, nullable: false }),
         };

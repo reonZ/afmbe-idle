@@ -1,16 +1,26 @@
-import { ActiveEffectChangePhase, ActiveEffectChangeType } from "@7h3laughingman/foundry-types/common/constants.mjs";
+import type {
+    ActiveEffectChangePhase,
+    ActiveEffectChangeType,
+} from "@7h3laughingman/foundry-types/common/constants.mjs";
 import type {
     ArrayField,
     DocumentUUIDField,
     ModelPropsFromSchema,
     SchemaField,
+    SourceFromSchema,
 } from "@7h3laughingman/foundry-types/common/data/fields.mjs";
 import type {
     ActorUUID,
     ItemUUID,
     TokenDocumentUUID,
 } from "@7h3laughingman/foundry-types/common/documents/_module.mjs";
-import type { EffectChangeSchema } from "@7h3laughingman/foundry-types/common/documents/active-effect.mjs";
+import type {
+    ActiveEffectSource,
+    EffectChangeSchema,
+} from "@7h3laughingman/foundry-types/common/documents/active-effect.mjs";
+import type { ActorAFMBE } from "actor";
+import type { ItemAFMBE } from "item";
+import type { TokenDocumentAFMBE } from "misc";
 import type { ActiveEffectAFMBE } from ".";
 
 type ActiveEffectType = (typeof ActiveEffectAFMBE)["BUILTIN_EFFECTS"][number]["type"];
@@ -22,6 +32,15 @@ type ActiveEffectOriginSchema = {
 };
 
 type ActiveEffectOriginData = ModelPropsFromSchema<ActiveEffectOriginSchema>;
+
+type CreateActiveEffectOptions = {
+    mainEffect?: boolean;
+    origin?: {
+        actor?: ActorAFMBE | ActorUUID | null;
+        item?: ItemAFMBE | ItemUUID | null;
+        token?: TokenDocumentAFMBE | TokenDocumentUUID | null;
+    };
+};
 
 type ActiveEffectTypeSchemaAFMBE = {
     changes: ArrayField<SchemaField<EffectChangeSchema>>;
@@ -37,10 +56,16 @@ type ActiveEffectChangeDataAFMBE = {
     value: any;
 };
 
+type ActiveEffectSourceAFMBE = Omit<ActiveEffectSource, "system"> & {
+    system: SourceFromSchema<ActiveEffectTypeSchemaAFMBE>;
+};
+
 export type {
     ActiveEffectChangeDataAFMBE,
     ActiveEffectOriginData,
     ActiveEffectOriginSchema,
-    ActiveEffectTypeSchemaAFMBE,
+    ActiveEffectSourceAFMBE,
     ActiveEffectType,
+    ActiveEffectTypeSchemaAFMBE,
+    CreateActiveEffectOptions,
 };

@@ -24,7 +24,7 @@ abstract class BaseEffectChange<
     TSchema extends EffectChangeSchema & TSchemaExtension = EffectChangeSchema & TSchemaExtension,
     TSourceData extends ActiveEffectChangeSource<TSchemaExtension> = ActiveEffectChangeSource<TSchemaExtension>,
 > extends foundry.abstract.DataModel<ActiveEffectAFMBE, TSchema> {
-    static #templateFields?: DataField[];
+    static #templateFields: Record<string, DataField[]> = {};
 
     static defineSchema(): EffectChangeSchema {
         const keys = this.changeKeys;
@@ -32,7 +32,7 @@ abstract class BaseEffectChange<
         const types = this.changeTypes;
 
         return {
-            ...this.defineSchemaExtension(),
+            ...this.defineExtensionSchema(),
             key: new fields.StringField({
                 required: true,
                 nullable: false,
@@ -44,24 +44,25 @@ abstract class BaseEffectChange<
                 blank: false,
                 initial: phases[0],
                 choices: phases,
+                label: "EFFECT.FIELDS.changes.element.phase.label",
             }),
             priority: new fields.NumberField({
-                required: false,
-                nullable: true,
-                initial: undefined,
+                label: "EFFECT.FIELDS.changes.element.priority.label",
             }),
             value: new fields.StringField({
                 required: true,
                 nullable: false,
                 blank: true,
                 trim: true,
-                initial: "",
+                initial: "0",
+                label: "EFFECT.FIELDS.changes.element.value.label",
             }) as unknown as AnyField,
             type: new fields.StringField({
                 required: true,
                 blank: false,
                 initial: types[0],
                 choices: types,
+                label: "EFFECT.FIELDS.changes.element.type.label",
             }),
         };
     }
@@ -76,18 +77,13 @@ abstract class BaseEffectChange<
 
     static fieldKeys: string[] = ["value"];
 
-    static defineSchemaExtension(): DataSchema {
+    static defineExtensionSchema(): DataSchema {
         return {};
     }
 
     static get templateFields(): DataField[] {
-        if (this.#templateFields) {
-            return this.#templateFields;
-        }
-
         const schema = this.schema;
-
-        return (this.#templateFields = R.pipe(
+        return (BaseEffectChange.#templateFields[this.type] ??= R.pipe(
             this.fieldKeys,
             R.map((key) => schema.getField(key)),
             R.filter(R.isTruthy),

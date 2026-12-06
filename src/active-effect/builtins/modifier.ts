@@ -15,7 +15,7 @@ class ModifierActiveEffectChange extends BaseEffectChange<
 
     static changeKeys: ModifierChangeKey[] = ["system.modifiers"];
 
-    static defineSchemaExtension(): ModifierChangeSchemaExtension {
+    static defineExtensionSchema(): ModifierChangeSchemaExtension {
         return {
             active: new BooleanField(),
             affects: new fields.StringField({
