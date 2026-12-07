@@ -1,7 +1,7 @@
 import { PositiveIntergerValueField } from "fields";
 import { ItemDataModel, ItemDataSource } from "item";
 import { getDocumentFromUUIDSync } from "utils";
-import { EffectItemDataSchema, EffectItemDataSource, EffectItemAFMBE, EffectItemOriginSource } from ".";
+import { EffectItemAFMBE, EffectItemDataSchema, EffectItemDataSource, EffectItemOrigin } from ".";
 import fields = foundry.data.fields;
 
 class EffectItemDataModel<TParent extends EffectItemAFMBE = EffectItemAFMBE> extends ItemDataModel<
@@ -32,13 +32,17 @@ class EffectItemDataModel<TParent extends EffectItemAFMBE = EffectItemAFMBE> ext
     prepareBaseData(): void {
         super.prepareBaseData();
 
-        const source = this as EffectItemDataSource;
-
-        this.origin = {
-            actor: getDocumentFromUUIDSync("Actor", source.origin.actor),
-            item: getDocumentFromUUIDSync("Item", source.origin.item),
-            token: getDocumentFromUUIDSync("Token", source.origin.token),
-        };
+        const origin = foundry.utils.deepClone((this as EffectItemDataSource).origin);
+        // maybe this isn't needed, but just in case preparation order matters, we make it a getter
+        Object.defineProperty(this, "origin", {
+            get(): EffectItemOrigin {
+                return {
+                    actor: getDocumentFromUUIDSync("Actor", origin.actor),
+                    item: getDocumentFromUUIDSync("Item", origin.item),
+                    token: getDocumentFromUUIDSync("Token", origin.token),
+                };
+            },
+        });
     }
 }
 
@@ -46,7 +50,7 @@ interface EffectItemDataModel<TParent extends EffectItemAFMBE = EffectItemAFMBE>
     EffectItemDataSource,
     keyof ItemDataSource | "origin"
 > {
-    origin: EffectItemOriginSource;
+    get origin(): EffectItemOrigin;
 }
 
 export { EffectItemDataModel };

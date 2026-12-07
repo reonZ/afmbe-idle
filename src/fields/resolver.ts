@@ -1,8 +1,7 @@
 import { ActiveEffectChangeData } from "@7h3laughingman/foundry-types/client/documents/_types.mjs";
 import { DataModel } from "@7h3laughingman/foundry-types/common/abstract/_module.mjs";
-import { ActiveEffectOriginData } from "active-effect";
 import { ActorAFMBE } from "actor";
-import { ItemAFMBE } from "item";
+import { EffectItemOrigin, ItemAFMBE } from "item";
 import { TokenDocumentAFMBE } from "misc";
 import * as R from "remeda";
 
@@ -34,18 +33,16 @@ class ValueFieldResolver extends foundry.data.fields.NumberField<number, number,
         return {
             actor: actor ?? item?.actor ?? token?.actor,
             item,
-            origin,
+            origin: origin ?? (item?.isOfType("effect") ? item.system.origin : undefined),
             token: token ?? actor?.token,
         };
     }
 
-    resolve(
-        value: JSONValue = 0,
-        { processOptions, replacementData = {} }: ValueFieldResolverResolveOptions = {},
-    ): number {
+    resolve(value: JSONValue = 0, options: ValueFieldResolverResolveOptions = {}): number {
         try {
+            const replacementData = this.createReplacementData(options.replacementData);
             const resolved = this._castChangeDelta(value, replacementData);
-            return this.processValue(resolved, processOptions);
+            return this.processValue(resolved, options.processOptions);
         } catch (error: any) {
             console.warn(error);
             return 0;
@@ -87,19 +84,13 @@ type ValueFieldResolverProcessOptions = {
 
 type ValueFieldResolverResolveOptions = {
     processOptions?: ValueFieldResolverProcessOptions;
-    replacementData?: Record<string, any>;
-};
-
-type ValueFieldResolverReplacementOrigin = {
-    actor?: ActorAFMBE | null;
-    item?: ItemAFMBE | null;
-    token?: TokenDocumentAFMBE | null;
+    replacementData?: ValueFieldResolverReplacementData;
 };
 
 type ValueFieldResolverReplacementData = {
     actor?: ActorAFMBE | null;
     item?: ItemAFMBE | null;
-    origin?: ValueFieldResolverReplacementOrigin | null;
+    origin?: EffectItemOrigin | null;
     token?: TokenDocumentAFMBE | null;
 };
 

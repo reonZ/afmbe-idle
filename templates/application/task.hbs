@@ -36,7 +36,7 @@
             <div class="name">
                 {{modifier.label}}
             </div>
-            <input type="text" class="modifier" value="{{numberFormat modifier.value sign=true}}" disabled />
+            <input type="text" class="modifier" value="{{numberFormat modifier.resolvedValue sign=true}}" disabled />
             <a data-action="toggle-modifier" data-index="{{@index}}" data-tooltip="afmbe.actor.creature.task.modifier.toggle">
                 <i class="fa-solid fa-toggle-{{ifThen modifier.active 'large-on' 'off'}}"></i>
             </a>

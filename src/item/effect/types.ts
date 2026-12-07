@@ -12,6 +12,7 @@ import type {
 import type { ActorAFMBE } from "actor";
 import type { PositiveIntergerValueField } from "fields";
 import type { EffectItemDataModel, ItemAFMBE, ItemDataSchema } from "item";
+import { TokenDocumentAFMBE } from "misc";
 
 type EffectItemOriginSchema = {
     actor: DocumentUUIDField<ActorUUID>;
@@ -20,6 +21,12 @@ type EffectItemOriginSchema = {
 };
 
 type EffectItemOriginSource = ModelPropsFromSchema<EffectItemOriginSchema>;
+
+type EffectItemOrigin = {
+    actor: ActorAFMBE | null;
+    item: ItemAFMBE | null;
+    token: TokenDocumentAFMBE | null;
+};
 
 type EffectItemDataSchema = ItemDataSchema & {
     level: PositiveIntergerValueField;
@@ -35,4 +42,11 @@ declare class EffectItemAFMBE<TParent extends ActorAFMBE | null = ActorAFMBE | n
 
 type EffectItemSource = ItemSource<"effect", EffectItemDataSource>;
 
-export type { EffectItemAFMBE, EffectItemDataSchema, EffectItemDataSource, EffectItemOriginSource, EffectItemSource };
+export type {
+    EffectItemAFMBE,
+    EffectItemDataSchema,
+    EffectItemDataSource,
+    EffectItemOrigin,
+    EffectItemOriginSource,
+    EffectItemSource,
+};

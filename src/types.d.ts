@@ -9,7 +9,7 @@ import type { TaskRoll } from "roll";
 import type config from "./system-config";
 import systemGame from "system-game";
 
-type Canvas = foundry.canvas.Canvas<
+type CanvasAFMBE = foundry.canvas.Canvas<
     SceneAFMBE,
     foundry.canvas.placeables.AmbientLight<foundry.documents.AmbientLightDocument<SceneAFMBE>>,
     TokenAFMBE,
@@ -45,7 +45,7 @@ interface ConfigAFMBE extends ConfiguredConfig {
     AFMBE: typeof config;
 }
 
-type DocumentTypeMap = {
+type DocumentTypeMapAFMBE = {
     ActiveEffect: typeof ActiveEffectAFMBE;
     Actor: typeof ActorAFMBE;
     ActorDelta: typeof foundry.documents.ActorDelta;
@@ -101,9 +101,9 @@ declare global {
     // @ts-ignore
     const CONFIG: ConfigAFMBE;
     // @ts-ignore
-    type DocumentTypeMap = DocumentTypeMap;
+    type DocumentTypeMap = DocumentTypeMapAFMBE;
     // @ts-ignore
-    const canvas: Canvas;
+    const canvas: CanvasAFMBE;
     // @ts-ignore
     const game: Game & GameAFMBE;
 

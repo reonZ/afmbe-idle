@@ -97,7 +97,7 @@ class TaskApplicationAFMBE extends ApplicationAFMBE<TaskApplicationConfiguration
             return {
                 label: modifier.label,
                 origin: modifier.origin,
-                value: modifier.value,
+                value: modifier.resolvedValue,
             };
         });
 
@@ -287,7 +287,7 @@ class TaskApplicationAFMBE extends ApplicationAFMBE<TaskApplicationConfiguration
             selects,
             private: this.#private,
             rollType: this.rollType,
-            total: signedNumber(R.sumBy(this.modifierInstances, R.prop("value"))),
+            total: signedNumber(R.sumBy(this.modifierInstances, R.prop("resolvedValue"))),
             untrained: this.isUntrained ? { ...UNTRAINED_RANGE, value: this.#untrained } : null,
         };
     }

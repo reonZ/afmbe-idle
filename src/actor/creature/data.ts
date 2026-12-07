@@ -1,8 +1,7 @@
-import { DataField } from "@7h3laughingman/foundry-types/common/data/fields.mjs";
+import { DataField, SchemaField } from "@7h3laughingman/foundry-types/common/data/fields.mjs";
 import { ActorDataModel, ActorDataSource } from "actor";
 import { TaskApplicationAFMBE, TaskApplicationData } from "application";
 import { PositiveIntergerValueField } from "fields";
-import * as R from "remeda";
 import {
     CreatureAFMBE,
     CreatureAttributes,
@@ -14,13 +13,16 @@ import {
     CreatureModifier,
     CreatureModifiersField,
     CreatureSpeed,
+    CreatureVirtualSchema,
 } from ".";
 
 class CreatureDataModel<
     TParent extends CreatureAFMBE = CreatureAFMBE,
     TSchema extends CreatureDataSchema = CreatureDataSchema,
+    TVirtualSchema extends CreatureVirtualSchema = CreatureVirtualSchema,
 > extends ActorDataModel<TParent, TSchema> {
-    static #modifierField = new CreatureModifiersField();
+    static _virtualSchema: SchemaField<CreatureVirtualSchema>;
+
     modifiers: CreatureModifier[] = [];
 
     static defineSchema(): CreatureDataSchema {
@@ -32,13 +34,33 @@ class CreatureDataModel<
         };
     }
 
-    getFieldForProperty(key: string | string[]): DataField | undefined {
-        switch (R.isArray(key) ? key.join(".") : key) {
-            case "modifiers":
-                return CreatureDataModel.#modifierField;
-            default:
-                return super.getFieldForProperty(key);
+    static defineVirtualSchema(): CreatureVirtualSchema {
+        return {
+            modifiers: new CreatureModifiersField(),
+        };
+    }
+
+    static get virtualSchema(): SchemaField<CreatureVirtualSchema> {
+        if (this.hasOwnProperty("_virtualSchema")) {
+            return this._virtualSchema;
         }
+
+        Object.defineProperty(this, "_virtualSchema", {
+            value: new foundry.data.fields.SchemaField(this.defineVirtualSchema()),
+            writable: false,
+            enumerable: false,
+            configurable: true,
+        });
+
+        return this._virtualSchema;
+    }
+
+    get virtualSchema(): SchemaField<TVirtualSchema> {
+        return (this.constructor as typeof CreatureDataModel).virtualSchema as SchemaField<TVirtualSchema>;
+    }
+
+    getFieldForProperty(pathOrKey: string | string[]): DataField | undefined {
+        return this.virtualSchema.getField(pathOrKey) ?? super.getFieldForProperty(pathOrKey);
     }
 
     // we prepare secondary attributes after primary attributes have been prepared AND modified by active effects

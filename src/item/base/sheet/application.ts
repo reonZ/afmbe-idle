@@ -4,6 +4,7 @@ import {
     DatabaseCreateOperation,
     DatabaseUpdateOperation,
 } from "@7h3laughingman/foundry-types/common/abstract/_module.mjs";
+import { ActiveEffectSource } from "@7h3laughingman/foundry-types/common/documents/active-effect.mjs";
 import { ActiveEffectAFMBE } from "active-effect";
 import { ActorAFMBE } from "actor";
 import { documentSheetMixinAFMBE, DocumentSheetPartAFME } from "document-sheet";
@@ -18,7 +19,6 @@ import {
     ItemSheetRenderContext,
     ItemSheetRenderOptions,
 } from ".";
-import { ActiveEffectSource } from "@7h3laughingman/foundry-types/common/documents/active-effect.mjs";
 
 class ItemSheetAFMBE<TParent extends ItemAFMBE = ItemAFMBE> extends documentSheetMixinAFMBE(
     foundry.applications.sheets.ItemSheetV2<ItemAFMBE>,
@@ -75,9 +75,7 @@ class ItemSheetAFMBE<TParent extends ItemAFMBE = ItemAFMBE> extends documentShee
             this.item.mainEffect?.changes ?? [],
             R.map((change, index): ItemSheetEffect | undefined => {
                 try {
-                    const model = ActiveEffectAFMBE.getBuiltinByKey(change.key);
-                    if (!model) return;
-
+                    const model = ActiveEffectAFMBE.getBuiltinChangeModelByKey(change.key, { strict: true });
                     const instance = new model(change, { strict: true });
 
                     return {
@@ -116,9 +114,12 @@ class ItemSheetAFMBE<TParent extends ItemAFMBE = ItemAFMBE> extends documentShee
         const effect = this.item.mainEffect;
 
         if (effect) {
-            effect.addBuiltinChange(select.value);
+            effect.addBuiltinChangeOfType(select.value, { strict: true });
         } else {
-            ActiveEffectAFMBE.createBuiltinEffect(select.value, this.item, { mainEffect: true });
+            ActiveEffectAFMBE.createEffectWithBuiltinChangeOfType(this.item, select.value, {
+                mainEffect: true,
+                strict: true,
+            });
         }
     }
 
@@ -126,9 +127,7 @@ class ItemSheetAFMBE<TParent extends ItemAFMBE = ItemAFMBE> extends documentShee
         const data = target.closest<HTMLElement>("[data-index]")?.dataset;
         const index = Number(data?.index);
 
-        if (!isNaN(index)) {
-            this.item.mainEffect?.removeChangeAtIndex(Number(index));
-        }
+        this.item.mainEffect?.removeChangeAtIndex(index, { confirmDialog: true, deleteEffect: true });
     }
 
     async _onDropDocument<TDocument extends foundry.abstract.Document>(
@@ -198,21 +197,21 @@ class ItemSheetAFMBE<TParent extends ItemAFMBE = ItemAFMBE> extends documentShee
                 const index = Number(_index);
                 const change = changes.at(index);
 
-                if (change) {
-                    const data = foundry.utils.mergeObject(change, updates, { inplace: false });
-                    const source = ActiveEffectAFMBE.createBuiltinChangeSourceFromData(data);
-
-                    console.log({
-                        index,
-                        change,
-                        data,
-                        source,
-                    });
-
-                    if (source) {
-                        changes[index] = source;
-                    }
-                }
+                //                 if (change) {
+                //                     const data = foundry.utils.mergeObject(change, updates, { inplace: false });
+                //                     const source = ActiveEffectAFMBE.createBuiltinChangeSourceFromData(data);
+                //
+                //                     console.log({
+                //                         index,
+                //                         change,
+                //                         data,
+                //                         source,
+                //                     });
+                //
+                //                     if (source) {
+                //                         changes[index] = source;
+                //                     }
+                //                 }
             }
 
             itemData.effects = effects;

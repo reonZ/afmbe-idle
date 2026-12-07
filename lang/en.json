@@ -2,7 +2,10 @@
     "EFFECT": {
         "CHANGES": {
             "TYPES": {
-                "modifier": "Task/Test Modifier"
+                "attribute": "Primary Attribute",
+                "modifier": "Task/Test Modifier",
+                "secondary": "Secondary Attribute",
+                "speed": "Speed"
             }
         }
     },
@@ -167,7 +170,7 @@
             },
             "confirmDelete": {
                 "content": "Are you sure you want to delete this effect?",
-                "title": "Delete Effect - {type}"
+                "title": "Delete Effect"
             },
             "delete": "Delete Effect",
             "label": "Label"

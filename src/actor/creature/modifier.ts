@@ -1,16 +1,11 @@
-import { DataModelConstructionContext } from "@7h3laughingman/foundry-types/common/abstract/_module.mjs";
-import { ActiveEffectChangeDataAFMBE } from "active-effect";
-import { ActorAFMBE } from "actor/base";
 import { BooleanField } from "fields";
 import { ItemAFMBE } from "item";
-import { TokenDocumentAFMBE } from "misc";
 import * as R from "remeda";
-import { localize } from "utils";
+import { getDocumentFromUUIDSync } from "utils";
 import {
     CREATURE_MODIFIER_AFFECTS,
     CreatureAFMBE,
     CreatureAttributeField,
-    CreatureModifierConstructionContext,
     CreatureModifierData,
     CreatureModifierSchema,
 } from ".";
@@ -20,10 +15,6 @@ class CreatureModifier<TParent extends CreatureAFMBE = CreatureAFMBE> extends fo
     TParent,
     CreatureModifierSchema
 > {
-    constructor(data?: DeepPartial<CreatureModifierData>, options?: CreatureModifierConstructionContext) {
-        super(data, options);
-    }
-
     static defineSchema(): CreatureModifierSchema {
         return {
             active: new BooleanField(),
@@ -36,8 +27,9 @@ class CreatureModifier<TParent extends CreatureAFMBE = CreatureAFMBE> extends fo
             label: new fields.StringField({
                 required: true,
                 nullable: false,
-                blank: false,
-                initial: () => localize("afmbe.actor.creature.modifier.label"),
+                blank: true,
+                trim: true,
+                initial: "",
             }),
             origin: new fields.DocumentUUIDField({
                 type: "Item",
@@ -55,11 +47,11 @@ class CreatureModifier<TParent extends CreatureAFMBE = CreatureAFMBE> extends fo
                     }),
                 ),
             }),
-            value: new fields.NumberField({
+            value: new fields.StringField({
                 required: true,
                 nullable: false,
-                initial: 0,
-                integer: true,
+                blank: false,
+                initial: "0",
             }),
         };
     }
@@ -67,55 +59,25 @@ class CreatureModifier<TParent extends CreatureAFMBE = CreatureAFMBE> extends fo
     get actor(): TParent {
         return this.parent;
     }
-}
 
-interface CreatureModifier<TParent extends CreatureAFMBE = CreatureAFMBE> extends Omit<CreatureModifierData, "value"> {
-    value: number;
-}
-
-class CreatureModifiersField extends fields.SchemaField<CreatureModifierSchema> {
-    constructor() {
-        super(CreatureModifier.defineSchema());
+    get item(): ItemAFMBE | null {
+        return getDocumentFromUUIDSync("Item", this.origin);
     }
 
-    test<T extends CreatureModifier[]>(value: T): T | undefined {
-        return value;
-    }
-
-    applyChange<T>(
-        current: T,
-        actor: CreatureAFMBE,
-        change: ActiveEffectChangeDataAFMBE<CreatureModifierData>,
-    ): T | undefined {
-        const data = change.value;
-        if (!R.isObjectType(data) || !R.isArray(current)) return;
-
-        const item = change.effect?.item;
-        const value = game.afmbe.fields.resolver.resolve(data.value, {
+    get resolvedValue(): number {
+        return game.afmbe.fields.resolver.resolve(this.value, {
             processOptions: { step: 1 },
-            replacementData: game.afmbe.fields.resolver.createReplacementData({
-                actor,
-                item,
-                origin: change.effect?.system.origin,
-            }),
+            replacementData: { actor: this.actor, item: this.item },
         });
-
-        const source: CreatureModifierData = {
-            ...data,
-            label: change.value.label || item?.name || localize("afmbe.actor.creature.modifier.label"),
-            origin: item?.uuid ?? null,
-            value,
-        };
-
-        const context: CreatureModifierConstructionContext = {
-            item,
-            origin: change.effect?.system.origin,
-            parent: actor,
-        };
-
-        const modifier = new CreatureModifier(source, context);
-        return current.concat(modifier) as T;
     }
+
+    //     _initialize(options?: Record<string, unknown>): void {
+    //         super._initialize(options);
+    //
+    //         this.label = this.label || this.item?.name || localize("afmbe.actor.creature.modifier.label");
+    //     }
 }
 
-export { CreatureModifier, CreatureModifiersField };
+interface CreatureModifier<TParent extends CreatureAFMBE = CreatureAFMBE> extends CreatureModifierData {}
+
+export { CreatureModifier };

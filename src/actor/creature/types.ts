@@ -2,7 +2,6 @@ import type {
     ArrayField,
     DocumentUUIDField,
     ModelPropsFromSchema,
-    NumberField,
     SchemaField,
     SourceFromSchema,
     StringField,
@@ -21,6 +20,7 @@ import type {
     CREATURE_TASK_CATEGORIES,
     CreatureAttributeField,
     CreatureDataModel,
+    CreatureModifiersField,
 } from ".";
 
 type CreatureTaskCategory = (typeof CREATURE_TASK_CATEGORIES)[number];
@@ -58,7 +58,7 @@ type CreatureModifierSchema = {
     label: StringField<string, string, true, false, true>;
     origin: DocumentUUIDField<ItemUUID>;
     targets: SchemaField<CreatureModifierTargetsSchema>;
-    value: NumberField<number, number, true, false, true>;
+    value: StringField<string, string, true, false, true>;
 };
 
 type CreatureModifierData = Prettify<
@@ -79,6 +79,10 @@ type CreatureModifierConstructionContext<TParent extends CreatureAFMBE = Creatur
 
 type CreatureSource = CharacterSource | ZombieSource;
 
+type CreatureVirtualSchema = {
+    modifiers: CreatureModifiersField;
+};
+
 export type {
     CreatureAFMBE,
     CreatureAttributeType,
@@ -93,4 +97,5 @@ export type {
     CreatureSecondaryType,
     CreatureSource,
     CreatureTaskCategory,
+    CreatureVirtualSchema,
 };
