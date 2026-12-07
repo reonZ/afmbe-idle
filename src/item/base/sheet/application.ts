@@ -193,25 +193,16 @@ class ItemSheetAFMBE<TParent extends ItemAFMBE = ItemAFMBE> extends documentShee
             const changes = effects.find((x) => x._id === mainEffect.id)?.system.changes;
             if (!changes?.length) break effects;
 
-            for (const [_index, updates] of effectsEntries) {
+            entries: for (const [_index, updates] of effectsEntries) {
                 const index = Number(_index);
                 const change = changes.at(index);
+                if (!change) break entries;
 
-                //                 if (change) {
-                //                     const data = foundry.utils.mergeObject(change, updates, { inplace: false });
-                //                     const source = ActiveEffectAFMBE.createBuiltinChangeSourceFromData(data);
-                //
-                //                     console.log({
-                //                         index,
-                //                         change,
-                //                         data,
-                //                         source,
-                //                     });
-                //
-                //                     if (source) {
-                //                         changes[index] = source;
-                //                     }
-                //                 }
+                const model = ActiveEffectAFMBE.getBuiltinChangeModelByKey(change.key);
+                if (!model) break entries;
+
+                const data = foundry.utils.mergeObject<Record<string, any>>(change, updates, { inplace: false });
+                changes[index] = new model(data).toObject();
             }
 
             itemData.effects = effects;

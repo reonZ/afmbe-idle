@@ -96,7 +96,7 @@ class TaskApplicationAFMBE extends ApplicationAFMBE<TaskApplicationConfiguration
         const modifiers = R.map(this.modifierInstances, (modifier): TaskMessageModifier => {
             return {
                 label: modifier.label,
-                origin: modifier.origin,
+                origin: modifier.origin?.uuid ?? null,
                 value: modifier.resolvedValue,
             };
         });

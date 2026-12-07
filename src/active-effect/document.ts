@@ -1,16 +1,16 @@
+import { ActiveEffectSource } from "@7h3laughingman/foundry-types/common/documents/active-effect.mjs";
 import { ActorAFMBE } from "actor";
 import { ItemAFMBE } from "item";
 import { TokenDocumentAFMBE } from "misc";
 import * as R from "remeda";
 import { localize } from "utils";
 import {
+    _BaseActiveEffectChange,
     ActiveEffectChangeDataAFMBE,
     ActiveEffectType,
     ActiveEffectTypeDataModelAFMBE,
-    BaseActiveEffectChange,
     ModifierActiveEffectChange,
 } from ".";
-import { ActiveEffectSource } from "@7h3laughingman/foundry-types/common/documents/active-effect.mjs";
 
 class ActiveEffectAFMBE<TParent extends ActorAFMBE | ItemAFMBE | null = ActorAFMBE | ItemAFMBE | null> extends foundry
     .documents.ActiveEffect<TParent> {
@@ -35,7 +35,37 @@ class ActiveEffectAFMBE<TParent extends ActorAFMBE | ItemAFMBE | null = ActorAFM
 
         options.replacementData = { actor, item, origin };
 
+        const model = this.getBuiltinChangeModelByKey(change.key);
+        if (model) {
+            if (!model.isValidTargetDocument(targetDoc) || !R.isObjectType(change.value)) return {};
+
+            const current = foundry.utils.getProperty(targetDoc, change.key);
+            if (!model.isValidTargetValue(current)) return {};
+
+            const update = model.applyChange(change.effect, targetDoc, current, change.value, options);
+            if (!update) return {};
+
+            if (options.modifyTarget !== false) {
+                foundry.utils.setProperty(targetDoc, change.key, update);
+            }
+
+            return { [change.key]: update };
+        }
+
         return super.applyChange(targetDoc, change, options);
+    }
+
+    static createBuiltinChangeSourceOfType(type: Maybe<string>, options: { strict: true }): ActiveEffectChangeDataAFMBE;
+    static createBuiltinChangeSourceOfType(
+        type: Maybe<string>,
+        options?: { strict?: boolean },
+    ): ActiveEffectChangeDataAFMBE | null;
+    static createBuiltinChangeSourceOfType(
+        type: Maybe<string>,
+        options: { strict?: boolean } = {},
+    ): ActiveEffectChangeDataAFMBE | null {
+        const model = ActiveEffectAFMBE.getBuiltinChangeModelByType(type, options);
+        return model ? new model({}, options).toObject() : null;
     }
 
     static createEffectWithBuiltinChangeOfType(
@@ -43,7 +73,7 @@ class ActiveEffectAFMBE<TParent extends ActorAFMBE | ItemAFMBE | null = ActorAFM
         type: Maybe<string>,
         options: { mainEffect?: boolean; strict?: boolean } = {},
     ) {
-        const changeSource = this.getBuiltinChangeSourceOfType(type, options);
+        const changeSource = this.createBuiltinChangeSourceOfType(type, options);
         if (!changeSource) return;
 
         const source: PreCreate<ActiveEffectSource> = {
@@ -56,52 +86,45 @@ class ActiveEffectAFMBE<TParent extends ActorAFMBE | ItemAFMBE | null = ActorAFM
         return parent.createEmbeddedDocuments("ActiveEffect", [source], { keepId: options.mainEffect });
     }
 
-    static getBuiltinChangeModelByKey(key: Maybe<string>, options: { strict: true }): typeof BaseActiveEffectChange;
+    static getBuiltinChangeModelByKey(key: Maybe<string>, options: { strict: true }): _BaseActiveEffectChange;
     static getBuiltinChangeModelByKey(
         key: Maybe<string>,
         options?: { strict?: boolean },
-    ): typeof BaseActiveEffectChange | null;
-    static getBuiltinChangeModelByKey(key: Maybe<string>, { strict }: { strict?: boolean } = {}) {
+    ): _BaseActiveEffectChange | null;
+    static getBuiltinChangeModelByKey(
+        key: Maybe<string>,
+        { strict }: { strict?: boolean } = {},
+    ): _BaseActiveEffectChange | null {
         const model = this.BUILTIN_EFFECTS_BY_KEY[key ?? ""];
 
         if (strict && !model) {
             throw new Error(`Couldn't find builtin active effect change matching key: ${key}`);
         }
 
-        return (model ?? null) as typeof BaseActiveEffectChange | null;
+        return (model ?? null) as any;
     }
 
-    static getBuiltinChangeModelByType(type: Maybe<string>, options: { strict: true }): typeof BaseActiveEffectChange;
+    static getBuiltinChangeModelByType(type: Maybe<string>, options: { strict: true }): _BaseActiveEffectChange;
     static getBuiltinChangeModelByType(
         type: Maybe<string>,
         options?: { strict?: boolean },
-    ): typeof BaseActiveEffectChange | null;
-    static getBuiltinChangeModelByType(type: Maybe<string>, { strict }: { strict?: boolean } = {}) {
+    ): _BaseActiveEffectChange | null;
+    static getBuiltinChangeModelByType(
+        type: Maybe<string>,
+        { strict }: { strict?: boolean } = {},
+    ): _BaseActiveEffectChange | null {
         const model = this.BUILTIN_EFFECTS_BY_TYPE[(type ?? "") as ActiveEffectType];
 
         if (strict && !model) {
             throw new Error(`Couldn't find builtin active effect change of type: ${type}`);
         }
 
-        return (model ?? null) as typeof BaseActiveEffectChange | null;
-    }
-
-    static getBuiltinChangeSourceOfType(type: Maybe<string>, options: { strict: true }): ActiveEffectChangeDataAFMBE;
-    static getBuiltinChangeSourceOfType(
-        type: Maybe<string>,
-        options?: { strict?: boolean },
-    ): ActiveEffectChangeDataAFMBE | null;
-    static getBuiltinChangeSourceOfType(
-        type: Maybe<string>,
-        options: { strict?: boolean } = {},
-    ): ActiveEffectChangeDataAFMBE | null {
-        const model = ActiveEffectAFMBE.getBuiltinChangeModelByType(type, options);
-        return model ? new model({}, options).toObject() : null;
+        return (model ?? null) as any;
     }
 
     async addBuiltinChangeOfType(type: Maybe<string>, options?: { strict?: boolean }): Promise<this | undefined> {
         const changes = this._source.system.changes?.slice() ?? [];
-        const source = ActiveEffectAFMBE.getBuiltinChangeSourceOfType(type, options);
+        const source = ActiveEffectAFMBE.createBuiltinChangeSourceOfType(type, options);
 
         if (source) {
             changes.push(source);

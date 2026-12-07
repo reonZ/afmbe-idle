@@ -5,6 +5,19 @@ import { EffectItemOrigin, ItemAFMBE } from "item";
 import { TokenDocumentAFMBE } from "misc";
 import * as R from "remeda";
 
+class ResolvableValueField extends foundry.data.fields.StringField<string, string, true, false, true> {
+    constructor() {
+        super({
+            required: true,
+            nullable: false,
+            blank: true,
+            trim: true,
+            initial: "0",
+            label: "EFFECT.FIELDS.changes.element.value.label",
+        });
+    }
+}
+
 class ValueFieldResolver extends foundry.data.fields.NumberField<number, number, true, false, true> {
     constructor() {
         super({
@@ -94,5 +107,5 @@ type ValueFieldResolverReplacementData = {
     token?: TokenDocumentAFMBE | null;
 };
 
-export { ValueFieldResolver };
+export { ResolvableValueField, ValueFieldResolver };
 export type { ValueFieldResolverProcessOptions, ValueFieldResolverReplacementData, ValueFieldResolverResolveOptions };

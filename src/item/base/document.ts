@@ -6,7 +6,7 @@ import {
     EmbeddedCollection,
 } from "@7h3laughingman/foundry-types/common/abstract/_module.mjs";
 import { ImageFilePath } from "@7h3laughingman/foundry-types/common/constants.mjs";
-import { ActiveEffectAFMBE, ActiveEffectSourceAFMBE } from "active-effect";
+import { ActiveEffectAFMBE } from "active-effect";
 import { ActorAFMBE } from "actor";
 import { ITEM_PHYSICAL_TYPES } from "item";
 import * as R from "remeda";
@@ -206,11 +206,6 @@ class ItemAFMBE<TParent extends ActorAFMBE | null = ActorAFMBE | null> extends I
     createEmbeddedDocuments(
         embeddedName: "ActiveEffect",
         data: PreCreate<ActiveEffectSource>[],
-        operation?: Partial<DatabaseCreateOperation<this>>,
-    ): Promise<ItemAFMBE[]>;
-    createEmbeddedDocuments(
-        embeddedName: "ActiveEffect",
-        data: PreCreate<ActiveEffectSourceAFMBE>[],
         operation?: Partial<DatabaseCreateOperation<this>>,
     ): Promise<ItemAFMBE[]>;
     createEmbeddedDocuments(

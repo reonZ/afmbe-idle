@@ -1,7 +1,9 @@
-import { BooleanField } from "fields";
+import { DataModelConstructionContext } from "@7h3laughingman/foundry-types/common/abstract/_module.mjs";
+import { ModelPropsFromSchema } from "@7h3laughingman/foundry-types/common/data/fields.mjs";
+import { BooleanField, ResolvableValueField } from "fields";
 import { ItemAFMBE } from "item";
 import * as R from "remeda";
-import { getDocumentFromUUIDSync } from "utils";
+import { localize } from "utils";
 import {
     CREATURE_MODIFIER_AFFECTS,
     CreatureAFMBE,
@@ -15,6 +17,18 @@ class CreatureModifier<TParent extends CreatureAFMBE = CreatureAFMBE> extends fo
     TParent,
     CreatureModifierSchema
 > {
+    origin: Maybe<ItemAFMBE>;
+
+    constructor(
+        data?: DeepPartial<CreatureModifierData>,
+        options?: DataModelConstructionContext<TParent> & { origin?: ItemAFMBE | null },
+    ) {
+        super(data, options);
+
+        this.origin = options?.origin;
+        this.label = this.label || this.item?.name || localize("afmbe.actor.creature.modifier.label");
+    }
+
     static defineSchema(): CreatureModifierSchema {
         return {
             active: new BooleanField(),
@@ -31,9 +45,6 @@ class CreatureModifier<TParent extends CreatureAFMBE = CreatureAFMBE> extends fo
                 trim: true,
                 initial: "",
             }),
-            origin: new fields.DocumentUUIDField({
-                type: "Item",
-            }),
             targets: new fields.SchemaField({
                 attribute: new CreatureAttributeField({
                     nullable: true,
@@ -47,12 +58,7 @@ class CreatureModifier<TParent extends CreatureAFMBE = CreatureAFMBE> extends fo
                     }),
                 ),
             }),
-            value: new fields.StringField({
-                required: true,
-                nullable: false,
-                blank: false,
-                initial: "0",
-            }),
+            value: new ResolvableValueField(),
         };
     }
 
@@ -60,8 +66,8 @@ class CreatureModifier<TParent extends CreatureAFMBE = CreatureAFMBE> extends fo
         return this.parent;
     }
 
-    get item(): ItemAFMBE | null {
-        return getDocumentFromUUIDSync("Item", this.origin);
+    get item(): Maybe<ItemAFMBE> {
+        return this.origin;
     }
 
     get resolvedValue(): number {
@@ -71,13 +77,18 @@ class CreatureModifier<TParent extends CreatureAFMBE = CreatureAFMBE> extends fo
         });
     }
 
-    //     _initialize(options?: Record<string, unknown>): void {
-    //         super._initialize(options);
-    //
-    //         this.label = this.label || this.item?.name || localize("afmbe.actor.creature.modifier.label");
-    //     }
+    clone(data: DeepPartial<CreatureModifierData>, context: DataModelConstructionContext<TParent>): this {
+        const source = foundry.utils.mergeObject(this.toObject(), data, {
+            insertKeys: false,
+            applyOperators: true,
+            inplace: true,
+        });
+        return new CreatureModifier(source, { ...context, parent: this.parent, origin: this.origin }) as this;
+    }
 }
 
-interface CreatureModifier<TParent extends CreatureAFMBE = CreatureAFMBE> extends CreatureModifierData {}
+interface CreatureModifier<
+    TParent extends CreatureAFMBE = CreatureAFMBE,
+> extends ModelPropsFromSchema<CreatureModifierSchema> {}
 
 export { CreatureModifier };

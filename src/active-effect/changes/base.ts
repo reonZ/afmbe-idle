@@ -1,14 +1,22 @@
-import { DataSchema } from "@7h3laughingman/foundry-types/common/abstract/_module.mjs";
+import { ClientDocument } from "@7h3laughingman/foundry-types/client/documents/abstract/client-document.mjs";
 import { ActiveEffectChangePhase, ActiveEffectChangeType } from "@7h3laughingman/foundry-types/common/constants.mjs";
 import { DataField, ModelPropsFromSchema } from "@7h3laughingman/foundry-types/common/data/fields.mjs";
+import { ResolvableValueField } from "fields";
 import * as R from "remeda";
-import { ActiveEffectChangeSchema, ActiveEffectChangeTemplateField, ActiveEffectChangeTemplateFieldConfigs } from ".";
+import {
+    ActiveEffectChangeSchema,
+    ActiveEffectChangeTemplateField,
+    ActiveEffectChangeTemplateFieldConfigs,
+    ActiveEffectChangeValueSchema,
+} from ".";
 import { ActiveEffectAFMBE } from "..";
 import fields = foundry.data.fields;
 
 class BaseActiveEffectChange<
-    TValueExtensionSchema extends DataSchema = DataSchema,
-    TSchema extends ActiveEffectChangeSchema<TValueExtensionSchema> = ActiveEffectChangeSchema<TValueExtensionSchema>,
+    TValueSchema extends ActiveEffectChangeValueSchema = ActiveEffectChangeValueSchema,
+    TTargetDocument extends ClientDocument = ClientDocument,
+    TTargetValue extends unknown = unknown,
+    TSchema extends ActiveEffectChangeSchema<TValueSchema> = ActiveEffectChangeSchema<TValueSchema>,
 > extends foundry.abstract.DataModel<ActiveEffectAFMBE, TSchema> {
     static _templateFields: DataField[];
 
@@ -40,17 +48,7 @@ class BaseActiveEffectChange<
             priority: new fields.NumberField({
                 label: "EFFECT.FIELDS.changes.element.priority.label",
             }),
-            value: new fields.SchemaField({
-                ...this.defineValueExtensionSchema(),
-                value: new fields.StringField({
-                    required: true,
-                    nullable: false,
-                    blank: true,
-                    trim: true,
-                    initial: "0",
-                    label: "EFFECT.FIELDS.changes.element.value.label",
-                }),
-            }),
+            value: new fields.SchemaField(this.defineValueSchema()),
             type: new fields.StringField({
                 required: true,
                 blank: false,
@@ -61,8 +59,10 @@ class BaseActiveEffectChange<
         };
     }
 
-    static defineValueExtensionSchema(): DataSchema {
-        return {};
+    static defineValueSchema(): ActiveEffectChangeValueSchema {
+        return {
+            value: new ResolvableValueField(),
+        };
     }
 
     static get templateFields(): DataField[] {
@@ -85,6 +85,24 @@ class BaseActiveEffectChange<
         });
 
         return this._templateFields;
+    }
+
+    static applyChange(
+        effect: ActiveEffectAFMBE | undefined,
+        targetDoc: ClientDocument,
+        current: unknown,
+        data: { value: string },
+        options: { replacementData?: Record<string, any>; modifyTarget?: boolean },
+    ): unknown {
+        throw new Error("Metod not implemented.");
+    }
+
+    static isValidTargetDocument(targetDoc: ClientDocument): boolean {
+        throw new Error("Metod not implemented.");
+    }
+
+    static isValidTargetValue(value: unknown): boolean {
+        throw new Error("Metod not implemented.");
     }
 
     get data() {

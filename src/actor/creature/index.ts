@@ -5,7 +5,6 @@ export * from "./endurance";
 export * from "./essence";
 export * from "./life";
 export * from "./modifier";
-export * from "./virtual-schema";
 export * from "./speed";
 export * from "./data";
 export * from "./sheet";
