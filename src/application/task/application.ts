@@ -272,6 +272,7 @@ class TaskApplicationAFMBE extends ApplicationAFMBE<TaskApplicationConfiguration
 
         return this.#modifiers.filter((modifier) => {
             const targets = modifier.targets;
+            if (modifier.invalid) return false;
             if (modifier.affects !== "all" && modifier.affects !== rollType) return false;
             if (targets.attribute && targets.attribute !== this.#selected.attribute) return false;
             if (!traits.length || !targets.traits?.length) return true;

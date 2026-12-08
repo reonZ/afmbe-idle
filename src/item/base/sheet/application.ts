@@ -202,7 +202,11 @@ class ItemSheetAFMBE<TParent extends ItemAFMBE = ItemAFMBE> extends documentShee
                 if (!model) break entries;
 
                 const data = foundry.utils.mergeObject<Record<string, any>>(change, updates, { inplace: false });
-                changes[index] = new model(data).toObject();
+                const instance = new model(data);
+
+                if (!instance.invalid) {
+                    changes[index] = instance.toObject();
+                }
             }
 
             itemData.effects = effects;

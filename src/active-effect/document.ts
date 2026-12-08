@@ -46,6 +46,8 @@ class ActiveEffectAFMBE<TParent extends ActorAFMBE | ItemAFMBE | null = ActorAFM
 
             try {
                 const instance = new model(change, { parent: change.effect });
+                if (instance.invalid) return {};
+
                 const update = instance.applyChange(current);
                 if (!update) return {};
 
@@ -79,7 +81,7 @@ class ActiveEffectAFMBE<TParent extends ActorAFMBE | ItemAFMBE | null = ActorAFM
         options: { strict?: boolean } = {},
     ): ActiveEffectChangeDataAFMBE | null {
         const model = ActiveEffectAFMBE.getBuiltinChangeModelByType(type, options);
-        return model ? new model({}, options).toObject() : null;
+        return model ? new model({}).toObject() : null;
     }
 
     static createEffectWithBuiltinChangeOfType(
