@@ -26,17 +26,20 @@ class CreatureModifier<TParent extends CreatureAFMBE = CreatureAFMBE> extends fo
         super(data, options);
 
         this.origin = options?.origin;
-        this.label = this.label || this.item?.name || localize("afmbe.actor.creature.modifier.label");
+        this.label = CreatureModifier.computeLabel(this, this.item);
     }
 
     static defineSchema(): CreatureModifierSchema {
         return {
-            active: new BooleanField(),
+            active: new BooleanField({
+                label: "afmbe.actor.creature.modifier.active",
+            }),
             affects: new fields.StringField({
                 required: true,
                 nullable: false,
                 initial: CREATURE_MODIFIER_AFFECTS[0],
                 choices: () => R.mapValues(CONFIG.AFMBE.ACTOR.CREATURE.MODIFIER.AFFECTS, R.prop("label")),
+                label: "afmbe.actor.creature.modifier.affects.label",
             }),
             label: new fields.StringField({
                 required: true,
@@ -44,6 +47,7 @@ class CreatureModifier<TParent extends CreatureAFMBE = CreatureAFMBE> extends fo
                 blank: true,
                 trim: true,
                 initial: "",
+                label: "afmbe.effect.label",
             }),
             targets: new fields.SchemaField({
                 attribute: new CreatureAttributeField({
@@ -60,6 +64,10 @@ class CreatureModifier<TParent extends CreatureAFMBE = CreatureAFMBE> extends fo
             }),
             value: new ResolvableValueField(),
         };
+    }
+
+    static computeLabel(data: { label?: string }, item?: ItemAFMBE | null) {
+        return data.label?.trim() || item?.name || localize("afmbe.actor.creature.modifier.label");
     }
 
     get actor(): TParent {

@@ -1,5 +1,9 @@
+import { ActiveEffectChangeData } from "@7h3laughingman/foundry-types/client/documents/_types.mjs";
 import type { ClientDocument } from "@7h3laughingman/foundry-types/client/documents/abstract/client-document.mjs";
-import type { DataModelConstructionContext } from "@7h3laughingman/foundry-types/common/abstract/_module.mjs";
+import type {
+    DataModelConstructionContext,
+    DataSchema,
+} from "@7h3laughingman/foundry-types/common/abstract/_module.mjs";
 import type { DataField, SchemaField, SourceFromSchema } from "@7h3laughingman/foundry-types/common/data/fields.mjs";
 import type { EffectChangeSchema } from "@7h3laughingman/foundry-types/common/documents/active-effect.mjs";
 import type { ActiveEffectAFMBE } from "active-effect/document";
@@ -63,8 +67,28 @@ type SecondaryEffectValueSchema = {
     value: ResolvableValueField;
 };
 
+type ActiveEffectChangeFieldKey<TValueSchema extends ActiveEffectChangeValueSchema = ActiveEffectChangeValueSchema> =
+    | `value.${NestedChnageFieldKey<TValueSchema>}`
+    | Prettify<Exclude<keyof ActiveEffectChangeData, "effect" | "key" | "value">>;
+
+type DotPrefix<T extends string> = T extends "" ? "" : `.${T}`;
+
+type NestedChnageFieldKey<T> = (
+    T extends SchemaField
+        ? NestedChnageFieldKey<T["fields"]>
+        : T extends DataSchema
+          ? { [K in Exclude<keyof T, symbol>]: `${K}${DotPrefix<NestedChnageFieldKey<T[K]>>}` }[Exclude<
+                keyof T,
+                symbol
+            >]
+          : ""
+) extends infer D
+    ? Extract<D, string>
+    : never;
+
 export type {
     _BaseActiveEffectChange,
+    ActiveEffectChangeFieldKey,
     ActiveEffectChangeSchema,
     ActiveEffectChangeTemplateField,
     ActiveEffectChangeTemplateFieldConfigs,

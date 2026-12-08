@@ -71,12 +71,13 @@ class ItemSheetAFMBE<TParent extends ItemAFMBE = ItemAFMBE> extends documentShee
     }
 
     static async prepareEffectsContext(this: ItemSheetAFMBE, context: ItemSheetRenderContext) {
+        const mainEffect = this.item.mainEffect;
         const effects: ItemSheetEffect[] = R.pipe(
-            this.item.mainEffect?.changes ?? [],
+            mainEffect?.changes ?? [],
             R.map((change, index): ItemSheetEffect | undefined => {
                 try {
                     const model = ActiveEffectAFMBE.getBuiltinChangeModelByKey(change.key, { strict: true });
-                    const instance = new model(change, { strict: true });
+                    const instance = new model(change, { parent: mainEffect, strict: true });
 
                     return {
                         entries: instance.toTemplateData(),
@@ -202,7 +203,7 @@ class ItemSheetAFMBE<TParent extends ItemAFMBE = ItemAFMBE> extends documentShee
                 if (!model) break entries;
 
                 const data = foundry.utils.mergeObject<Record<string, any>>(change, updates, { inplace: false });
-                const instance = new model(data);
+                const instance = new model(data, { parent: mainEffect });
 
                 if (!instance.invalid) {
                     changes[index] = instance.toObject();

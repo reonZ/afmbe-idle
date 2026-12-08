@@ -1,5 +1,5 @@
 import { ActiveEffectChangePhase, ActiveEffectChangeType } from "@7h3laughingman/foundry-types/common/constants.mjs";
-import { BaseActiveEffectChange } from ".";
+import { ActiveEffectChangeFieldKey, BaseActiveEffectChange } from ".";
 import { ValueFieldResolverProcessOptions } from "fields";
 
 class SpeedActiveEffectChange extends BaseActiveEffectChange {
@@ -7,6 +7,7 @@ class SpeedActiveEffectChange extends BaseActiveEffectChange {
     static changeKeys: string[] = ["system.speed.base"];
     static changePhases: ActiveEffectChangePhase[] = ["final"];
     static changeTypes: ActiveEffectChangeType[] = ["add", "multiply"];
+    static fieldKeys: ActiveEffectChangeFieldKey[] = ["type", "value.value", "priority"];
 
     getValueProcessOptions(): ValueFieldResolverProcessOptions {
         return { step: this.type === "add" ? 1 : undefined };

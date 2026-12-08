@@ -6,7 +6,12 @@ import { ActorAFMBE, CreatureAFMBE } from "actor";
 import { ResolvableValueField, ValueFieldResolverProcessOptions } from "fields";
 import { ItemAFMBE } from "item";
 import * as R from "remeda";
-import { ActiveEffectChangeSchema, ActiveEffectChangeTemplateField, ActiveEffectChangeValueSchema } from ".";
+import {
+    ActiveEffectChangeSchema,
+    ActiveEffectChangeTemplateField,
+    ActiveEffectChangeTemplateFieldConfigs,
+    ActiveEffectChangeValueSchema,
+} from ".";
 import { ActiveEffectAFMBE } from "..";
 import fields = foundry.data.fields;
 
@@ -51,7 +56,10 @@ class BaseActiveEffectChange<
                 required: true,
                 blank: false,
                 initial: types[0],
-                choices: types,
+                choices: R.fromKeys(
+                    types, //
+                    (type) => `EFFECT.CHANGES.TYPES.${type}`,
+                ) as Record<ActiveEffectChangeType, string>,
                 label: "EFFECT.FIELDS.changes.element.type.label",
             }),
         };
@@ -117,6 +125,10 @@ class BaseActiveEffectChange<
         }
     }
 
+    getTemplateDataConfigs(name: string): ActiveEffectChangeTemplateFieldConfigs {
+        return { label: true };
+    }
+
     getValueProcessOptions(): ValueFieldResolverProcessOptions {
         return { step: 1 };
     }
@@ -134,7 +146,7 @@ class BaseActiveEffectChange<
     toTemplateData(): ActiveEffectChangeTemplateField[] {
         return R.map(this.templateFields, (field): ActiveEffectChangeTemplateField => {
             return {
-                configs: { label: true },
+                configs: this.getTemplateDataConfigs(field.fieldPath),
                 field,
                 value: foundry.utils.getProperty(this, field.fieldPath),
             };
