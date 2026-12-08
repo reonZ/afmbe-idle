@@ -1,0 +1,22 @@
+import { CREATURE_ATTRIBUTES, CreatureAttributeField } from "actor";
+import { ResolvableValueField } from "fields";
+import * as R from "remeda";
+import { AttributeChangeKey, AttributeEffectValueSchema, BaseActiveEffectChange } from ".";
+
+class AttributeActiveEffectChange extends BaseActiveEffectChange<AttributeEffectValueSchema> {
+    static type: "attribute" = "attribute";
+    static fieldKeys: string[] = ["value.value"];
+    static changeKeys: AttributeChangeKey[] = R.map(
+        CREATURE_ATTRIBUTES,
+        (key): AttributeChangeKey => `system.attributes.${key}`,
+    );
+
+    static defineValueSchema(): AttributeEffectValueSchema {
+        return {
+            attribute: new CreatureAttributeField({ required: true, nullable: false }),
+            value: new ResolvableValueField(),
+        };
+    }
+}
+
+export { AttributeActiveEffectChange };

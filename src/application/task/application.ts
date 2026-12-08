@@ -2,7 +2,8 @@ import {
     ApplicationClosingOptions,
     ApplicationRenderOptions,
 } from "@7h3laughingman/foundry-types/client/applications/_types.mjs";
-import { CreatureAFMBE, CREATURE_ATTRIBUTES, CreatureAttributes, CreatureModifier, CreatureModifierData } from "actor";
+import { ItemUUID } from "@7h3laughingman/foundry-types/common/documents/_module.mjs";
+import { CREATURE_ATTRIBUTES, CreatureAFMBE, CreatureAttributes, CreatureModifier } from "actor";
 import { PreCreateTaskMessageSource, TaskMessageModifier } from "chat-message";
 import * as R from "remeda";
 import { TaskRollType, TaskTarget } from "roll";
@@ -22,7 +23,6 @@ import {
     UNTRAINED_RANGE,
 } from ".";
 import { ApplicationAFMBE, ApplicationConfigurationAFMBE } from "..";
-import { ItemUUID } from "@7h3laughingman/foundry-types/common/documents/_module.mjs";
 
 class TaskApplicationAFMBE extends ApplicationAFMBE<TaskApplicationConfiguration> {
     #actor: CreatureAFMBE;
@@ -71,11 +71,14 @@ class TaskApplicationAFMBE extends ApplicationAFMBE<TaskApplicationConfiguration
         const value = target.previousElementSibling as HTMLInputElement;
         const label = value.previousElementSibling as HTMLInputElement;
 
-        const modifier = new CreatureModifier({
-            active: true,
-            label: label.value.trim(),
-            value: value.valueAsNumber || 1,
-        });
+        const modifier = new CreatureModifier(
+            {
+                active: true,
+                label: label.value.trim(),
+                value: value.valueAsNumber || 1,
+            },
+            { parent: this.actor },
+        );
 
         this.#modifiers.push(modifier);
 
@@ -218,33 +221,41 @@ class TaskApplicationAFMBE extends ApplicationAFMBE<TaskApplicationConfiguration
     get modifierInstances(): CreatureModifier[] {
         const { attribute, skill } = this.#selected;
         const modifiers: CreatureModifier[] = [
-            new CreatureModifier({
-                active: true,
-                label: CreatureAttributes.getLabel(attribute),
-                value: this.actor.system.attributes[attribute] * (this.isSimpleTest ? 2 : 1),
-            }),
+            new CreatureModifier(
+                {
+                    active: true,
+                    label: CreatureAttributes.getLabel(attribute),
+                    value: this.actor.system.attributes[attribute] * (this.isSimpleTest ? 2 : 1),
+                },
+                { parent: this.actor },
+            ),
         ];
 
         if (skill === "untrained") {
             modifiers.push(
-                new CreatureModifier({
-                    active: true,
-                    label: localize("afmbe.item.skill.untrained.label"),
-                    affects: "task",
-                    value: this.#untrained,
-                }),
+                new CreatureModifier(
+                    {
+                        active: true,
+                        label: localize("afmbe.item.skill.untrained.label"),
+                        affects: "task",
+                        value: this.#untrained,
+                    },
+                    { parent: this.actor },
+                ),
             );
         } else if (skill !== "") {
             const actorSkill = this.actor.items.get(skill);
 
             if (actorSkill?.isOfType("skill")) {
-                const modifier = new CreatureModifier({
-                    active: true,
-                    affects: "task",
-                    label: actorSkill.system.label,
-                    origin: actorSkill.uuid,
-                    value: actorSkill.system.bonus,
-                } satisfies DeepPartial<CreatureModifierData>);
+                const modifier = new CreatureModifier(
+                    {
+                        active: true,
+                        affects: "task",
+                        label: actorSkill.system.label,
+                        value: actorSkill.system.bonus,
+                    },
+                    { origin: actorSkill, parent: this.actor },
+                );
 
                 modifiers.push(modifier);
             }

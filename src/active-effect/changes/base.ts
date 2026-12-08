@@ -1,23 +1,20 @@
 import { ClientDocument } from "@7h3laughingman/foundry-types/client/documents/abstract/client-document.mjs";
 import { ActiveEffectChangePhase, ActiveEffectChangeType } from "@7h3laughingman/foundry-types/common/constants.mjs";
 import { DataField, ModelPropsFromSchema } from "@7h3laughingman/foundry-types/common/data/fields.mjs";
-import { ResolvableValueField } from "fields";
+import { ActorAFMBE, CreatureAFMBE } from "actor";
+import { ResolvableValueField, ValueFieldResolverProcessOptions } from "fields";
+import { ItemAFMBE } from "item";
 import * as R from "remeda";
-import {
-    ActiveEffectChangeSchema,
-    ActiveEffectChangeTemplateField,
-    ActiveEffectChangeTemplateFieldConfigs,
-    ActiveEffectChangeValueSchema,
-} from ".";
+import { ActiveEffectChangeSchema, ActiveEffectChangeTemplateField, ActiveEffectChangeValueSchema } from ".";
 import { ActiveEffectAFMBE } from "..";
 import fields = foundry.data.fields;
 
 class BaseActiveEffectChange<
     TValueSchema extends ActiveEffectChangeValueSchema = ActiveEffectChangeValueSchema,
-    TTargetDocument extends ClientDocument = ClientDocument,
-    TTargetValue extends unknown = unknown,
+    TTargetDocument extends ClientDocument = CreatureAFMBE,
+    TTargetValue extends unknown = number,
     TSchema extends ActiveEffectChangeSchema<TValueSchema> = ActiveEffectChangeSchema<TValueSchema>,
-> extends foundry.abstract.DataModel<ActiveEffectAFMBE, TSchema> {
+> extends foundry.abstract.DataModel<ActiveEffectAFMBE | null, TSchema> {
     static _templateFields: DataField[];
 
     static type: string = "";
@@ -65,6 +62,14 @@ class BaseActiveEffectChange<
         };
     }
 
+    static isValidTargetDocument(targetDoc: ClientDocument): boolean {
+        return targetDoc instanceof ActorAFMBE && targetDoc.isOfType("creature");
+    }
+
+    static isValidTargetValue(value: unknown): boolean {
+        return R.isNumber(value);
+    }
+
     static get templateFields(): DataField[] {
         if (this.hasOwnProperty("_templateFields")) {
             return this._templateFields;
@@ -87,40 +92,48 @@ class BaseActiveEffectChange<
         return this._templateFields;
     }
 
-    static applyChange(
-        effect: ActiveEffectAFMBE | undefined,
-        targetDoc: ClientDocument,
-        current: unknown,
-        data: { value: string },
-        options: { replacementData?: Record<string, any>; modifyTarget?: boolean },
-    ): unknown {
-        throw new Error("Metod not implemented.");
+    get actor(): (TTargetDocument extends ActorAFMBE ? TTargetDocument : ActorAFMBE) | undefined {
+        return (this.parent?.actor ?? this.item?.actor ?? undefined) as any;
     }
 
-    static isValidTargetDocument(targetDoc: ClientDocument): boolean {
-        throw new Error("Metod not implemented.");
-    }
-
-    static isValidTargetValue(value: unknown): boolean {
-        throw new Error("Metod not implemented.");
-    }
-
-    get data() {
-        return this.value;
+    get item(): ItemAFMBE | undefined {
+        return this.parent?.item ?? undefined;
     }
 
     get templateFields(): DataField[] {
         return (this.constructor as typeof BaseActiveEffectChange).templateFields;
     }
 
-    getTemplateFieldConfig(name: string): ActiveEffectChangeTemplateFieldConfigs {
-        return { label: true };
+    applyChange(current: TTargetValue): TTargetValue | undefined {
+        if (R.isNumber(current) && Number.isFinite(current)) {
+            const value = this.resolveValue();
+
+            if (this.type === "add") {
+                return (current + value) as TTargetValue;
+            } else if (this.type === "multiply") {
+                return (current * value) as TTargetValue;
+            }
+        }
+    }
+
+    getValueProcessOptions(): ValueFieldResolverProcessOptions {
+        return { step: 1 };
+    }
+
+    resolveValue(): number {
+        return game.afmbe.fields.resolver.resolve(this.value.value, {
+            processOptions: this.getValueProcessOptions(),
+            replacementData: game.afmbe.fields.resolver.createReplacementData({
+                actor: this.actor,
+                item: this.item,
+            }),
+        });
     }
 
     toTemplateData(): ActiveEffectChangeTemplateField[] {
         return R.map(this.templateFields, (field): ActiveEffectChangeTemplateField => {
             return {
-                configs: this.getTemplateFieldConfig(field.fieldPath),
+                configs: { label: true },
                 field,
                 value: foundry.utils.getProperty(this, field.fieldPath),
             };

@@ -9,12 +9,20 @@ import {
     ActiveEffectChangeDataAFMBE,
     ActiveEffectType,
     ActiveEffectTypeDataModelAFMBE,
+    AttributeActiveEffectChange,
     ModifierActiveEffectChange,
+    SecondaryActiveEffectChange,
+    SpeedActiveEffectChange,
 } from ".";
 
 class ActiveEffectAFMBE<TParent extends ActorAFMBE | ItemAFMBE | null = ActorAFMBE | ItemAFMBE | null> extends foundry
     .documents.ActiveEffect<TParent> {
-    static BUILTIN_EFFECTS = [ModifierActiveEffectChange] as const;
+    static BUILTIN_EFFECTS = [
+        AttributeActiveEffectChange,
+        ModifierActiveEffectChange,
+        SecondaryActiveEffectChange,
+        SpeedActiveEffectChange,
+    ] as const;
 
     static BUILTIN_EFFECTS_BY_TYPE = R.indexBy(this.BUILTIN_EFFECTS, R.prop("type"));
 
@@ -29,12 +37,6 @@ class ActiveEffectAFMBE<TParent extends ActorAFMBE | ItemAFMBE | null = ActorAFM
         change: ActiveEffectChangeDataAFMBE,
         options: { replacementData?: Record<string, any>; modifyTarget?: boolean } = {},
     ): Record<string, unknown> {
-        const item = targetDoc instanceof ItemAFMBE ? targetDoc : (change.effect?.item ?? null);
-        const actor = targetDoc instanceof ActorAFMBE ? targetDoc : (change.effect?.actor ?? item?.actor ?? null);
-        const origin = item?.isOfType("effect") ? item.system.origin : null;
-
-        options.replacementData = { actor, item, origin };
-
         const model = this.getBuiltinChangeModelByKey(change.key);
         if (model) {
             if (!model.isValidTargetDocument(targetDoc) || !R.isObjectType(change.value)) return {};
@@ -42,15 +44,27 @@ class ActiveEffectAFMBE<TParent extends ActorAFMBE | ItemAFMBE | null = ActorAFM
             const current = foundry.utils.getProperty(targetDoc, change.key);
             if (!model.isValidTargetValue(current)) return {};
 
-            const update = model.applyChange(change.effect, targetDoc, current, change.value, options);
-            if (!update) return {};
+            try {
+                const instance = new model(change, { parent: change.effect });
+                const update = instance.applyChange(current);
+                if (!update) return {};
 
-            if (options.modifyTarget !== false) {
-                foundry.utils.setProperty(targetDoc, change.key, update);
+                if (options.modifyTarget !== false) {
+                    foundry.utils.setProperty(targetDoc, change.key, update);
+                }
+
+                return { [change.key]: update };
+            } catch (error: any) {
+                console.error(error);
+                return {};
             }
-
-            return { [change.key]: update };
         }
+
+        const item = targetDoc instanceof ItemAFMBE ? targetDoc : (change.effect?.item ?? null);
+        const actor = targetDoc instanceof ActorAFMBE ? targetDoc : (change.effect?.actor ?? item?.actor ?? null);
+        const origin = item?.isOfType("effect") ? item.system.origin : null;
+        // since we allow other type of active effect changes, we provide the same replacementData
+        options.replacementData = { actor, item, origin };
 
         return super.applyChange(targetDoc, change, options);
     }

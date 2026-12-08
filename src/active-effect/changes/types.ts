@@ -3,8 +3,15 @@ import type { DataModelConstructionContext } from "@7h3laughingman/foundry-types
 import type { DataField, SchemaField, SourceFromSchema } from "@7h3laughingman/foundry-types/common/data/fields.mjs";
 import type { EffectChangeSchema } from "@7h3laughingman/foundry-types/common/documents/active-effect.mjs";
 import type { ActiveEffectAFMBE } from "active-effect/document";
+import type {
+    CreatureAttributeField,
+    CreatureAttributeType,
+    CreatureSecondaryField,
+    CreatureSecondaryType,
+} from "actor";
 import type { ResolvableValueField } from "fields";
 import type { BaseActiveEffectChange } from ".";
+import type { ActiveEffectType } from "..";
 
 interface _BaseActiveEffectChange<
     TValueSchema extends ActiveEffectChangeValueSchema = ActiveEffectChangeValueSchema,
@@ -16,13 +23,7 @@ interface _BaseActiveEffectChange<
         data?: DeepPartial<SourceFromSchema<TSchema>>,
         options?: DataModelConstructionContext<ActiveEffectAFMBE>,
     ): BaseActiveEffectChange<TValueSchema, TTargetDocument, TTargetValue, TSchema>;
-    applyChange(
-        effect: ActiveEffectAFMBE | undefined,
-        targetDoc: TTargetDocument,
-        current: TTargetValue,
-        data: object,
-        options: { replacementData?: Record<string, any>; modifyTarget?: boolean },
-    ): TTargetValue;
+    readonly type: ActiveEffectType;
     isValidTargetDocument(targetDoc: ClientDocument): targetDoc is TTargetDocument;
     isValidTargetValue(value: unknown): value is TTargetValue;
 }
@@ -48,10 +49,28 @@ type ActiveEffectChangeTemplateField = {
     value: unknown;
 };
 
+type AttributeChangeKey = `system.attributes.${CreatureAttributeType}`;
+
+type AttributeEffectValueSchema = {
+    attribute: CreatureAttributeField<true, false>;
+    value: ResolvableValueField;
+};
+
+type SecondaryChangeKey = `system.${CreatureSecondaryType}.max`;
+
+type SecondaryEffectValueSchema = {
+    attribute: CreatureSecondaryField<true, false>;
+    value: ResolvableValueField;
+};
+
 export type {
     _BaseActiveEffectChange,
     ActiveEffectChangeSchema,
     ActiveEffectChangeTemplateField,
     ActiveEffectChangeTemplateFieldConfigs,
     ActiveEffectChangeValueSchema,
+    AttributeChangeKey,
+    AttributeEffectValueSchema,
+    SecondaryChangeKey,
+    SecondaryEffectValueSchema,
 };

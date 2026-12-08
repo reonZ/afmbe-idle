@@ -20,7 +20,7 @@ class CreatureModifier<TParent extends CreatureAFMBE = CreatureAFMBE> extends fo
     origin: Maybe<ItemAFMBE>;
 
     constructor(
-        data?: DeepPartial<CreatureModifierData>,
+        data?: DeepPartial<Omit<CreatureModifierData, "value"> & { value?: string | number }>,
         options?: DataModelConstructionContext<TParent> & { origin?: ItemAFMBE | null },
     ) {
         super(data, options);
@@ -77,7 +77,7 @@ class CreatureModifier<TParent extends CreatureAFMBE = CreatureAFMBE> extends fo
         });
     }
 
-    clone(data: DeepPartial<CreatureModifierData>, context: DataModelConstructionContext<TParent>): this {
+    clone(data?: DeepPartial<CreatureModifierData>, context?: DataModelConstructionContext<TParent>): this {
         const source = foundry.utils.mergeObject(this.toObject(), data, {
             insertKeys: false,
             applyOperators: true,
