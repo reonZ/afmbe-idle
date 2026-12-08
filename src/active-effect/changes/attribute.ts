@@ -17,6 +17,10 @@ class AttributeActiveEffectChange extends BaseActiveEffectChange<AttributeEffect
             value: new ResolvableValueField(),
         };
     }
+
+    validateSource(source: this["_source"]): void {
+        source.key = `system.attributes.${source.value.attribute}` satisfies AttributeChangeKey;
+    }
 }
 
 export { AttributeActiveEffectChange };

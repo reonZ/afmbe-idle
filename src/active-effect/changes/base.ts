@@ -1,4 +1,5 @@
 import { ClientDocument } from "@7h3laughingman/foundry-types/client/documents/abstract/client-document.mjs";
+import { DataModelConstructionContext } from "@7h3laughingman/foundry-types/common/abstract/_module.mjs";
 import { ActiveEffectChangePhase, ActiveEffectChangeType } from "@7h3laughingman/foundry-types/common/constants.mjs";
 import { DataField, ModelPropsFromSchema } from "@7h3laughingman/foundry-types/common/data/fields.mjs";
 import { ActorAFMBE, CreatureAFMBE } from "actor";
@@ -138,6 +139,17 @@ class BaseActiveEffectChange<
                 value: foundry.utils.getProperty(this, field.fieldPath),
             };
         });
+    }
+
+    validateSource(source: this["_source"]) {}
+
+    protected _initializeSource(
+        data: object,
+        options?: DataModelConstructionContext<ActiveEffectAFMBE>,
+    ): this["_source"] {
+        const source = super._initializeSource(data, options);
+        this.validateSource(source);
+        return source;
     }
 }
 

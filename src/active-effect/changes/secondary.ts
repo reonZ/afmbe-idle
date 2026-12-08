@@ -19,6 +19,10 @@ class SecondaryActiveEffectChange extends BaseActiveEffectChange<SecondaryEffect
             value: new ResolvableValueField(),
         };
     }
+
+    validateSource(source: this["_source"]): void {
+        source.key = `system.${source.value.attribute}.max` satisfies SecondaryChangeKey;
+    }
 }
 
 export { SecondaryActiveEffectChange };
